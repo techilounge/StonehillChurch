@@ -19,12 +19,26 @@ function jsonError(code: string, message: string, status: number) {
   return NextResponse.json({ ok: false, error: { code, message } }, { status });
 }
 
+function normalizeOrigin(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const url = new URL(candidate);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 function originFromRequest(request: NextRequest): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (envUrl) return envUrl.replace(/\/$/, "");
-  const fromHeader = request.headers.get("origin");
-  if (fromHeader) return fromHeader.replace(/\/$/, "");
-  return request.nextUrl.origin;
+  return (
+    normalizeOrigin(process.env.ADMIN_APP_URL) ??
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
+    request.nextUrl.origin
+  );
 }
 
 export async function POST(request: NextRequest) {

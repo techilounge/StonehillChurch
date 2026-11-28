@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "firebase/auth";
-import { LogIn, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { LogIn, Loader2, AlertCircle, CheckCircle2, Mail, X } from "lucide-react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { Button } from "@/components/shared/Button";
 import { safeAdminReturnTo } from "@/lib/adminRoutes";
 import { getFirebaseAuth } from "@/lib/firebaseClient";
-import Link from "next/link";
 
 type AuthApiError = {
   ok: false;
@@ -47,6 +47,9 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetOpen, setResetOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
@@ -88,13 +91,21 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
     }
   }
 
-  async function handleForgotPassword(e: React.MouseEvent) {
-    e.preventDefault();
+  function openResetDialog() {
     setError(null);
     setResetMessage(null);
+    setResetError(null);
+    setResetEmail(email.trim());
+    setResetOpen(true);
+  }
 
-    if (!email.trim()) {
-      setError("Please enter your email address first.");
+  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setResetError(null);
+
+    const normalizedEmail = resetEmail.trim();
+    if (!normalizedEmail) {
+      setResetError("Enter the email address for your existing admin account.");
       return;
     }
 
@@ -102,14 +113,16 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
     const auth = getFirebaseAuth();
 
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      await sendPasswordResetEmail(auth, normalizedEmail);
+      setResetOpen(false);
       setResetMessage("If an account with that email exists, a password reset link has been sent.");
     } catch (resetError) {
       if ((resetError as { code?: string })?.code === "auth/user-not-found") {
+        setResetOpen(false);
         setResetMessage("If an account with that email exists, a password reset link has been sent.");
       } else {
         console.error("[auth] password reset failed", resetError);
-        setError("Could not send password reset email. Please try again later.");
+        setResetError("Could not send a password reset email. Please try again later.");
       }
     } finally {
       setResetLoading(false);
@@ -117,7 +130,8 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <>
+      <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
         <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm transition-all animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
@@ -153,7 +167,7 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
             </label>
             <button
               type="button"
-              onClick={handleForgotPassword}
+              onClick={openResetDialog}
               disabled={resetLoading || loading}
               className="text-sm font-medium text-stonehill-dark hover:text-stonehill-dark/80 hover:underline transition-colors disabled:opacity-50 disabled:hover:no-underline"
             >
@@ -189,6 +203,96 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
           </>
         )}
       </Button>
-    </form>
+
+      </form>
+
+      <Dialog
+        open={resetOpen}
+        onClose={() => {
+          if (!resetLoading) setResetOpen(false);
+        }}
+        className="relative z-50"
+      >
+        <div className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]" aria-hidden="true" />
+        <div className="fixed inset-0 flex min-h-full items-center justify-center overflow-y-auto p-4 sm:p-6">
+          <DialogPanel className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-stonehill-dark/10 text-stonehill-dark">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <DialogTitle className="text-xl font-bold text-slate-950">
+                    Reset your password
+                  </DialogTitle>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    Enter the email for an existing Stonehill admin account.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetOpen(false)}
+                disabled={resetLoading}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent disabled:opacity-50"
+                aria-label="Close password reset dialog"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleForgotPassword} className="mt-6 space-y-5">
+              <FormField
+                id="password-reset-email"
+                label="Email Address"
+                required
+                error={resetError ?? undefined}
+              >
+                <TextInput
+                  id="password-reset-email"
+                  type="email"
+                  autoComplete="email"
+                  autoFocus
+                  value={resetEmail}
+                  onChange={(event) => setResetEmail(event.target.value)}
+                  required
+                  placeholder="name@example.com"
+                />
+              </FormField>
+
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-5 text-amber-900">
+                New invitees must accept their invitation and create a password first. Password reset email is only available after the account exists.
+              </p>
+
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setResetOpen(false)}
+                  disabled={resetLoading}
+                  className="w-full sm:w-auto"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={resetLoading}
+                  className="w-full sm:w-auto"
+                >
+                  {resetLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send reset link"
+                  )}
+                </Button>
+              </div>
+            </form>
+          </DialogPanel>
+        </div>
+      </Dialog>
+    </>
   );
 }

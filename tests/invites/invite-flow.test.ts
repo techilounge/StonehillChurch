@@ -73,6 +73,8 @@ beforeEach(() => {
   rateLimitAllowed = true;
   vi.unstubAllEnvs();
   vi.stubEnv("RESEND_API_KEY", "");
+  vi.stubEnv("ADMIN_APP_URL", "");
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://church.example");
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -119,7 +121,8 @@ describe("creating invites", () => {
     expect(a.token).not.toBe(b.token);
   });
 
-  it("the invite link uses the configured site URL, not the request's Origin", async () => {
+  it("the invite link uses the configured admin URL, not the public site or request Origin", async () => {
+    vi.stubEnv("ADMIN_APP_URL", "https://stonehill-church.vercel.app");
     const response = await invitesRoute.POST(
       new NextRequest("https://church.example/api/admin/users/invites", {
         method: "POST",
@@ -128,7 +131,22 @@ describe("creating invites", () => {
       }),
     );
     const { data } = await response.json();
-    expect(data.delivery.inviteLink).toMatch(/^https:\/\/church\.example\/admin\/invite\?token=/);
+    expect(data.delivery.inviteLink).toMatch(/^https:\/\/stonehill-church\.vercel\.app\/admin\/invite\?token=/);
+  });
+
+  it("uses Vercel's production project URL when no explicit admin URL is configured", async () => {
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "stonehill-church.vercel.app");
+    const { body } = await createInvite({ email: "vercel@example.com" });
+    expect(body.data.delivery.inviteLink).toMatch(
+      /^https:\/\/stonehill-church\.vercel\.app\/admin\/invite\?token=/,
+    );
+  });
+
+  it("falls back to the public site URL outside Vercel", async () => {
+    const { body } = await createInvite({ email: "fallback@example.com" });
+    expect(body.data.delivery.inviteLink).toMatch(
+      /^https:\/\/church\.example\/admin\/invite\?token=/,
+    );
   });
 
   it("the API response and the invite list never include the token hash", async () => {

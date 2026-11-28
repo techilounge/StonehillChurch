@@ -54,6 +54,12 @@ Public Firebase Web App values:
 - `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN`
 - `NEXT_PUBLIC_SITE_URL`
 
+Server-only deployment routing:
+
+- `ADMIN_APP_URL` — optional base URL for admin invite links when the active
+  admin deployment differs from the public canonical domain. On Vercel, invite
+  links otherwise use `VERCEL_PROJECT_PRODUCTION_URL` automatically.
+
 Server-only Firebase Admin values:
 
 - `FIREBASE_ADMIN_PROJECT_ID`
@@ -187,6 +193,7 @@ For emulator seeding, `FIREBASE_ADMIN_PROJECT_ID`, `ADMIN_SEED_EMAIL`, and `ADMI
 3. Do not add emulator host variables in production.
 4. Keep `FIREBASE_ADMIN_*`, `YOUTUBE_API_KEY`, `RESEND_API_KEY`, and seed credentials server-only.
 5. Set `NEXT_PUBLIC_SITE_URL` to the deployed public site URL so canonical URLs and the sitemap use the correct domain.
+6. While the admin console is hosted at a different address, set `ADMIN_APP_URL` to that deployment (for example, `https://stonehill-church.vercel.app`).
 
 Vercel automatically provides `VERCEL_URL`, but the project prefers `NEXT_PUBLIC_SITE_URL` when it is set.
 

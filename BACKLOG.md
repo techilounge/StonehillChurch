@@ -2,7 +2,46 @@
 
 The single living engineering backlog. It replaces `TASKS.md` (security review of 2026-08-25) and the earlier architecture-review backlog; open items from both are carried over here. Priorities reflect risk, not implementation order. When a change touches an affected area, address the item in the same change when practical, or leave it here explicitly.
 
-Last reviewed: 2026-11-14.
+Last reviewed: 2026-11-28.
+
+## Prioritized checklist
+
+Work this list from top to bottom. Detailed evidence and acceptance notes remain in the sections below.
+
+### P0 — Deploy and verify current fixes
+
+- [x] Generate admin invitations from `ADMIN_APP_URL`, then Vercel's production project URL, instead of forcing the future public canonical domain.
+- [x] Replace the immediate “Forgot password?” action with an accessible email-entry dialog and explain that pending invitees must accept their invitation before password reset is available.
+- [ ] Deploy the invite/reset changes to Vercel and confirm the deployment exposes `VERCEL_PROJECT_PRODUCTION_URL`; set `ADMIN_APP_URL=https://stonehill-church.vercel.app` explicitly if needed.
+- [ ] Revoke the incorrectly linked pending Editor invite, issue a fresh invite after deployment, and verify acceptance creates the account.
+- [ ] After acceptance, verify that password reset email delivery works for the now-existing account.
+
+### P1 — Security and production controls
+
+- [ ] **SEC-005:** Enforce or remove the unused `settings:critical:manage` permission.
+- [ ] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
+- [ ] **OPS-003:** Require the GitHub CI check in `main` branch protection.
+- [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
+- [ ] **SEC-007:** Redeem invite tokens through a one-time POST and remove them from the browser URL.
+
+### P2 — Regression protection and maintainability
+
+- [ ] **QA-003:** Add media-validation, page-builder migration, and end-to-end smoke coverage.
+- [ ] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
+- [ ] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
+- [ ] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
+- [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
+
+### P3 — Accessibility, performance, and polish
+
+- [ ] **A11Y-001:** Complete admin skip navigation and desktop About-menu keyboard behavior.
+- [ ] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
+- [ ] **UI-002:** Improve admin empty and filtered-no-results states.
+- [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
+
+### Optional maintenance
+
+- [ ] **OPS-004:** Preview and optionally apply the idempotent announcement-field backfill.
 
 ## Needs owner action (not code)
 
