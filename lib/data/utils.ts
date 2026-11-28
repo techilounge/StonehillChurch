@@ -36,6 +36,7 @@ const TIMESTAMP_FIELDS = [
   "acceptedAt",
   "revokedAt",
   "emailSentAt",
+  "lastResentAt",
 ] as const;
 
 type TimestampField = (typeof TIMESTAMP_FIELDS)[number];

@@ -14,7 +14,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] Replace the immediate “Forgot password?” action with an accessible email-entry dialog and explain that pending invitees must accept their invitation before password reset is available.
 - [x] Deploy the invite/reset changes to Vercel and set `ADMIN_APP_URL=https://stonehill-church.vercel.app` explicitly.
 - [x] Rotate and resend the incorrectly linked pending Editor invitation after deployment, invalidating the old link.
-- [ ] Verify that accepting the corrected Editor invitation creates the account.
+- [x] Verify that accepting the corrected Editor invitation creates the account and permits login.
 - [ ] After acceptance, verify that password reset email delivery works for the now-existing account.
 
 ### P1 — Security and production controls
