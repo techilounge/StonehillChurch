@@ -33,4 +33,6 @@ export type UserInvite = {
   revokedByUid: string | null;
   emailSentAt: FirestoreTimestampLike;
   resendMessageId: string | null;
+  lastResentAt?: FirestoreTimestampLike;
+  lastResentByUid?: string | null;
 };

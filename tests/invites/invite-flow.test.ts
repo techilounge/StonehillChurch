@@ -29,6 +29,7 @@ vi.mock("@/lib/api/adminSession", () => ({
 
 const invitesRoute = await import("@/app/api/admin/users/invites/route");
 const revokeRoute = await import("@/app/api/admin/users/invites/[id]/route");
+const resendRoute = await import("@/app/api/admin/users/invites/[id]/resend/route");
 const lookupRoute = await import("@/app/api/admin/users/invites/lookup/route");
 const acceptRoute = await import("@/app/api/admin/users/invites/accept/route");
 
@@ -91,6 +92,10 @@ describe("creating invites", () => {
         params: Promise.resolve({ id: "x" }),
       });
       expect(revoked.status).toBeGreaterThanOrEqual(401);
+      const resent = await resendRoute.POST(req("/api/admin/users/invites/x/resend", { method: "POST", actor }), {
+        params: Promise.resolve({ id: "x" }),
+      });
+      expect(resent.status).toBeGreaterThanOrEqual(401);
     }
     expect(fakeDb.col("userInvites").size).toBe(0);
   });
@@ -350,5 +355,71 @@ describe("revoking invites", () => {
     await accept({ token, password: PASSWORD });
     expect((await revoke(id)).status).toBe(409);
     expect((await revoke("missing")).status).toBe(404);
+  });
+});
+
+describe("resending invites", () => {
+  const resend = async (id: string, actor: object | null = SUPER) =>
+    json(
+      await resendRoute.POST(
+        req(`/api/admin/users/invites/${id}/resend`, { method: "POST", actor }),
+        { params: Promise.resolve({ id }) },
+      ),
+    );
+
+  it("rotates the token, renews expiry and emails the pending invite", async () => {
+    const original = await inviteToken();
+    const originalHash = fakeDb.get("userInvites", original.id)!.tokenHash;
+    vi.stubEnv("ADMIN_APP_URL", "https://stonehill-church.vercel.app");
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "msg_resend" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await resend(original.id);
+    vi.unstubAllGlobals();
+
+    expect(result).toMatchObject({
+      status: 200,
+      body: {
+        data: {
+          invite: { id: original.id, status: "pending" },
+          delivery: { method: "email", emailSent: true, resendMessageId: "msg_resend" },
+        },
+      },
+    });
+    const stored = fakeDb.get("userInvites", original.id)!;
+    expect(stored.tokenHash).not.toBe(originalHash);
+    expect(stored).toMatchObject({ lastResentByUid: "super", resendMessageId: "msg_resend" });
+    expect(Math.round((new Date(stored.expiresAt as string).getTime() - Date.now()) / 86_400_000)).toBe(7);
+
+    const sent = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    const resentLink = sent.text.match(/https:\/\/\S+/)?.[0];
+    expect(resentLink).toMatch(/^https:\/\/stonehill-church\.vercel\.app\/admin\/invite\?token=/);
+    const newToken = new URL(resentLink).searchParams.get("token")!;
+    expect((await lookup(original.token)).status).toBe(404);
+    expect((await lookup(newToken)).status).toBe(200);
+  });
+
+  it("returns the rotated link when email delivery is unavailable", async () => {
+    const original = await inviteToken();
+    const result = await resend(original.id);
+    expect(result).toMatchObject({
+      status: 200,
+      body: { data: { delivery: { method: "copy_link", emailSent: false } } },
+    });
+    const newToken = new URL(result.body.data.delivery.inviteLink).searchParams.get("token")!;
+    expect((await lookup(original.token)).status).toBe(404);
+    expect((await lookup(newToken)).status).toBe(200);
+  });
+
+  it("cannot resend accepted, revoked or missing invites", async () => {
+    const accepted = await inviteToken({ email: "accepted@example.com" });
+    await accept({ token: accepted.token, password: PASSWORD });
+    const revoked = await inviteToken({ email: "revoked@example.com" });
+    fakeDb.get("userInvites", revoked.id)!.status = "revoked";
+
+    expect((await resend(accepted.id)).status).toBe(409);
+    expect((await resend(revoked.id)).status).toBe(410);
+    expect((await resend("missing")).status).toBe(404);
   });
 });

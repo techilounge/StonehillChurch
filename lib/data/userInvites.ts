@@ -28,6 +28,7 @@ export type InviteErrorCode =
   | "FORBIDDEN"
   | "DUPLICATE_PENDING_INVITE"
   | "INVITE_CREATE_FAILED"
+  | "INVITE_RESEND_FAILED"
   | "INVITE_ACCEPT_FAILED"
   | "INVITE_REVOKE_FAILED"
   | "CLAIMS_SYNC_FAILED";
@@ -67,9 +68,7 @@ export type CreateUserInviteInput = {
   origin: string;
 };
 
-export type CreateUserInviteResult = {
-  invite: InvitePublicView;
-  delivery:
+export type InviteDelivery =
     | {
         method: "email";
         emailSent: true;
@@ -82,6 +81,21 @@ export type CreateUserInviteResult = {
         reason: "resend_not_configured" | "resend_failed";
         emailError?: string;
       };
+
+export type CreateUserInviteResult = {
+  invite: InvitePublicView;
+  delivery: InviteDelivery;
+};
+
+export type ResendUserInviteInput = {
+  inviteId: string;
+  actor: AdminSession;
+  origin: string;
+};
+
+export type ResendUserInviteResult = {
+  invite: InvitePublicView;
+  delivery: InviteDelivery;
 };
 
 export type AcceptUserInviteInput = {
@@ -482,6 +496,108 @@ export async function createUserInvite(
 export async function validateUserInviteToken(token: string): Promise<InvitePublicView> {
   const { invite } = await getValidPendingInviteByToken(token);
   return toPublicInvite(invite);
+}
+
+export async function resendUserInvite(
+  input: ResendUserInviteInput,
+): Promise<ResendUserInviteResult> {
+  const inviteRef = getAdminFirestore().collection(collections.userInvites).doc(input.inviteId);
+  const token = generateInviteToken();
+  const expiresAt = new Date(Date.now() + DEFAULT_EXPIRES_IN_DAYS * 24 * 60 * 60 * 1000);
+  let invite: InviteRecord;
+
+  try {
+    invite = await getAdminFirestore().runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(inviteRef);
+
+      if (!snapshot.exists) {
+        throw new InviteFlowError("INVITE_NOT_FOUND", "Invite not found.", 404);
+      }
+
+      const current = toInviteRecord(snapshot.id, snapshot.data() ?? {});
+      if (current.status !== "pending") {
+        throw inviteStatusError(current.status);
+      }
+
+      transaction.set(
+        inviteRef,
+        {
+          tokenHash: hashInviteToken(token),
+          expiresAt,
+          emailSentAt: null,
+          resendMessageId: null,
+          lastResentAt: FieldValue.serverTimestamp(),
+          lastResentByUid: input.actor.uid,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      return {
+        ...current,
+        tokenHash: hashInviteToken(token),
+        expiresAt,
+        emailSentAt: null,
+        resendMessageId: null,
+        lastResentAt: new Date(),
+        lastResentByUid: input.actor.uid,
+        updatedAt: new Date(),
+      };
+    });
+  } catch (error) {
+    if (error instanceof InviteFlowError) {
+      throw error;
+    }
+
+    console.error("[userInvites] resend token rotation failed:", error);
+    throw new InviteFlowError("INVITE_RESEND_FAILED", "Could not resend invite.", 500);
+  }
+
+  const inviteLink = buildInviteLink(input.origin, token);
+  const resendResult = await sendInviteEmail({
+    to: invite.email,
+    role: invite.role,
+    inviteLink,
+    expiresAt,
+  });
+
+  if (resendResult.configured && resendResult.sent) {
+    const emailPatch = {
+      emailSentAt: FieldValue.serverTimestamp(),
+      resendMessageId: resendResult.messageId,
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    await inviteRef.set(emailPatch, { merge: true });
+
+    invite = {
+      ...invite,
+      emailSentAt: new Date(),
+      resendMessageId: resendResult.messageId,
+      updatedAt: new Date(),
+    };
+
+    return {
+      invite: toPublicInvite(invite),
+      delivery: {
+        method: "email",
+        emailSent: true,
+        resendMessageId: resendResult.messageId,
+      },
+    };
+  }
+
+  return {
+    invite: toPublicInvite(invite),
+    delivery: {
+      method: "copy_link",
+      emailSent: false,
+      inviteLink,
+      reason: resendResult.configured ? "resend_failed" : "resend_not_configured",
+      ...(resendResult.configured && !resendResult.sent
+        ? { emailError: resendResult.error }
+        : {}),
+    },
+  };
 }
 
 function emailFromDecodedToken(decoded: DecodedIdToken): string {

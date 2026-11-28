@@ -4,6 +4,7 @@ import { requireAdminSessionForRequest } from "@/lib/api/adminSession";
 import { collections } from "@/lib/constants/collections";
 import { getAdminFirestore } from "@/lib/firebaseAdmin";
 import { createUserInvite, InviteFlowError } from "@/lib/data/userInvites";
+import { adminAppOriginFromRequest } from "@/lib/adminAppUrl";
 import { invitableUserRoleSchema } from "@/lib/validators";
 import { serializeData } from "@/lib/data/utils";
 import type { UserInvite } from "@/types/invites";
@@ -17,28 +18,6 @@ const createInviteSchema = z.object({
 
 function jsonError(code: string, message: string, status: number) {
   return NextResponse.json({ ok: false, error: { code, message } }, { status });
-}
-
-function normalizeOrigin(value: string | undefined): string | null {
-  const trimmed = value?.trim();
-  if (!trimmed) return null;
-
-  try {
-    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    const url = new URL(candidate);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.origin : null;
-  } catch {
-    return null;
-  }
-}
-
-function originFromRequest(request: NextRequest): string {
-  return (
-    normalizeOrigin(process.env.ADMIN_APP_URL) ??
-    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
-    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
-    request.nextUrl.origin
-  );
 }
 
 export async function POST(request: NextRequest) {
@@ -77,7 +56,7 @@ export async function POST(request: NextRequest) {
       role: parsed.data.role,
       expiresInDays: parsed.data.expiresInDays,
       actor: auth.session,
-      origin: originFromRequest(request),
+      origin: adminAppOriginFromRequest(request),
     });
 
     return NextResponse.json({ ok: true, data: result }, { status: 201 });

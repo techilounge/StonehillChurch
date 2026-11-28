@@ -26,6 +26,24 @@ type ListResponse =
   | { ok: true; data: { invites: InviteRow[] } }
   | { ok: false; error: { code: string; message: string } };
 
+type ResendResponse =
+  | {
+      ok: true;
+      data: {
+        invite: InviteRow;
+        delivery:
+          | { method: "email"; emailSent: true; resendMessageId: string | null }
+          | {
+              method: "copy_link";
+              emailSent: false;
+              inviteLink: string;
+              reason: "resend_not_configured" | "resend_failed";
+              emailError?: string;
+            };
+      };
+    }
+  | { ok: false; error: { code: string; message: string } };
+
 function statusVariant(
   status: UserInviteStatus,
 ): "default" | "secondary" | "destructive" | "success" | "outline" {
@@ -53,7 +71,11 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
   const [invites, setInvites] = React.useState<InviteRow[]>(initial);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
+  const [fallbackLink, setFallbackLink] = React.useState<string | null>(null);
+  const [copied, setCopied] = React.useState(false);
   const [revokingId, setRevokingId] = React.useState<string | null>(null);
+  const [resendingId, setResendingId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     setInvites(initial);
@@ -88,6 +110,8 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
   async function revoke(id: string) {
     setRevokingId(id);
     setError(null);
+    setNotice(null);
+    setFallbackLink(null);
     try {
       const response = await fetch(`/api/admin/users/invites/${id}`, {
         method: "DELETE",
@@ -108,6 +132,53 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
     }
   }
 
+  async function resend(row: InviteRow) {
+    setResendingId(row.id);
+    setError(null);
+    setNotice(null);
+    setFallbackLink(null);
+    setCopied(false);
+
+    try {
+      const response = await fetch(`/api/admin/users/invites/${row.id}/resend`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const payload = (await response.json().catch(() => null)) as ResendResponse | null;
+
+      if (!response.ok || !payload || !payload.ok) {
+        setError(
+          (payload && !payload.ok && payload.error?.message) || "Could not resend invite.",
+        );
+        return;
+      }
+
+      if (payload.data.delivery.emailSent) {
+        setNotice(`Invitation resent to ${row.email}. The new link expires in 7 days.`);
+      } else {
+        setNotice(
+          "A new invitation link was created, but the email could not be sent. Copy and share the link manually.",
+        );
+        setFallbackLink(payload.data.delivery.inviteLink);
+      }
+      onChanged();
+    } catch {
+      setError("Network error resending invite.");
+    } finally {
+      setResendingId(null);
+    }
+  }
+
+  async function copyFallbackLink() {
+    if (!fallbackLink) return;
+    try {
+      await navigator.clipboard.writeText(fallbackLink);
+      setCopied(true);
+    } catch {
+      setError("Could not copy the link. Select and copy it manually.");
+    }
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -115,7 +186,31 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
         {loading && <span className="text-xs text-slate-500">Refreshing…</span>}
       </div>
       {error && (
-        <p className="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700">{error}</p>
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+      )}
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="space-y-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
+        >
+          <p>{notice}</p>
+          {fallbackLink && (
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+              <input
+                type="text"
+                readOnly
+                aria-label="New invitation link"
+                value={fallbackLink}
+                onFocus={(event) => event.currentTarget.select()}
+                className="min-h-[44px] min-w-0 flex-1 rounded-md border border-emerald-300 bg-white px-3 py-2 text-slate-900"
+              />
+              <Button type="button" variant="outline" onClick={copyFallbackLink}>
+                {copied ? "Copied" : "Copy link"}
+              </Button>
+            </div>
+          )}
+        </div>
       )}
       <>
         {/* Desktop Table View */}
@@ -154,15 +249,26 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
                     </td>
                     <td className="px-4 py-3 text-right text-sm">
                       {row.status === "pending" ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={revokingId === row.id}
-                          onClick={() => revoke(row.id)}
-                        >
-                          {revokingId === row.id ? "Revoking…" : "Revoke"}
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={revokingId === row.id || resendingId === row.id}
+                            onClick={() => resend(row)}
+                          >
+                            {resendingId === row.id ? "Resending…" : "Resend"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={revokingId === row.id || resendingId === row.id}
+                            onClick={() => revoke(row.id)}
+                          >
+                            {revokingId === row.id ? "Revoking…" : "Revoke"}
+                          </Button>
+                        </div>
                       ) : (
                         <span className="text-xs text-slate-500">—</span>
                       )}
@@ -203,12 +309,21 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
                 </div>
 
                 {row.status === "pending" && (
-                  <div className="pt-2">
+                  <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
                     <Button
                       type="button"
                       variant="outline"
                       className="w-full"
-                      disabled={revokingId === row.id}
+                      disabled={revokingId === row.id || resendingId === row.id}
+                      onClick={() => resend(row)}
+                    >
+                      {resendingId === row.id ? "Resending…" : "Resend Invitation"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      disabled={revokingId === row.id || resendingId === row.id}
                       onClick={() => revoke(row.id)}
                     >
                       {revokingId === row.id ? "Revoking…" : "Revoke Invitation"}
