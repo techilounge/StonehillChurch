@@ -12,8 +12,9 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 - [x] Generate admin invitations from `ADMIN_APP_URL`, then Vercel's production project URL, instead of forcing the future public canonical domain.
 - [x] Replace the immediate “Forgot password?” action with an accessible email-entry dialog and explain that pending invitees must accept their invitation before password reset is available.
-- [ ] Deploy the invite/reset changes to Vercel and confirm the deployment exposes `VERCEL_PROJECT_PRODUCTION_URL`; set `ADMIN_APP_URL=https://stonehill-church.vercel.app` explicitly if needed.
-- [ ] Revoke the incorrectly linked pending Editor invite, issue a fresh invite after deployment, and verify acceptance creates the account.
+- [x] Deploy the invite/reset changes to Vercel and set `ADMIN_APP_URL=https://stonehill-church.vercel.app` explicitly.
+- [x] Rotate and resend the incorrectly linked pending Editor invitation after deployment, invalidating the old link.
+- [ ] Verify that accepting the corrected Editor invitation creates the account.
 - [ ] After acceptance, verify that password reset email delivery works for the now-existing account.
 
 ### P1 — Security and production controls
