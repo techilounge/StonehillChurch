@@ -2,6 +2,15 @@
 
 All notable changes to the Stonehill Church website will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Replaced Firebase's hosted password-reset action page, which rejected newly issued links as expired or already used, with a first-party Stonehill reset flow. Reset credentials are random, stored only as SHA-256 hashes, expire after 30 minutes, work once, and revoke existing Firebase sessions after the password changes.
+- Password-reset requests now use the configured Admin Console origin and existing Resend sender, preserve account-enumeration protection, and reject disabled or unapproved CMS accounts.
+
+### Added
+- Responsive, accessible `/admin/reset-password` UI and regression coverage for routing, rate limits, email delivery, weak passwords, expiry, replay prevention, and session revocation.
+
 
 ## [0.9.7] - 2026-11-14
 

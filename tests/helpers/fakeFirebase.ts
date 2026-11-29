@@ -121,6 +121,7 @@ export class FakeFirestore {
 export class FakeAuth {
   users = new Map<string, { uid: string; email: string; password: string; emailVerified: boolean; displayName?: string }>();
   deleted: string[] = [];
+  revokedTokens: string[] = [];
   private nextUid = 0;
   /** Called after a user is created; lets a test simulate a race. */
   afterCreate: ((uid: string) => void) | null = null;
@@ -139,6 +140,24 @@ export class FakeAuth {
     this.users.delete(uid);
     this.deleted.push(uid);
   }
+
+  async getUserByEmail(email: string) {
+    const user = [...this.users.values()].find((candidate) => candidate.email === email);
+    if (!user) throw Object.assign(new Error("not found"), { code: "auth/user-not-found" });
+    return { ...user };
+  }
+
+  async updateUser(uid: string, input: { password?: string }) {
+    const user = this.users.get(uid);
+    if (!user) throw Object.assign(new Error("not found"), { code: "auth/user-not-found" });
+    if (input.password) user.password = input.password;
+    return { ...user };
+  }
+
+  async revokeRefreshTokens(_uid: string) {
+    this.revokedTokens.push(_uid);
+    return undefined;
+  }
 }
 
 /** Per-test-file singletons (vitest isolates modules per file). */
@@ -151,6 +170,7 @@ export function resetFakes() {
   fakeDb.failNextTransaction = null;
   fakeAuth.users.clear();
   fakeAuth.deleted.length = 0;
+  fakeAuth.revokedTokens.length = 0;
   fakeAuth.afterCreate = null;
   fakeClaims.clear();
 }

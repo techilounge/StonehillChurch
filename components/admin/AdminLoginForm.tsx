@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { LogIn, Loader2, AlertCircle, CheckCircle2, Mail, X } from "lucide-react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
@@ -110,20 +110,29 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
     }
 
     setResetLoading(true);
-    const auth = getFirebaseAuth();
-
     try {
-      await sendPasswordResetEmail(auth, normalizedEmail);
+      const response = await fetch("/api/admin/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalizedEmail }),
+      });
+
+      if (!response.ok) {
+        const result = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        throw new Error(result?.error?.message ?? "Could not send a password reset email.");
+      }
+
       setResetOpen(false);
       setResetMessage("If an account with that email exists, a password reset link has been sent.");
     } catch (resetError) {
-      if ((resetError as { code?: string })?.code === "auth/user-not-found") {
-        setResetOpen(false);
-        setResetMessage("If an account with that email exists, a password reset link has been sent.");
-      } else {
-        console.error("[auth] password reset failed", resetError);
-        setResetError("Could not send a password reset email. Please try again later.");
-      }
+      console.error("[auth] password reset failed", resetError);
+      setResetError(
+        resetError instanceof Error
+          ? resetError.message
+          : "Could not send a password reset email. Please try again later.",
+      );
     } finally {
       setResetLoading(false);
     }

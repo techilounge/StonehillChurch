@@ -16,6 +16,7 @@ import {
   isAdminInvitePath,
   isAdminLoginPath,
   isAdminPublicPath,
+  isAdminResetPasswordPath,
   safeAdminReturnTo,
 } from "@/lib/adminRoutes";
 
@@ -132,6 +133,10 @@ describe("admin route helpers", () => {
     expect(isAdminLoginPath("/admin/loginx")).toBe(false);
     expect(isAdminInvitePath("/admin/invite/abc")).toBe(true);
     expect(isAdminInvitePath("/admin/invites")).toBe(false);
+    expect(isAdminResetPasswordPath("/admin/reset-password")).toBe(true);
+    expect(isAdminResetPasswordPath("/admin/reset-password/confirm")).toBe(true);
+    expect(isAdminResetPasswordPath("/admin/reset-passwords")).toBe(false);
+    expect(isAdminPublicPath("/admin/reset-password")).toBe(true);
     expect(isAdminPublicPath("/admin/dashboard")).toBe(false);
     expect(isAdminPublicPath("/admin")).toBe(false);
   });

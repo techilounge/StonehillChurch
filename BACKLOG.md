@@ -15,7 +15,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] Deploy the invite/reset changes to Vercel and set `ADMIN_APP_URL=https://stonehill-church.vercel.app` explicitly.
 - [x] Rotate and resend the incorrectly linked pending Editor invitation after deployment, invalidating the old link.
 - [x] Verify that accepting the corrected Editor invitation creates the account and permits login.
-- [ ] After acceptance, verify that password reset email delivery works for the now-existing account.
+- [x] Replace the Firebase-hosted reset handler (fresh links were immediately rejected) with a Stonehill-owned, 30-minute, single-use reset flow backed by Firebase Admin and Resend.
+- [ ] Deploy the first-party reset flow, request one fresh link, and verify password update plus login with the new password.
 
 ### P1 — Security and production controls
 
@@ -23,6 +24,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [ ] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
 - [ ] **OPS-003:** Require the GitHub CI check in `main` branch protection.
 - [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
+- [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [ ] **SEC-007:** Redeem invite tokens through a one-time POST and remove them from the browser URL.
 
 ### P2 — Regression protection and maintainability
@@ -62,6 +64,12 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - **Status:** Open — after about a week of monitoring
 - **Why:** `POST /api/forms` now verifies App Check tokens but runs in monitor mode (logs, never blocks) so a misconfiguration cannot stop real visitors.
 - **How:** Check Vercel function logs for `[appCheck] forms:` warnings. When real submissions are consistently verified, set `APPCHECK_FORMS_MODE=enforce` in Vercel production and redeploy. See README → App Check on Public Forms.
+
+### OPS-006 — Enable TTL cleanup for password reset tokens
+
+- **Status:** Open — after the first production reset request creates the collection
+- **Why:** Reset tokens are hashed, expire after 30 minutes, and cannot be reused, but Firestore does not physically delete expired documents unless a TTL policy is enabled.
+- **How:** Enable a Firestore TTL policy for `passwordResetTokens.expiresAt`, matching the existing policy on `rateLimits.expiresAt`.
 
 ## P1 — Security and abuse prevention
 
@@ -164,4 +172,5 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | OPS-001 Firestore rules deployed (announcement `publishToWebsite` read rule) | 2026-11-14 | owner | Deployed by owner |
 | OPS-002 TTL policy on `rateLimits.expiresAt` | 2026-11-14 | owner | `ttlConfig.state: ACTIVE` |
 | Fix production outage: ERR_REQUIRE_ESM from jwks-rsa 4 / jose 6 on Vercel | 2026-11-14 | `86d78c6` | Reproduced with require(esm) disabled; all routes 200 in production; CI smoke test now runs the same way |
+| First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | this change | 451 tests; lint/typecheck/build pass; production verification pending |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |

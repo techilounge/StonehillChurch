@@ -19,6 +19,7 @@ export const collections = {
   menus: "menus",
   // Server-only (Admin SDK). Not in APPROVED_COLLECTION_NAMES; rules deny clients.
   rateLimits: "rateLimits",
+  passwordResetTokens: "passwordResetTokens",
 } as const;
 
 export type CollectionKey = keyof typeof collections;

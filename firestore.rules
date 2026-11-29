@@ -157,6 +157,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Password reset tokens are hashed and managed only by trusted server
+    // routes. No browser client, including approved admins, can read them.
+    match /passwordResetTokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
     match /media/{mediaId} {
       allow read: if publicPublished(resource.data) || viewerOrHigher();
       allow create, update: if editorOrHigher();

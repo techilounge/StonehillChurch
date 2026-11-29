@@ -42,7 +42,7 @@ describe("admin gating", () => {
     expect(redirectTarget(run("/admin/dashboard", "anything"))).toBeNull();
   });
 
-  for (const path of ["/admin/login", "/admin/invite/abc123"]) {
+  for (const path of ["/admin/login", "/admin/invite/abc123", "/admin/reset-password?token=abc"]) {
     it(`does not gate the public admin path ${path}`, () => {
       expect(redirectTarget(run(path))).toBeNull();
     });
@@ -51,6 +51,7 @@ describe("admin gating", () => {
   it("still gates look-alike paths", () => {
     expect(redirectTarget(run("/admin/loginx"))?.pathname).toBe("/admin/login");
     expect(redirectTarget(run("/admin/invites"))?.pathname).toBe("/admin/login");
+    expect(redirectTarget(run("/admin/reset-passwords"))?.pathname).toBe("/admin/login");
   });
 
   it("does not gate public pages", () => {
