@@ -17,11 +17,11 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] Verify that accepting the corrected Editor invitation creates the account and permits login.
 - [x] Replace the Firebase-hosted reset handler (fresh links were immediately rejected) with a Stonehill-owned, 30-minute, single-use reset flow backed by Firebase Admin and Resend.
 - [x] Deploy the first-party reset flow and request one fresh production link for `web@stonehillchurch.org`.
-- [ ] Confirm the fresh Stonehill-hosted link updates the password and permits login with the new password.
+- [x] Confirm the fresh Stonehill-hosted link updates the password and permits login with the new password.
 
 ### P1 — Security and production controls
 
-- [ ] **SEC-005:** Enforce or remove the unused `settings:critical:manage` permission.
+- [x] **SEC-005:** Enforce `settings:critical:manage` for notification routing and giving destinations at UI, server-action, and Firestore-rule levels.
 - [ ] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
 - [ ] **OPS-003:** Require the GitHub CI check in `main` branch protection.
 - [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
@@ -76,9 +76,9 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### SEC-005 — Enforce (or remove) the `critical` settings permission
 
-- **Status:** Open
-- **Evidence:** `lib/data/adminCms.ts` maps every settings action to `settings:manage`; `settings:critical:manage` exists in `lib/permissions.ts` and `firestore.rules` but the Admin SDK path never checks it.
-- **Resolution:** Wire a real `critical` flag through the settings schema and gate it, or remove the permission and rule clause.
+- **Status:** Complete — 2026-11-28
+- **Evidence:** Notification routing can expose confidential prayer requests, and the giving destination controls where donations are sent. Both are derived as critical from their trusted key/group, so an ADMIN cannot bypass the guard with `critical: false` or a mismatched group.
+- **Resolution:** The Settings UI is read-only for critical groups unless the session has `settings:critical:manage`; `adminCms` independently enforces create/update/delete authorization and persists the derived marker; Firestore rules repeat the key/group check as defense in depth. Existing documents remain compatible and require no migration.
 
 ### SEC-007 — Invite tokens in URL query strings
 
@@ -174,4 +174,5 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | OPS-002 TTL policy on `rateLimits.expiresAt` | 2026-11-14 | owner | `ttlConfig.state: ACTIVE` |
 | Fix production outage: ERR_REQUIRE_ESM from jwks-rsa 4 / jose 6 on Vercel | 2026-11-14 | `86d78c6` | Reproduced with require(esm) disabled; all routes 200 in production; CI smoke test now runs the same way |
 | First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | `45e67b7` | 451 tests; lint/typecheck/build and CI pass; production route live |
+| SEC-005 Critical settings permission enforcement | 2026-11-28 | this change | 458 tests; ADMIN bypass and no-write regressions covered; lint/typecheck/build pass |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |

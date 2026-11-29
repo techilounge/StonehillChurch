@@ -86,6 +86,14 @@ service cloud.firestore {
       return adminOrHigher() || (editorOrHigher() && canPublishWrite());
     }
 
+    function criticalSiteSetting(data) {
+      return (data.keys().hasAny(["critical"]) && data.critical == true) ||
+        (data.keys().hasAny(["group"]) && data.group in ["giving", "notifications"]) ||
+        (data.keys().hasAny(["key"]) &&
+          data.key is string &&
+          data.key.matches("^(giving|notifications)(\\..*)?$"));
+    }
+
     function validMediaAssetWrite() {
       return request.resource.data.contentType == "image/webp" &&
         request.resource.data.mimeType == "image/webp" &&
@@ -123,8 +131,12 @@ service cloud.firestore {
 
     match /siteSettings/{settingId} {
       allow read: if viewerOrHigher();
-      allow create, update: if superAdmin() ||
-        (adminOrHigher() && request.resource.data.critical != true);
+      allow create: if superAdmin() ||
+        (adminOrHigher() && !criticalSiteSetting(request.resource.data));
+      allow update: if superAdmin() ||
+        (adminOrHigher() &&
+          !criticalSiteSetting(resource.data) &&
+          !criticalSiteSetting(request.resource.data));
       allow delete: if superAdmin();
     }
 

@@ -11,6 +11,9 @@ All notable changes to the Stonehill Church website will be documented in this f
 ### Added
 - Responsive, accessible `/admin/reset-password` UI and regression coverage for routing, rate limits, email delivery, weak passwords, expiry, replay prevention, and session revocation.
 
+### Security
+- Enforced `settings:critical:manage` for notification routing and giving destinations. Critical status is derived from trusted keys/groups, persisted on write, enforced by the Admin SDK data layer, reflected as read-only UI for non-Super-Admins, and repeated in Firestore Rules as defense in depth.
+
 
 ## [0.9.7] - 2026-11-14
 

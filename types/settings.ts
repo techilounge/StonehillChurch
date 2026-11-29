@@ -41,6 +41,7 @@ export type SiteSettingDoc = {
   key: string;
   value: SiteSettingValue;
   group: SiteSettingsGroup;
+  critical?: boolean;
   updatedAt: FirestoreTimestampLike;
   updatedBy: string | null;
 };

@@ -569,6 +569,7 @@ export const siteSettingSchema = z.object({
   key: z.string().min(1).max(80),
   value: siteSettingValueSchema,
   group: siteSettingsGroupSchema,
+  critical: z.boolean().optional(),
 });
 
 // page builder

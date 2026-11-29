@@ -218,6 +218,94 @@ describe("site settings are admin-only, including reads", () => {
       });
     }
   }
+
+  it("ADMIN can still update ordinary settings", async () => {
+    expect(
+      await outcome(() =>
+        cms.updateCmsDocument(
+          "siteSettings",
+          setting.key,
+          { value: "Updated church name" },
+          actor("ADMIN"),
+        ),
+      ),
+    ).toBe("ok");
+    expect(col(collections.siteSettings).get(setting.key)).toMatchObject({
+      value: "Updated church name",
+      critical: false,
+    });
+  });
+});
+
+describe("critical site settings require SUPER_ADMIN", () => {
+  const notifications = {
+    key: "notifications",
+    group: "notifications",
+    value: {
+      confidential: {
+        senderName: "Pastoral Care",
+        recipients: ["pastor@example.com"],
+      },
+    },
+  };
+
+  beforeEach(() => {
+    col(collections.siteSettings).set("notifications", { ...notifications });
+  });
+
+  it("derives critical status from group and blocks ADMIN updates and deletes", async () => {
+    const before = structuredClone(col(collections.siteSettings).get("notifications"));
+    expect(
+      await outcome(() =>
+        cms.updateCmsDocument(
+          "siteSettings",
+          "notifications",
+          { value: { confidential: { senderName: "Changed", recipients: ["other@example.com"] } } },
+          actor("ADMIN"),
+        ),
+      ),
+    ).toBe("FORBIDDEN");
+    expect(
+      await outcome(() =>
+        cms.deleteCmsDocument("siteSettings", "notifications", actor("ADMIN")),
+      ),
+    ).toBe("FORBIDDEN");
+    expect(col(collections.siteSettings).get("notifications")).toEqual(before);
+  });
+
+  it("does not let ADMIN bypass protection with critical false or a mismatched group", async () => {
+    for (const candidate of [
+      { ...notifications, critical: false },
+      { key: "giving.url", group: "general", value: "https://example.com", critical: false },
+      { key: "general", group: "general", value: { name: "Church" }, critical: true },
+    ]) {
+      expect(
+        await outcome(() => cms.createCmsDocument("siteSettings", candidate, actor("ADMIN"))),
+      ).toBe("FORBIDDEN");
+    }
+  });
+
+  it("SUPER_ADMIN can create and update critical settings and the marker is persisted", async () => {
+    col(collections.siteSettings).delete("notifications");
+    expect(
+      await outcome(() =>
+        cms.createCmsDocument("siteSettings", notifications, actor("SUPER_ADMIN")),
+      ),
+    ).toBe("ok");
+    expect(col(collections.siteSettings).get("notifications")).toMatchObject({ critical: true });
+
+    expect(
+      await outcome(() =>
+        cms.updateCmsDocument(
+          "siteSettings",
+          "notifications",
+          { value: { confidential: { senderName: "Updated", recipients: ["pastor@example.com"] } } },
+          actor("SUPER_ADMIN"),
+        ),
+      ),
+    ).toBe("ok");
+    expect(col(collections.siteSettings).get("notifications")).toMatchObject({ critical: true });
+  });
 });
 
 describe("modules without a draft/published lifecycle (leaders)", () => {

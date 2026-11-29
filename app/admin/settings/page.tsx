@@ -15,6 +15,7 @@ export default async function SettingsAdminPage() {
   const session = auth.session;
 
   const canEdit = hasPermission(session, "settings:manage");
+  const canEditCritical = hasPermission(session, "settings:critical:manage");
   
   // Fetch existing settings
   const data = await listCmsDocuments("siteSettings", session);
@@ -25,7 +26,11 @@ export default async function SettingsAdminPage() {
       description="Manage church-wide configurations such as contact info, service times, and social links."
     >
       <div className="mx-auto max-w-4xl p-6 md:p-8">
-        <SettingsEditor initialSettings={data} canEdit={canEdit} />
+        <SettingsEditor
+          initialSettings={data}
+          canEdit={canEdit}
+          canEditCritical={canEditCritical}
+        />
       </div>
     </AdminPageShell>
   );

@@ -1,17 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { Save, AlertCircle } from "lucide-react";
+import { Save, AlertCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { ImageUploadField } from "@/components/admin/settings/ImageUploadField";
 import type { CmsDocument } from "@/lib/data/adminCms";
 import { createDocumentAction, updateDocumentAction } from "@/app/admin/cms/actions";
+import { isCriticalSiteSetting } from "@/lib/siteSettingsPermissions";
 
 interface SettingsEditorProps {
   initialSettings: CmsDocument[];
   canEdit: boolean;
+  canEditCritical: boolean;
 }
 
 const SERVICE_TIME_DEFAULTS = {
@@ -64,7 +66,7 @@ function initialSettingsToGroups(initialSettings: CmsDocument[]) {
   return dict;
 }
 
-export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps) {
+export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: SettingsEditorProps) {
   const [settings, setSettings] = React.useState<Record<string, any>>(() =>
     initialSettingsToGroups(initialSettings),
   );
@@ -210,6 +212,14 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
   };
 
   const handleSaveNotifications = async () => {
+    if (!canEditCritical) {
+      setMessage({
+        type: "error",
+        text: "Only a Super Admin can change notification routing.",
+      });
+      return;
+    }
+
     const ptNameCheck = validateSenderName(prayerTeamName);
     const ptEmailCheck = validateEmailList(prayerTeamEmails);
     const cNameCheck = validateSenderName(confidentialName);
@@ -277,6 +287,13 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
 
   const handleSave = async (key: string, group: string, value: any) => {
     if (!canEdit) return;
+    if (isCriticalSiteSetting({ key, group }) && !canEditCritical) {
+      setMessage({
+        type: "error",
+        text: "Only a Super Admin can change this security-sensitive setting.",
+      });
+      return;
+    }
     setIsSubmitting(true);
     setMessage(null);
 
@@ -568,6 +585,14 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Notification Settings</h3>
           <p className="text-sm text-slate-500">Configure email routing recipients and custom sender names for different scenarios.</p>
+          {!canEditCritical && (
+            <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p>
+                Notification routing is security-sensitive because it includes confidential prayer requests. Only a Super Admin can change these recipients.
+              </p>
+            </div>
+          )}
         </div>
         
         <div className="p-6 flex flex-col gap-6">
@@ -583,6 +608,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
                 onChange={(e) => handlePrayerTeamNameChange(e.target.value)}
                 hasError={Boolean(errors.prayerTeamName)}
                 maxLength={60}
+                disabled={!canEditCritical || isSubmitting}
               />
               <p className="text-xs text-slate-500">
                 This name will appear as the sender in outgoing email notifications for this scenario.
@@ -602,6 +628,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
                 value={prayerTeamEmails}
                 onChange={(e) => handlePrayerTeamEmailsChange(e.target.value)}
                 hasError={Boolean(errors.prayerTeamEmails)}
+                disabled={!canEditCritical || isSubmitting}
               />
               <p className="text-xs text-slate-500">
                 Notifications for prayer requests shared with the Prayer Team.
@@ -627,6 +654,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
                 onChange={(e) => handleConfidentialNameChange(e.target.value)}
                 hasError={Boolean(errors.confidentialName)}
                 maxLength={60}
+                disabled={!canEditCritical || isSubmitting}
               />
               <p className="text-xs text-slate-500">
                 This name will appear as the sender in outgoing email notifications for this scenario.
@@ -646,6 +674,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
                 value={confidentialEmails}
                 onChange={(e) => handleConfidentialEmailsChange(e.target.value)}
                 hasError={Boolean(errors.confidentialEmails)}
+                disabled={!canEditCritical || isSubmitting}
               />
               <p className="text-xs text-slate-500">
                 Notifications for confidential prayer requests sent only to pastoral staff.
@@ -671,6 +700,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
                 onChange={(e) => handleContactFormNameChange(e.target.value)}
                 hasError={Boolean(errors.contactFormName)}
                 maxLength={60}
+                disabled={!canEditCritical || isSubmitting}
               />
               <p className="text-xs text-slate-500">
                 This name will appear as the sender in outgoing email notifications for this scenario.
@@ -690,6 +720,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
                 value={contactFormEmails}
                 onChange={(e) => handleContactFormEmailsChange(e.target.value)}
                 hasError={Boolean(errors.contactFormEmails)}
+                disabled={!canEditCritical || isSubmitting}
               />
               <p className="text-xs text-slate-500">
                 Notifications for messages submitted through the Contact page.
@@ -704,7 +735,7 @@ export function SettingsEditor({ initialSettings, canEdit }: SettingsEditorProps
           </div>
         </div>
 
-        {canEdit && (
+        {canEditCritical && (
           <div className="px-6 py-4 bg-slate-50/30 border-t border-slate-200 flex justify-end">
             <Button 
               disabled={isSubmitting || Boolean(

@@ -27,6 +27,7 @@ import {
 import { PUBLISHED } from "@/types/shared";
 import type { SiteSettingDoc } from "@/types/settings";
 import { normalizeAnnouncement } from "@/lib/announcements";
+import { isCriticalSiteSetting } from "@/lib/siteSettingsPermissions";
 import { serializeData, type Serialized, withReadTimeout } from "./utils";
 
 export const CMS_MODULES = [
@@ -212,6 +213,31 @@ function assertActorPermission(
       403,
     );
   }
+}
+
+function assertCriticalSettingPermission(
+  actor: AdminSession,
+  setting: Record<string, unknown>,
+): void {
+  if (
+    isCriticalSiteSetting(setting) &&
+    !hasPermission(actor, "settings:critical:manage")
+  ) {
+    throw new CmsAdminError(
+      "FORBIDDEN",
+      "Only a Super Admin can change security-sensitive settings.",
+      403,
+    );
+  }
+}
+
+function normalizeSiteSettingSecurity(
+  setting: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
+    ...setting,
+    critical: isCriticalSiteSetting(setting),
+  };
 }
 
 function normalizeId(id: string): string {
@@ -527,7 +553,15 @@ export async function createCmsDocument(
   const config = getConfig(module);
   assertActorPermission(actor, config, "create");
 
-  const data = validateFullData(config, input);
+  const validatedData = validateFullData(config, input);
+  const data =
+    module === "siteSettings"
+      ? normalizeSiteSettingSecurity(validatedData)
+      : validatedData;
+
+  if (module === "siteSettings") {
+    assertCriticalSettingPermission(actor, data);
+  }
 
   if (config.kind === "content") {
     requirePublishAllowed(actor, data);
@@ -607,16 +641,29 @@ export async function updateCmsDocument(
   }
 
   const patch = validatePartialData(config, input);
-  const merged = validateFullData(config, { ...existing.data, ...patch });
-  const normalizedPatch = patchFromMergedData(patch, merged);
+  const validatedMerged = validateFullData(config, { ...existing.data, ...patch });
+  const merged =
+    module === "siteSettings"
+      ? normalizeSiteSettingSecurity(validatedMerged)
+      : validatedMerged;
+  const parsedPatch = patchFromMergedData(patch, merged);
 
-  if (Object.keys(normalizedPatch).length === 0) {
+  if (Object.keys(parsedPatch).length === 0) {
     throw new CmsAdminError(
       "NO_CHANGES",
       "No valid CMS fields were provided for update.",
       400,
     );
   }
+
+  if (module === "siteSettings") {
+    assertCriticalSettingPermission(actor, merged);
+  }
+
+  const normalizedPatch =
+    module === "siteSettings"
+      ? { ...parsedPatch, critical: merged.critical }
+      : parsedPatch;
 
   if (config.kind === "content") {
     requirePublishAllowed(actor, merged);
@@ -749,6 +796,10 @@ export async function deleteCmsDocument(
 
   if (!existing) {
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
+  }
+
+  if (module === "siteSettings") {
+    assertCriticalSettingPermission(actor, existing.data);
   }
 
   await getAdminFirestore().collection(config.collection).doc(normalizedId).delete();
