@@ -16,7 +16,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] Rotate and resend the incorrectly linked pending Editor invitation after deployment, invalidating the old link.
 - [x] Verify that accepting the corrected Editor invitation creates the account and permits login.
 - [x] Replace the Firebase-hosted reset handler (fresh links were immediately rejected) with a Stonehill-owned, 30-minute, single-use reset flow backed by Firebase Admin and Resend.
-- [ ] Deploy the first-party reset flow, request one fresh link, and verify password update plus login with the new password.
+- [x] Deploy the first-party reset flow and request one fresh production link for `web@stonehillchurch.org`.
+- [ ] Confirm the fresh Stonehill-hosted link updates the password and permits login with the new password.
 
 ### P1 — Security and production controls
 
@@ -172,5 +173,5 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | OPS-001 Firestore rules deployed (announcement `publishToWebsite` read rule) | 2026-11-14 | owner | Deployed by owner |
 | OPS-002 TTL policy on `rateLimits.expiresAt` | 2026-11-14 | owner | `ttlConfig.state: ACTIVE` |
 | Fix production outage: ERR_REQUIRE_ESM from jwks-rsa 4 / jose 6 on Vercel | 2026-11-14 | `86d78c6` | Reproduced with require(esm) disabled; all routes 200 in production; CI smoke test now runs the same way |
-| First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | this change | 451 tests; lint/typecheck/build pass; production verification pending |
+| First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | `45e67b7` | 451 tests; lint/typecheck/build and CI pass; production route live |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |
