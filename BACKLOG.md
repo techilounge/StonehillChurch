@@ -23,7 +23,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 - [x] **SEC-005:** Enforce `settings:critical:manage` for notification routing and giving destinations at UI, server-action, and Firestore-rule levels.
 - [x] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
-- [ ] **OPS-003:** Require the GitHub CI check in `main` branch protection.
+- [x] **OPS-003:** Require the GitHub CI check in `main` branch protection.
 - [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
 - [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [ ] **SEC-007:** Redeem invite tokens through a one-time POST and remove them from the browser URL.
@@ -51,9 +51,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### OPS-003 — Require CI before merging to `main`
 
-- **Status:** Open
-- **Why:** `.github/workflows/ci.yml` runs on every PR and push, but GitHub only blocks merges when branch protection requires it.
-- **How:** GitHub → Settings → Branches → protect `main` → require the "Lint, typecheck, test, build" check.
+- **Status:** Complete — verified 2026-12-05
+- **Evidence:** GitHub reports `main` as protected with required-status-check enforcement for non-admins. The required check is exactly `Lint, typecheck, test, build`, owned by the GitHub Actions app. Direct privileged pushes report the protection violation and require an explicit bypass; ordinary merges cannot proceed without the check.
 
 ### OPS-004 — Optional: backfill announcement fields
 
@@ -176,4 +175,5 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | `45e67b7` | 451 tests; lint/typecheck/build and CI pass; production route live |
 | SEC-005 Critical settings permission enforcement | 2026-11-28 | this change | 458 tests; ADMIN bypass and no-write regressions covered; lint/typecheck/build pass |
 | QA-005 Atomic CMS, user-role, and invite lifecycle audit logging | 2026-12-05 | this change | 461 tests; lint/typecheck/build pass; Firestore server timestamps and server-only writes |
+| OPS-003 Require GitHub CI on `main` | 2026-12-05 | repository setting | GitHub branch API: protected; required check `Lint, typecheck, test, build`; enforcement for non-admins |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |
