@@ -21,6 +21,21 @@ function formatMetric(value: number | null): string {
   return value === null ? "—" : value.toLocaleString("en-US");
 }
 
+const auditActionLabels: Record<string, string> = {
+  create: "created",
+  update: "updated",
+  publish: "published",
+  archive: "archived",
+  delete: "deleted",
+  reorder: "reordered",
+  role_change: "changed the role for",
+  user_update: "updated access for",
+  invite_create: "invited",
+  invite_resend: "resent an invitation to",
+  invite_accept: "accepted the invitation for",
+  invite_revoke: "revoked the invitation for",
+};
+
 export default async function AdminDashboardPage() {
   // Defense in depth: the admin layout skips its session check for paths the
   // middleware marks public, so every admin page verifies the session itself.
@@ -29,7 +44,7 @@ export default async function AdminDashboardPage() {
 
   const [metrics, recentActivity] = await Promise.all([
     getDashboardMetrics(),
-    getRecentAuditEntries(10),
+    getRecentAuditEntries(auth.session, 10),
   ]);
 
   return (
@@ -121,7 +136,11 @@ export default async function AdminDashboardPage() {
                 {recentActivity.map((entry) => (
                   <li key={entry.id} className="flex flex-col gap-1 border-b border-slate-100 pb-4 last:border-0 last:pb-0">
                     <p className="text-sm text-slate-900 font-medium">
-                      {entry.actorEmail} <span className="font-normal text-slate-600">{entry.action}</span> {entry.targetName || entry.targetId}
+                      {entry.actorEmail ?? entry.actorUid}{" "}
+                      <span className="font-normal text-slate-600">
+                        {auditActionLabels[entry.action] ?? entry.action}
+                      </span>{" "}
+                      <span className="break-words">{entry.targetName || entry.targetId || entry.targetType}</span>
                     </p>
                     <p className="text-xs text-slate-500">
                       {new Date(entry.createdAt as string).toLocaleString()} &middot; {entry.targetType}

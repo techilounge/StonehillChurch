@@ -147,10 +147,9 @@ service cloud.firestore {
 
     match /auditLogs/{logId} {
       allow read: if adminOrHigher();
-      allow create: if editorOrHigher() &&
-        request.resource.data.actorUid == request.auth.uid &&
-        request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      // Audit entries are created only by trusted server mutations so browser
+      // clients cannot forge, alter, or remove activity history.
+      allow create, update, delete: if false;
     }
 
     // Public form submissions are written exclusively through the server-only

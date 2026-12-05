@@ -1,23 +1,46 @@
 import "server-only";
 
+import type { DocumentData, DocumentReference } from "firebase-admin/firestore";
+import { createAuditLogEntry, type AdminSession, type AuditLogInput } from "@/lib/auth";
 import { getAdminFirestore } from "@/lib/firebaseAdmin";
 import { collections } from "@/lib/constants/collections";
+import { hasPermission } from "@/lib/permissions";
 import { serializeData, type Serialized } from "./utils";
 
 export type AuditLogEntry = {
   id: string;
   action: string;
   actorUid: string;
-  actorEmail: string;
+  actorEmail: string | null;
+  actorRole: string;
   targetType: string;
-  targetId: string;
+  targetId: string | null;
   targetName: string | null;
+  metadata: Record<string, unknown>;
   createdAt: Date;
 };
 
+export type PreparedAuditLogWrite = {
+  ref: DocumentReference<DocumentData>;
+  data: Record<string, unknown>;
+};
+
+/**
+ * Builds an immutable audit-log write that can be queued in the same batch or
+ * transaction as the mutation it describes. Keeping both writes atomic avoids
+ * successful CMS changes with a missing activity record.
+ */
+export function prepareAuditLogWrite(input: AuditLogInput): PreparedAuditLogWrite {
+  const ref = getAdminFirestore().collection(collections.auditLogs).doc();
+  return { ref, data: createAuditLogEntry(input) };
+}
+
 export async function getRecentAuditEntries(
+  actor: AdminSession,
   limit: number = 10,
 ): Promise<Serialized<AuditLogEntry>[]> {
+  if (!hasPermission(actor, "audit_logs:read")) return [];
+
   const db = getAdminFirestore();
 
   try {
@@ -34,9 +57,11 @@ export async function getRecentAuditEntries(
         action: data.action,
         actorUid: data.actorUid,
         actorEmail: data.actorEmail,
+        actorRole: data.actorRole,
         targetType: data.targetType,
         targetId: data.targetId,
         targetName: data.targetName,
+        metadata: data.metadata ?? {},
         createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt,
       }) as Serialized<AuditLogEntry>;
     });

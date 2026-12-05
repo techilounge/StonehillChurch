@@ -136,10 +136,16 @@ export const auditActionSchema = z.enum([
   "delete",
   "publish",
   "archive",
+  "reorder",
   "login",
   "logout",
   "role_change",
+  "user_update",
   "settings_update",
+  "invite_create",
+  "invite_resend",
+  "invite_accept",
+  "invite_revoke",
 ]);
 
 const isoOrDate = z.union([z.string().datetime({ offset: true }), z.date()]);
@@ -915,11 +921,14 @@ export const youtubeSettingsSchema = z.object({
 // auditLogs
 export const auditLogSchema = z.object({
   actorUid: z.string().min(1),
-  actorEmail: emailSchema,
+  actorEmail: emailSchema.nullable(),
+  actorRole: userRoleSchema,
   action: auditActionSchema,
-  collection: z.string().min(1).max(80),
-  documentId: z.string().min(1).max(200),
-  details: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).nullable(),
+  targetType: z.string().min(1).max(80),
+  targetId: z.string().min(1).max(200).nullable(),
+  targetName: z.string().max(200).nullable(),
+  metadata: z.record(z.string(), z.unknown()),
+  createdAt: z.unknown(),
 });
 
 // menus

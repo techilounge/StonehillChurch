@@ -2,7 +2,7 @@
 
 The single living engineering backlog. It replaces `TASKS.md` (security review of 2026-08-25) and the earlier architecture-review backlog; open items from both are carried over here. Priorities reflect risk, not implementation order. When a change touches an affected area, address the item in the same change when practical, or leave it here explicitly.
 
-Last reviewed: 2026-11-28.
+Last reviewed: 2026-12-05.
 
 ## Prioritized checklist
 
@@ -22,7 +22,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 ### P1 — Security and production controls
 
 - [x] **SEC-005:** Enforce `settings:critical:manage` for notification routing and giving destinations at UI, server-action, and Firestore-rule levels.
-- [ ] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
+- [x] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
 - [ ] **OPS-003:** Require the GitHub CI check in `main` branch protection.
 - [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
 - [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
@@ -108,9 +108,9 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### QA-005 — Implement audit logging (currently dead code)
 
-- **Status:** Open
-- **Evidence:** `createAuditLogEntry` in `lib/auth.ts` is never called, so the dashboard's "Recent activity" panel is always empty. The Firestore create rule expects `createdAt == request.time` but the helper writes an ISO string.
-- **Resolution:** Call it from `adminCms` mutations, user role changes and invite lifecycle events; fix the timestamp type.
+- **Status:** Complete — 2026-12-05
+- **Evidence:** CMS create/update/publish/archive/delete/reorder operations, user role/access changes, and invitation create/resend/accept/revoke operations now write an audit entry in the same Firestore batch or transaction as the mutation. Entries use a Firestore server timestamp and contain actor, target, safe changed-field metadata, and a display name without copying content bodies or invite tokens.
+- **Resolution:** The existing dashboard Recent Activity panel now displays readable audit actions; only roles with `audit_logs:read` can retrieve history. Firestore Rules deny every client audit write, update, and delete so only trusted server operations can create immutable entries. Existing data requires no migration.
 
 ### QA-006 — Standardize admin session helpers
 
@@ -175,4 +175,5 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | Fix production outage: ERR_REQUIRE_ESM from jwks-rsa 4 / jose 6 on Vercel | 2026-11-14 | `86d78c6` | Reproduced with require(esm) disabled; all routes 200 in production; CI smoke test now runs the same way |
 | First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | `45e67b7` | 451 tests; lint/typecheck/build and CI pass; production route live |
 | SEC-005 Critical settings permission enforcement | 2026-11-28 | this change | 458 tests; ADMIN bypass and no-write regressions covered; lint/typecheck/build pass |
+| QA-005 Atomic CMS, user-role, and invite lifecycle audit logging | 2026-12-05 | this change | 461 tests; lint/typecheck/build pass; Firestore server timestamps and server-only writes |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |

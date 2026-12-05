@@ -95,6 +95,26 @@ export class FakeFirestore {
     };
   }
 
+  batch() {
+    const writes: Array<() => void> = [];
+    const split = (path: string) => path.split("/") as [string, string];
+    return {
+      set: (ref: { path: string }, data: Data, opts?: { merge?: boolean }) =>
+        writes.push(() => this.write(...split(ref.path), data, !!opts?.merge)),
+      create: (ref: { path: string }, data: Data) =>
+        writes.push(() => {
+          const [name, id] = split(ref.path);
+          if (this.col(name).has(id)) throw Object.assign(new Error("exists"), { code: 6 });
+          this.write(name, id, data, false);
+        }),
+      update: (ref: { path: string }, data: Data) =>
+        writes.push(() => this.write(...split(ref.path), data, true)),
+      delete: (ref: { path: string }) =>
+        writes.push(() => void this.col(split(ref.path)[0]).delete(split(ref.path)[1])),
+      commit: async () => writes.forEach((write) => write()),
+    };
+  }
+
   async runTransaction<T>(
     fn: (tx: {
       get: (ref: { path: string }) => Promise<ReturnType<FakeFirestore["snapshot"]>>;

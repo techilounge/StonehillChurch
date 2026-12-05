@@ -1105,10 +1105,13 @@ exports[`collection schemas with empty input > auditLogs: rejects {} on the same
   "fields": [
     "action",
     "actorEmail",
+    "actorRole",
     "actorUid",
-    "collection",
-    "details",
-    "documentId",
+    "createdAt",
+    "metadata",
+    "targetId",
+    "targetName",
+    "targetType",
   ],
   "ok": false,
 }
@@ -1732,10 +1735,13 @@ exports[`standalone schemas > auditLogSchema: behavior is unchanged 1`] = `
     "fields": [
       "action",
       "actorEmail",
+      "actorRole",
       "actorUid",
-      "collection",
-      "details",
-      "documentId",
+      "createdAt",
+      "metadata",
+      "targetId",
+      "targetName",
+      "targetType",
     ],
     "ok": false,
   },
@@ -1752,16 +1758,25 @@ exports[`standalone schemas > auditLogSchema: behavior is unchanged 2`] = `
       "actorEmail": [
         "This field is required.",
       ],
+      "actorRole": [
+        "This field is required.",
+      ],
       "actorUid": [
         "This field is required.",
       ],
-      "collection": [
+      "createdAt": [
         "This field is required.",
       ],
-      "details": [
+      "metadata": [
         "This field is required.",
       ],
-      "documentId": [
+      "targetId": [
+        "This field is required.",
+      ],
+      "targetName": [
+        "This field is required.",
+      ],
+      "targetType": [
         "This field is required.",
       ],
     },

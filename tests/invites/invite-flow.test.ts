@@ -69,6 +69,10 @@ const lookup = async (token: string) =>
 const accept = async (body: Record<string, unknown>) =>
   json(await acceptRoute.POST(req("/api/admin/users/invites/accept", { method: "POST", body })));
 
+function auditEntries(action: string) {
+  return [...fakeDb.col("auditLogs").values()].filter((entry) => entry.action === action);
+}
+
 beforeEach(() => {
   resetFakes();
   rateLimitAllowed = true;
@@ -118,6 +122,14 @@ describe("creating invites", () => {
     expect(stored.tokenHash).toBe(createHash("sha256").update(token).digest("hex"));
     expect(JSON.stringify(stored)).not.toContain(token);
     expect(stored).toMatchObject({ email: "new.person@example.com", role: "EDITOR", status: "pending", invitedByUid: "super" });
+    expect(auditEntries("invite_create")).toContainEqual(
+      expect.objectContaining({
+        actorUid: "super",
+        actorRole: "SUPER_ADMIN",
+        targetId: id,
+        targetName: "new.person@example.com",
+      }),
+    );
   });
 
   it("tokens are unique per invite", async () => {
@@ -268,6 +280,9 @@ describe("accepting an invite with a new password", () => {
     expect(fakeDb.get("users", uid)).toMatchObject({ role: "ADMIN", approved: true, disabled: false, inviteId: id, invitedByUid: "super" });
     expect(fakeDb.get("userInvites", id)).toMatchObject({ status: "accepted", acceptedByUid: uid });
     expect(fakeClaims.get(uid)).toEqual({ role: "ADMIN", approved: true, disabled: false });
+    expect(auditEntries("invite_accept")).toContainEqual(
+      expect.objectContaining({ actorUid: uid, targetId: id, targetName: "new.person@example.com" }),
+    );
   });
 
   it("the role comes from the invite, never from the request", async () => {
@@ -346,6 +361,9 @@ describe("revoking invites", () => {
     const { token, id } = await inviteToken();
     expect(await revoke(id)).toMatchObject({ status: 200, body: { data: { invite: { status: "revoked" } } } });
     expect(fakeDb.get("userInvites", id)).toMatchObject({ status: "revoked", revokedByUid: "super" });
+    expect(auditEntries("invite_revoke")).toContainEqual(
+      expect.objectContaining({ actorUid: "super", targetId: id }),
+    );
     expect((await lookup(token)).status).toBe(404);
     expect((await accept({ token, password: PASSWORD })).status).toBe(410);
   });
@@ -377,6 +395,10 @@ describe("resending invites", () => {
 
     const result = await resend(original.id);
     vi.unstubAllGlobals();
+
+    expect(auditEntries("invite_resend")).toContainEqual(
+      expect.objectContaining({ actorUid: "super", targetId: original.id }),
+    );
 
     expect(result).toMatchObject({
       status: 200,

@@ -85,7 +85,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const update: AdminUserUpdate = parsed.data;
 
   try {
-    await updateAdminUser(targetUid, update, auth.session.uid);
+    await updateAdminUser(targetUid, update, auth.session, existing);
   } catch (error) {
     console.error("[admin/users PATCH] Firestore update failed:", error);
     return jsonError("UPDATE_FAILED", "Could not update the user.", 500);

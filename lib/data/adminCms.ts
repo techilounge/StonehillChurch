@@ -28,6 +28,7 @@ import { PUBLISHED } from "@/types/shared";
 import type { SiteSettingDoc } from "@/types/settings";
 import { normalizeAnnouncement } from "@/lib/announcements";
 import { isCriticalSiteSetting } from "@/lib/siteSettingsPermissions";
+import { prepareAuditLogWrite } from "./auditLogs";
 import { serializeData, type Serialized, withReadTimeout } from "./utils";
 
 export const CMS_MODULES = [
@@ -453,6 +454,18 @@ function serializeDocument(module: CmsModule, id: string, data: DocumentData): C
   return serializeData({ id, ...normalized } as Record<string, unknown>);
 }
 
+function auditTargetName(data: Record<string, unknown>): string | null {
+  for (const key of ["title", "name", "key", "label", "email"]) {
+    const value = data[key];
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 200);
+  }
+  return null;
+}
+
+function changedFieldMetadata(data: Record<string, unknown>): Record<string, unknown> {
+  return { changedFields: Object.keys(data).sort() };
+}
+
 async function assertUniqueAnnouncementSlug(
   slug: unknown,
   excludeId?: string,
@@ -579,9 +592,10 @@ export async function createCmsDocument(
       : module === "announcements" && typeof data.slug === "string"
         ? data.slug
         : undefined);
+  const db = getAdminFirestore();
   const docRef = docId
-    ? getAdminFirestore().collection(config.collection).doc(normalizeId(docId))
-    : getAdminFirestore().collection(config.collection).doc();
+    ? db.collection(config.collection).doc(normalizeId(docId))
+    : db.collection(config.collection).doc();
 
   const auditData =
     config.kind === "settings"
@@ -595,10 +609,24 @@ export async function createCmsDocument(
           ...publishAuditPatch(config, null, data),
         };
 
-  if (module === "announcements") {
-    try {
-      await docRef.create(auditData);
-    } catch (error) {
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "create",
+    targetType: module,
+    targetId: docRef.id,
+    targetName: auditTargetName(data),
+    metadata: changedFieldMetadata(data),
+  });
+  const batch = db.batch();
+
+  if (module === "announcements") batch.create(docRef, auditData);
+  else batch.set(docRef, auditData, { merge: false });
+  batch.set(audit.ref, audit.data);
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    if (module === "announcements") {
       const code =
         typeof error === "object" && error !== null && "code" in error
           ? String((error as { code?: unknown }).code)
@@ -611,10 +639,8 @@ export async function createCmsDocument(
           { slug: ["Choose a unique URL slug."] },
         );
       }
-      throw error;
     }
-  } else {
-    await docRef.set(auditData, { merge: false });
+    throw error;
   }
   const created = await getRawDocument(module, docRef.id);
 
@@ -674,16 +700,27 @@ export async function updateCmsDocument(
     await assertUniqueAnnouncementSlug(merged.slug, existing.id);
   }
 
-  await getAdminFirestore()
-    .collection(config.collection)
-    .doc(existing.id)
-    .set(
-      {
-        ...updatedAuditPatch(actor, normalizedPatch),
-        ...publishAuditPatch(config, existing.data, merged),
-      },
-      { merge: true },
-    );
+  const db = getAdminFirestore();
+  const docRef = db.collection(config.collection).doc(existing.id);
+  const batch = db.batch();
+  batch.set(
+    docRef,
+    {
+      ...updatedAuditPatch(actor, normalizedPatch),
+      ...publishAuditPatch(config, existing.data, merged),
+    },
+    { merge: true },
+  );
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "update",
+    targetType: module,
+    targetId: existing.id,
+    targetName: auditTargetName(merged),
+    metadata: changedFieldMetadata(normalizedPatch),
+  });
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
 
   const updated = await getRawDocument(module, existing.id);
 
@@ -713,21 +750,31 @@ export async function publishCmsDocument(
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
   }
 
-  await getAdminFirestore()
-    .collection(config.collection)
-    .doc(existing.id)
-    .set(
-      {
-        status: PUBLISHED,
-        publishedAt:
-          existing.data.status === PUBLISHED
-            ? existing.data.publishedAt ?? FieldValue.serverTimestamp()
-            : FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp(),
-        updatedBy: actor.uid,
-      },
-      { merge: true },
-    );
+  const db = getAdminFirestore();
+  const docRef = db.collection(config.collection).doc(existing.id);
+  const batch = db.batch();
+  batch.set(
+    docRef,
+    {
+      status: PUBLISHED,
+      publishedAt:
+        existing.data.status === PUBLISHED
+          ? existing.data.publishedAt ?? FieldValue.serverTimestamp()
+          : FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      updatedBy: actor.uid,
+    },
+    { merge: true },
+  );
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "publish",
+    targetType: module,
+    targetId: existing.id,
+    targetName: auditTargetName(existing.data),
+  });
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
 
   const updated = await getRawDocument(module, existing.id);
 
@@ -763,10 +810,19 @@ export async function archiveCmsDocument(
         ? { status: "archived" }
         : {};
 
-  await getAdminFirestore()
-    .collection(config.collection)
-    .doc(existing.id)
-    .set(updatedAuditPatch(actor, patch), { merge: true });
+  const db = getAdminFirestore();
+  const docRef = db.collection(config.collection).doc(existing.id);
+  const batch = db.batch();
+  batch.set(docRef, updatedAuditPatch(actor, patch), { merge: true });
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "archive",
+    targetType: module,
+    targetId: existing.id,
+    targetName: auditTargetName(existing.data),
+  });
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
 
   const updated = await getRawDocument(module, existing.id);
 
@@ -802,7 +858,18 @@ export async function deleteCmsDocument(
     assertCriticalSettingPermission(actor, existing.data);
   }
 
-  await getAdminFirestore().collection(config.collection).doc(normalizedId).delete();
+  const db = getAdminFirestore();
+  const batch = db.batch();
+  batch.delete(db.collection(config.collection).doc(normalizedId));
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "delete",
+    targetType: module,
+    targetId: normalizedId,
+    targetName: auditTargetName(existing.data),
+  });
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
   return { id: normalizedId, archived: false, deleted: true };
 }
 
@@ -839,6 +906,15 @@ export async function reorderCmsDocuments(
       updatedBy: actor.uid,
     });
   }
+
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "reorder",
+    targetType: module,
+    targetId: null,
+    metadata: { documentCount: orderedIds.length },
+  });
+  batch.set(audit.ref, audit.data);
 
   await batch.commit();
 }

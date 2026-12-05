@@ -9,6 +9,7 @@ import { getAdminAuth, getAdminFirestore, syncUserClaims } from "@/lib/firebaseA
 import { SUPER_ADMIN } from "@/types/auth";
 import type { AdminSession } from "@/lib/auth";
 import type { InvitableUserRole, UserInvite } from "@/types/invites";
+import { prepareAuditLogWrite } from "./auditLogs";
 import { serializeData } from "./utils";
 
 const INVITE_TOKEN_BYTES = 32;
@@ -418,7 +419,8 @@ export async function createUserInvite(
   const expiresAt = new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000);
   const inviteLink = buildInviteLink(input.origin, token);
 
-  const docRef = getAdminFirestore().collection(collections.userInvites).doc();
+  const db = getAdminFirestore();
+  const docRef = db.collection(collections.userInvites).doc();
   const inviteData: UserInvite = {
     email,
     name,
@@ -439,7 +441,18 @@ export async function createUserInvite(
   };
 
   try {
-    await docRef.set(inviteData);
+    const batch = db.batch();
+    batch.set(docRef, inviteData);
+    const audit = prepareAuditLogWrite({
+      actor: input.actor,
+      action: "invite_create",
+      targetType: "userInvites",
+      targetId: docRef.id,
+      targetName: email,
+      metadata: { role: input.role },
+    });
+    batch.set(audit.ref, audit.data);
+    await batch.commit();
   } catch (error) {
     console.error("[userInvites] create failed:", error);
     throw new InviteFlowError("INVITE_CREATE_FAILED", "Could not create invite.", 500);
@@ -532,6 +545,16 @@ export async function resendUserInvite(
         },
         { merge: true },
       );
+
+      const audit = prepareAuditLogWrite({
+        actor: input.actor,
+        action: "invite_resend",
+        targetType: "userInvites",
+        targetId: current.id,
+        targetName: current.email,
+        metadata: { role: current.role },
+      });
+      transaction.set(audit.ref, audit.data);
 
       return {
         ...current,
@@ -740,6 +763,22 @@ export async function acceptUserInvite(
         { merge: true },
       );
 
+      const audit = prepareAuditLogWrite({
+        actor: {
+          uid: decoded.uid,
+          email: authEmail,
+          role: invite.role,
+          approved: true,
+          disabled: false,
+        },
+        action: "invite_accept",
+        targetType: "userInvites",
+        targetId: invite.id,
+        targetName: authEmail,
+        metadata: { role: invite.role },
+      });
+      transaction.set(audit.ref, audit.data);
+
       transaction.set(
         inviteRef,
         {
@@ -906,6 +945,22 @@ export async function acceptUserInviteWithPassword(
         { merge: true },
       );
 
+      const audit = prepareAuditLogWrite({
+        actor: {
+          uid,
+          email,
+          role: current.role,
+          approved: true,
+          disabled: false,
+        },
+        action: "invite_accept",
+        targetType: "userInvites",
+        targetId: current.id,
+        targetName: email,
+        metadata: { role: current.role },
+      });
+      transaction.set(audit.ref, audit.data);
+
       transaction.set(
         inviteRef,
         {
@@ -1006,6 +1061,16 @@ export async function revokeUserInvite(params: {
         },
         { merge: true },
       );
+
+      const audit = prepareAuditLogWrite({
+        actor: params.actor,
+        action: "invite_revoke",
+        targetType: "userInvites",
+        targetId: invite.id,
+        targetName: invite.email,
+        metadata: { role: invite.role },
+      });
+      transaction.set(audit.ref, audit.data);
 
       revokedInvite = {
         ...invite,

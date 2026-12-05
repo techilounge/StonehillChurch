@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import {
   type AdminPermission,
   type AdminRole,
@@ -118,6 +119,7 @@ export type AuditLogInput = {
   action: string;
   targetType: string;
   targetId?: string | null;
+  targetName?: string | null;
   metadata?: Record<string, unknown>;
 };
 
@@ -126,6 +128,7 @@ export function createAuditLogEntry({
   action,
   targetType,
   targetId = null,
+  targetName = null,
   metadata = {},
 }: AuditLogInput): Record<string, unknown> {
   return {
@@ -135,7 +138,8 @@ export function createAuditLogEntry({
     action,
     targetType,
     targetId,
+    targetName,
     metadata,
-    createdAt: new Date().toISOString(),
+    createdAt: FieldValue.serverTimestamp(),
   };
 }

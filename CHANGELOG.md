@@ -10,9 +10,11 @@ All notable changes to the Stonehill Church website will be documented in this f
 
 ### Added
 - Responsive, accessible `/admin/reset-password` UI and regression coverage for routing, rate limits, email delivery, weak passwords, expiry, replay prevention, and session revocation.
+- Activated the dashboard's Recent Activity feed with immutable audit records for CMS create/update/publish/archive/delete/reorder operations, admin role and access changes, and invitation create/resend/accept/revoke events. Audit records are committed atomically with their mutation and use Firestore server timestamps.
 
 ### Security
 - Enforced `settings:critical:manage` for notification routing and giving destinations. Critical status is derived from trusted keys/groups, persisted on write, enforced by the Admin SDK data layer, reflected as read-only UI for non-Super-Admins, and repeated in Firestore Rules as defense in depth.
+- Audit history is available only to roles with `audit_logs:read`; browser clients can no longer forge, update, or delete audit entries because all writes are restricted to trusted server operations.
 
 
 ## [0.9.7] - 2026-11-14

@@ -41,6 +41,7 @@ vi.mock("@/lib/firebaseAdmin", () => ({
       ...query(name),
       doc: (id = `auto-${++autoId}`) => ({
         id,
+        path: `${name}/${id}`,
         get: async () => snapshot(id, col(name).get(id)),
         set: async (data: Record<string, unknown>, opts?: { merge?: boolean }) => {
           col(name).set(id, opts?.merge ? { ...col(name).get(id), ...data } : { ...data });
@@ -56,8 +57,32 @@ vi.mock("@/lib/firebaseAdmin", () => ({
     }),
     batch: () => {
       const ops: Array<() => void> = [];
+      const locate = (ref: { path: string }) => {
+        const [name, id] = ref.path.split("/");
+        return { name, id };
+      };
       return {
-        update: (ref: { id: string }, data: Record<string, unknown>) => ops.push(() => void ref),
+        set: (ref: { path: string }, data: Record<string, unknown>, opts?: { merge?: boolean }) =>
+          ops.push(() => {
+            const { name, id } = locate(ref);
+            col(name).set(id, opts?.merge ? { ...col(name).get(id), ...data } : { ...data });
+          }),
+        create: (ref: { path: string }, data: Record<string, unknown>) =>
+          ops.push(() => {
+            const { name, id } = locate(ref);
+            if (col(name).has(id)) throw Object.assign(new Error("exists"), { code: 6 });
+            col(name).set(id, { ...data });
+          }),
+        update: (ref: { path: string }, data: Record<string, unknown>) =>
+          ops.push(() => {
+            const { name, id } = locate(ref);
+            col(name).set(id, { ...col(name).get(id), ...data });
+          }),
+        delete: (ref: { path: string }) =>
+          ops.push(() => {
+            const { name, id } = locate(ref);
+            col(name).delete(id);
+          }),
         commit: async () => ops.forEach((op) => op()),
       };
     },
@@ -171,6 +196,7 @@ describe("forbidden actions leave the data untouched", () => {
   it("a viewer's create writes nothing", async () => {
     await outcome(() => cms.createCmsDocument("events", draftEvent, actor("VIEWER")));
     expect(col(collections.events).size).toBe(2);
+    expect(col(collections.auditLogs).size).toBe(0);
   });
 
   it("a viewer's hard delete removes nothing", async () => {
@@ -184,12 +210,26 @@ describe("successful writes record the actor", () => {
     const created = await cms.createCmsDocument("events", draftEvent, actor("EDITOR"));
     const stored = col(collections.events).get(created.id as string)!;
     expect(stored).toMatchObject({ status: "draft", createdBy: "editor-uid", updatedBy: "editor-uid" });
+    const log = [...col(collections.auditLogs).values()][0]!;
+    expect(log).toMatchObject({
+      action: "create",
+      actorUid: "editor-uid",
+      actorRole: "EDITOR",
+      targetType: "events",
+      targetId: created.id,
+    });
+    expect(typeof log.createdAt).not.toBe("string");
   });
 
   it("soft delete archives instead of deleting", async () => {
     const result = await cms.deleteCmsDocument("events", "published-1", actor("ADMIN"));
     expect(result).toMatchObject({ archived: true, deleted: false });
     expect(col(collections.events).get("published-1")).toMatchObject({ status: "archived", updatedBy: "admin-uid" });
+    expect([...col(collections.auditLogs).values()][0]).toMatchObject({
+      action: "archive",
+      actorUid: "admin-uid",
+      targetId: "published-1",
+    });
   });
 });
 

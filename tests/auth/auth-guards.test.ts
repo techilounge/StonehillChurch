@@ -2,6 +2,7 @@
  * Session guards in lib/auth.ts and the redirect helpers in lib/adminRoutes.ts.
  */
 import { describe, expect, it } from "vitest";
+import { FieldValue } from "firebase-admin/firestore";
 import {
   assertAdminPermission,
   assertAdminSession,
@@ -120,9 +121,10 @@ describe("createAuditLogEntry", () => {
       action: "content.publish",
       targetType: "events",
       targetId: "e1",
+      targetName: null,
       metadata: {},
     });
-    expect(Number.isNaN(Date.parse(entry.createdAt as string))).toBe(false);
+    expect(entry.createdAt).toBeInstanceOf(FieldValue);
   });
 });
 
