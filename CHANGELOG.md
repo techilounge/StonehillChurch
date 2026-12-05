@@ -15,6 +15,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 ### Security
 - Enforced `settings:critical:manage` for notification routing and giving destinations. Critical status is derived from trusted keys/groups, persisted on write, enforced by the Admin SDK data layer, reflected as read-only UI for non-Super-Admins, and repeated in Firestore Rules as defense in depth.
 - Audit history is available only to roles with `audit_logs:read`; browser clients can no longer forge, update, or delete audit entries because all writes are restricted to trusted server operations.
+- Pinned `dompurify` 3.5.1 and `websocket-driver` 0.8.3 after new high/critical advisories caused the production-dependency audit to fail; the lockfile now reports zero production vulnerabilities.
 
 
 ## [0.9.7] - 2026-11-14

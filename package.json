@@ -60,6 +60,8 @@
     "vitest": "^4.1.6"
   },
   "overrides": {
+    "dompurify": "3.5.1",
+    "websocket-driver": "0.8.3",
     "jwks-rsa": {
       "jose": "4.15.9"
     },

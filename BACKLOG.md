@@ -121,7 +121,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 ### QA-007 — Dependency majors still pending
 
 - **Status:** Open
-- **Note:** `package.json` has four overrides. Remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31).
+- **Note:** `package.json` has six overrides. Remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31); plus `dompurify` 3.5.1 and `websocket-driver` 0.8.3 for advisories published after the 2026-12-05 QA-005 deployment.
 - **Evidence:** Audit is clean via overrides (2026-11-14). Note: firebase 13 does NOT clear the grpc-js advisory (still pins ~1.9). Next.js 16 is the remaining major; it would let the `postcss` override go.
 - **Resolution:** Upgrade deliberately, one major per change, with a preview deployment check.
 
