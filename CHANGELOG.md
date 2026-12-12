@@ -5,6 +5,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- The admin login no longer shows raw Firebase errors. Signing in from an address the Firebase API key does not accept (such as a Vercel per-deployment URL) now explains the problem and links to the official admin page.
 - Replaced Firebase's hosted password-reset action page, which rejected newly issued links as expired or already used, with a first-party Stonehill reset flow. Reset credentials are random, stored only as SHA-256 hashes, expire after 30 minutes, work once, and revoke existing Firebase sessions after the password changes.
 - Password-reset requests now use the configured Admin Console origin and existing Resend sender, preserve account-enumeration protection, and reject disabled or unapproved CMS accounts.
 

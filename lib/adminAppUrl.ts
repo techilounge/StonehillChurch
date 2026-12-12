@@ -13,11 +13,15 @@ function normalizeOrigin(value: string | undefined): string | null {
   }
 }
 
-export function adminAppOriginFromRequest(request: NextRequest): string {
+/** The official admin console origin, or null when none is configured. */
+export function configuredAdminAppOrigin(): string | null {
   return (
     normalizeOrigin(process.env.ADMIN_APP_URL) ??
     normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
-    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
-    request.nextUrl.origin
+    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL)
   );
+}
+
+export function adminAppOriginFromRequest(request: NextRequest): string {
+  return configuredAdminAppOrigin() ?? request.nextUrl.origin;
 }

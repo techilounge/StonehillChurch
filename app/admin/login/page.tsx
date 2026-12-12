@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { configuredAdminAppOrigin } from "@/lib/adminAppUrl";
 import { ADMIN_DEFAULT_PATH, safeAdminReturnTo } from "@/lib/adminRoutes";
 import { getCurrentAdminSession } from "@/lib/api/adminSession";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
@@ -77,7 +78,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
             </div>
           )}
 
-          <AdminLoginForm returnTo={returnTo} />
+          <AdminLoginForm returnTo={returnTo} adminOrigin={configuredAdminAppOrigin()} />
         </div>
         
         {/* Footer */}

@@ -8,6 +8,7 @@ import { LogIn, Loader2, AlertCircle, CheckCircle2, Mail, X } from "lucide-react
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { Button } from "@/components/shared/Button";
+import { AdminSignInError, describeLoginError, type LoginErrorView } from "@/lib/adminLoginErrors";
 import { safeAdminReturnTo } from "@/lib/adminRoutes";
 import { getFirebaseAuth } from "@/lib/firebaseClient";
 
@@ -19,33 +20,17 @@ type AuthApiError = {
   };
 };
 
-function friendlyFirebaseError(error: unknown): string {
-  if (
-    typeof error === "object" &&
-    error &&
-    "code" in error &&
-    typeof (error as { code?: unknown }).code === "string"
-  ) {
-    switch ((error as { code: string }).code) {
-      case "auth/invalid-credential":
-      case "auth/user-not-found":
-      case "auth/wrong-password":
-        return "The email or password is not correct.";
-      case "auth/too-many-requests":
-        return "Too many sign-in attempts. Please wait a moment and try again.";
-      default:
-        return "Could not sign in. Please try again.";
-    }
-  }
-
-  return "Could not sign in. Please try again.";
-}
-
-export function AdminLoginForm({ returnTo }: { returnTo: string }) {
+export function AdminLoginForm({
+  returnTo,
+  adminOrigin,
+}: {
+  returnTo: string;
+  adminOrigin: string | null;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoginErrorView | null>(null);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
   const [resetError, setResetError] = useState<string | null>(null);
   const [resetEmail, setResetEmail] = useState("");
@@ -74,18 +59,14 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
         const result = (await response.json().catch(() => null)) as AuthApiError | null;
         await fetch("/api/auth", { method: "DELETE" }).catch(() => undefined);
         await signOut(auth).catch(() => undefined);
-        throw new Error(result?.error?.message ?? "This account is not authorized for admin access.");
+        throw new AdminSignInError(result?.error?.message ?? "This account is not authorized for admin access.");
       }
 
       router.replace(safeAdminReturnTo(returnTo));
       router.refresh();
     } catch (loginError) {
-      const message = friendlyFirebaseError(loginError);
-      setError(
-        message === "Could not sign in. Please try again." && loginError instanceof Error
-          ? loginError.message
-          : message,
-      );
+      console.error("[auth] sign-in failed", loginError);
+      setError(describeLoginError(loginError, window.location.origin, adminOrigin));
     } finally {
       setLoading(false);
     }
@@ -142,9 +123,16 @@ export function AdminLoginForm({ returnTo }: { returnTo: string }) {
     <>
       <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm transition-all animate-in fade-in slide-in-from-top-2">
+        <div role="alert" className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm transition-all animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
-          <p className="font-medium leading-relaxed">{error}</p>
+          <div className="font-medium leading-relaxed">
+            <p>{error.message}</p>
+            {error.adminUrl && (
+              <a href={error.adminUrl} className="mt-2 inline-block font-semibold underline underline-offset-2">
+                Go to the official admin page
+              </a>
+            )}
+          </div>
         </div>
       )}
 
