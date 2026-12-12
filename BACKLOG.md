@@ -2,7 +2,7 @@
 
 The single living engineering backlog. It replaces `TASKS.md` (security review of 2026-08-25) and the earlier architecture-review backlog; open items from both are carried over here. Priorities reflect risk, not implementation order. When a change touches an affected area, address the item in the same change when practical, or leave it here explicitly.
 
-Last reviewed: 2026-12-05.
+Last reviewed: 2026-12-12.
 
 ## Prioritized checklist
 
@@ -26,7 +26,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **OPS-003:** Require the GitHub CI check in `main` branch protection.
 - [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
 - [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
-- [ ] **SEC-007:** Redeem invite tokens through a one-time POST and remove them from the browser URL.
+- [x] **SEC-007:** Keep invite and password-reset tokens out of server-visible URLs and redeem them by POST.
 
 ### P2 — Regression protection and maintainability
 
@@ -81,9 +81,9 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### SEC-007 — Invite tokens in URL query strings
 
-- **Status:** Open (low impact)
-- **Evidence:** `lib/data/userInvites.ts` builds `?token=...` links, so tokens can land in history, referrers and logs. Tokens are hashed at rest, single-use, and lookup/accept are now rate limited.
-- **Resolution:** Move to a one-time redemption step (POST the token, then drop it from the URL), or document the exposure window.
+- **Status:** Complete — 2026-12-12
+- **Resolution:** Invite and password-reset links put the token in the URL fragment (`lib/linkToken.ts`); `useLinkToken` clears it from the address bar, and lookup/accept/reset all take it in a request body.
+- **Follow-up:** `readLinkToken` still accepts `?token=` for links sent before the change. Invites last at most 30 days, so that fallback can be removed after 2027-01-15.
 
 ### SEC-008 — Public-site CSP still allows inline scripts
 
@@ -175,5 +175,6 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | First-party admin password reset flow (hashed 30-minute token, one-time redemption, session revocation) | 2026-11-28 | `45e67b7` | 451 tests; lint/typecheck/build and CI pass; production route live |
 | SEC-005 Critical settings permission enforcement | 2026-11-28 | this change | 458 tests; ADMIN bypass and no-write regressions covered; lint/typecheck/build pass |
 | QA-005 Atomic CMS, user-role, and invite lifecycle audit logging | 2026-12-05 | this change | 461 tests; lint/typecheck/build pass; Firestore server timestamps and server-only writes |
+| SEC-007 One-time tokens moved to the URL fragment (invites and password reset); invite lookup is POST-only | 2026-12-12 | this change | 472 tests; headless Chrome against the production build: token absent from every request URL and Referer, address bar cleared, old links still open |
 | OPS-003 Require GitHub CI on `main` | 2026-12-05 | repository setting | GitHub branch API: protected; required check `Lint, typecheck, test, build`; enforcement for non-admins |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |

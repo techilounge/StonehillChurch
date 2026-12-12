@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { readLinkToken } from "@/lib/linkToken";
 import { fakeAuth, fakeDb, resetFakes } from "../helpers/fakeFirebase";
 
 vi.mock("server-only", () => ({}));
@@ -85,10 +86,10 @@ describe("requesting a password reset", () => {
     );
     const link = sent.text.match(/https:\/\/\S+/)?.[0];
     expect(link).toMatch(
-      /^https:\/\/stonehill-church\.vercel\.app\/admin\/reset-password\?token=/,
+      /^https:\/\/stonehill-church\.vercel\.app\/admin\/reset-password#token=/,
     );
 
-    const token = new URL(link).searchParams.get("token")!;
+    const token = readLinkToken(new URL(link))!;
     expect(token.length).toBeGreaterThanOrEqual(43);
     expect(fakeDb.col("passwordResetTokens").size).toBe(1);
     expect(JSON.stringify([...fakeDb.col("passwordResetTokens").entries()])).not.toContain(token);
@@ -132,7 +133,7 @@ describe("completing a password reset", () => {
       (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string,
     );
     const link = sent.text.match(/https:\/\/\S+/)?.[0];
-    return new URL(link).searchParams.get("token")!;
+    return readLinkToken(new URL(link))!;
   }
 
   it("updates Firebase Auth, revokes sessions, and consumes the token once", async () => {

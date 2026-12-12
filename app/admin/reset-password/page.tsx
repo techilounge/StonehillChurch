@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { KeyRound, ArrowLeft } from "lucide-react";
-import { ResetPasswordForm } from "@/components/admin/ResetPasswordForm";
+import { ResetPasswordPanel } from "@/components/admin/ResetPasswordPanel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -9,14 +9,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type ResetPasswordPageProps = {
-  searchParams: Promise<{ token?: string | string[] }>;
-};
-
-export default async function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
-  const params = await searchParams;
-  const token = typeof params.token === "string" ? params.token.trim() : "";
-
+export default function ResetPasswordPage() {
   return (
     <main className="relative flex min-h-screen items-center justify-center bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
       <div className="absolute left-4 top-4 sm:left-8 sm:top-8">
@@ -46,21 +39,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
         </div>
 
         <div className="rounded-xl border border-slate-200/60 bg-white px-5 py-8 shadow-xl shadow-stone-200/40 sm:px-10 sm:py-10">
-          {token ? (
-            <ResetPasswordForm token={token} />
-          ) : (
-            <div className="space-y-4 text-center">
-              <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-6 text-red-700">
-                This password reset link is incomplete. Request a new link from the sign-in page.
-              </p>
-              <Link
-                href="/admin/login"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-stonehill-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent"
-              >
-                Return to sign in
-              </Link>
-            </div>
-          )}
+          <ResetPasswordPanel />
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-500">

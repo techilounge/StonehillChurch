@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 import { requirePermission } from "@/lib/auth";
+import { readLinkToken } from "@/lib/linkToken";
 import { fakeAuth, fakeClaims, fakeDb, resetFakes } from "../helpers/fakeFirebase";
 
 vi.mock("server-only", () => ({}));
@@ -61,11 +62,11 @@ async function createInvite(body: Record<string, unknown> = {}, actor: object | 
 async function inviteToken(body: Record<string, unknown> = {}): Promise<{ token: string; id: string }> {
   const { body: res } = await createInvite(body);
   const link = new URL(res.data.delivery.inviteLink);
-  return { token: link.searchParams.get("token")!, id: res.data.invite.id };
+  return { token: readLinkToken(link)!, id: res.data.invite.id };
 }
 
 const lookup = async (token: string) =>
-  json(await lookupRoute.GET(req(`/api/admin/users/invites/lookup?token=${encodeURIComponent(token)}`)));
+  json(await lookupRoute.POST(req("/api/admin/users/invites/lookup", { method: "POST", body: { token } })));
 const accept = async (body: Record<string, unknown>) =>
   json(await acceptRoute.POST(req("/api/admin/users/invites/accept", { method: "POST", body })));
 
@@ -148,21 +149,21 @@ describe("creating invites", () => {
       }),
     );
     const { data } = await response.json();
-    expect(data.delivery.inviteLink).toMatch(/^https:\/\/stonehill-church\.vercel\.app\/admin\/invite\?token=/);
+    expect(data.delivery.inviteLink).toMatch(/^https:\/\/stonehill-church\.vercel\.app\/admin\/invite#token=/);
   });
 
   it("uses Vercel's production project URL when no explicit admin URL is configured", async () => {
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "stonehill-church.vercel.app");
     const { body } = await createInvite({ email: "vercel@example.com" });
     expect(body.data.delivery.inviteLink).toMatch(
-      /^https:\/\/stonehill-church\.vercel\.app\/admin\/invite\?token=/,
+      /^https:\/\/stonehill-church\.vercel\.app\/admin\/invite#token=/,
     );
   });
 
   it("falls back to the public site URL outside Vercel", async () => {
     const { body } = await createInvite({ email: "fallback@example.com" });
     expect(body.data.delivery.inviteLink).toMatch(
-      /^https:\/\/church\.example\/admin\/invite\?token=/,
+      /^https:\/\/church\.example\/admin\/invite#token=/,
     );
   });
 
@@ -215,7 +216,7 @@ describe("creating invites", () => {
       expect(JSON.stringify(body)).not.toContain("token=");
       const sent = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
       expect(sent.to).toBe("new.person@example.com");
-      expect(sent.text).toMatch(/https:\/\/church\.example\/admin\/invite\?token=/);
+      expect(sent.text).toMatch(/https:\/\/church\.example\/admin\/invite#token=/);
       expect(fakeDb.get("userInvites", body.data.invite.id)).toMatchObject({ resendMessageId: "msg_1" });
     });
 
@@ -252,6 +253,13 @@ describe("looking up an invite by token (anonymous)", () => {
     );
     for (const result of results) {
       expect(result).toEqual({ status: 404, body: { ok: false, error: { code: "INVITE_NOT_FOUND", message: "Invite is not available." } } });
+    }
+  });
+
+  it("a malformed request gets the same answer as a bad token", async () => {
+    for (const body of ["{oops", {}, { token: 42 }, { token: "x".repeat(201) }]) {
+      const response = await lookupRoute.POST(req("/api/admin/users/invites/lookup", { method: "POST", body }));
+      expect(response.status).toBe(404);
     }
   });
 
@@ -416,8 +424,8 @@ describe("resending invites", () => {
 
     const sent = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     const resentLink = sent.text.match(/https:\/\/\S+/)?.[0];
-    expect(resentLink).toMatch(/^https:\/\/stonehill-church\.vercel\.app\/admin\/invite\?token=/);
-    const newToken = new URL(resentLink).searchParams.get("token")!;
+    expect(resentLink).toMatch(/^https:\/\/stonehill-church\.vercel\.app\/admin\/invite#token=/);
+    const newToken = readLinkToken(new URL(resentLink))!;
     expect((await lookup(original.token)).status).toBe(404);
     expect((await lookup(newToken)).status).toBe(200);
   });
@@ -429,7 +437,7 @@ describe("resending invites", () => {
       status: 200,
       body: { data: { delivery: { method: "copy_link", emailSent: false } } },
     });
-    const newToken = new URL(result.body.data.delivery.inviteLink).searchParams.get("token")!;
+    const newToken = readLinkToken(new URL(result.body.data.delivery.inviteLink))!;
     expect((await lookup(original.token)).status).toBe(404);
     expect((await lookup(newToken)).status).toBe(200);
   });

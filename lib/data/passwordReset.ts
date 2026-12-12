@@ -5,6 +5,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminFirestore } from "@/lib/firebaseAdmin";
 import { collections } from "@/lib/constants/collections";
 import { ADMIN_RESET_PASSWORD_PATH } from "@/lib/adminRoutes";
+import { buildTokenLink } from "@/lib/linkToken";
 import type { AdminRole } from "@/lib/permissions";
 
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -41,12 +42,6 @@ function timestampMillis(value: unknown): number | null {
   if (value instanceof Timestamp) return value.toMillis();
   if (value instanceof Date) return value.getTime();
   return null;
-}
-
-function resetLink(origin: string, token: string): string {
-  const url = new URL(ADMIN_RESET_PASSWORD_PATH, origin);
-  url.searchParams.set("token", token);
-  return url.toString();
 }
 
 async function sendResetEmail(to: string, link: string): Promise<void> {
@@ -139,7 +134,7 @@ export async function requestAdminPasswordReset(email: string, origin: string): 
   });
 
   try {
-    await sendResetEmail(normalizedEmail, resetLink(origin, token));
+    await sendResetEmail(normalizedEmail, buildTokenLink(origin, ADMIN_RESET_PASSWORD_PATH, token));
   } catch (error) {
     await ref.delete().catch(() => undefined);
     throw error;
