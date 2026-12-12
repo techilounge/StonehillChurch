@@ -23,7 +23,8 @@ const LOOKUP_RATE_LIMIT: RateLimitRule = {
   windowMs: 15 * 60 * 1000,
 };
 
-export async function GET(request: NextRequest) {
+// POST, not GET, so the token never appears in a URL or access log.
+export async function POST(request: NextRequest) {
   const rateLimit = await consumeRateLimit(LOOKUP_RATE_LIMIT, clientIpFromHeaders(request.headers));
   if (!rateLimit.allowed) {
     return NextResponse.json(
@@ -32,9 +33,10 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const token = request.nextUrl.searchParams.get("token")?.trim();
+  const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
 
-  if (!token) {
+  if (!token || token.length > 200) {
     return notFound();
   }
 

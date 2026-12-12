@@ -5,6 +5,7 @@ import type { DecodedIdToken } from "firebase-admin/auth";
 import { FieldValue } from "firebase-admin/firestore";
 import type { DocumentData, DocumentReference } from "firebase-admin/firestore";
 import { collections } from "@/lib/constants/collections";
+import { buildTokenLink } from "@/lib/linkToken";
 import { getAdminAuth, getAdminFirestore, syncUserClaims } from "@/lib/firebaseAdmin";
 import { SUPER_ADMIN } from "@/types/auth";
 import type { AdminSession } from "@/lib/auth";
@@ -156,8 +157,7 @@ function safeExpiresInDays(expiresInDays: number | undefined): number {
 }
 
 function buildInviteLink(origin: string, token: string): string {
-  const baseUrl = origin.replace(/\/$/, "");
-  return `${baseUrl}${INVITE_PATH}?token=${encodeURIComponent(token)}`;
+  return buildTokenLink(origin, INVITE_PATH, token);
 }
 
 function dateFromFirestoreValue(value: unknown): Date | null {
