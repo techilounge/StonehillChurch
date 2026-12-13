@@ -24,7 +24,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **SEC-005:** Enforce `settings:critical:manage` for notification routing and giving destinations at UI, server-action, and Firestore-rule levels.
 - [x] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
 - [x] **OPS-003:** Require the GitHub CI check in `main` branch protection.
-- [ ] **OPS-005:** Add `stonehill-church.vercel.app` to the reCAPTCHA key, confirm tokens verify, then switch public forms to enforce mode.
+- [x] **OPS-005:** Enforce App Check on public forms in production.
 - [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [x] **SEC-007:** Keep invite and password-reset tokens out of server-visible URLs and redeem them by POST.
 
@@ -59,15 +59,13 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - **Status:** Optional
 - **How:** `npm run migrate:announcement-channels` (dry run), then `-- --apply`. Not required: legacy documents are normalized at read time.
 
-### OPS-005 — Switch App Check on forms to enforce mode
+### OPS-005 — Enforce App Check on public forms
 
-- **Status:** Blocked — do not enforce yet (checked 2026-12-13)
-- **Evidence:** The monitor logs were empty because no form had been submitted since 2026-07-11, not because tokens verified. On the live contact form no token could be issued, for two reasons: `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN=true` was set in Vercel (production builds now ignore it), and the reCAPTCHA key accepts `stonehillchurch.org` but rejects `stonehill-church.vercel.app` ("Invalid domain for site key").
-- **How:**
-  1. reCAPTCHA admin console → the site key → Domains → add `stonehill-church.vercel.app` (keep `stonehillchurch.org`).
-  2. Delete `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` from Vercel Production.
-  3. Submit the live contact form and confirm `[appCheck] forms: valid token.` in the Vercel logs.
-  4. Set `APPCHECK_FORMS_MODE=enforce` in Vercel Production, redeploy, and submit once more.
+- **Status:** Complete — 2026-12-13
+- **Evidence:** `APPCHECK_FORMS_MODE=enforce` is live. Production returns 401 `APP_CHECK_FAILED` for missing and forged tokens; a token issued to the live contact form verifies, and the owner's submission was saved.
+- **What had been broken:** the debug token was enabled in Vercel, `stonehill-church.vercel.app` was missing from the reCAPTCHA key, and Firebase App Check API was missing from the API key's allowed APIs.
+- **Rollback:** set `APPCHECK_FORMS_MODE=monitor` in Vercel Production and redeploy.
+- **Domain switch:** the API key and the reCAPTCHA key already allow `stonehillchurch.org` and `www.stonehillchurch.org`.
 
 ### OPS-006 — Enable TTL cleanup for password reset tokens
 
@@ -180,5 +178,6 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 | SEC-005 Critical settings permission enforcement | 2026-11-28 | this change | 458 tests; ADMIN bypass and no-write regressions covered; lint/typecheck/build pass |
 | QA-005 Atomic CMS, user-role, and invite lifecycle audit logging | 2026-12-05 | this change | 461 tests; lint/typecheck/build pass; Firestore server timestamps and server-only writes |
 | SEC-007 One-time tokens moved to the URL fragment (invites and password reset); invite lookup is POST-only | 2026-12-12 | this change | 472 tests; headless Chrome against the production build: token absent from every request URL and Referer, address bar cleared, old links still open |
+| OPS-005 App Check enforced on public forms | 2026-12-13 | `dec6225` + owner settings | Production: missing/forged token 401; live form token verifies; owner submission saved |
 | OPS-003 Require GitHub CI on `main` | 2026-12-05 | repository setting | GitHub branch API: protected; required check `Lint, typecheck, test, build`; enforcement for non-admins |
 | SEC-004 zod 3 → 4 (memory-exhaustion advisory); partial-update default/refinement regressions caught by new characterization tests | 2026-11-14 | branch `chore/zod-4` | 131 tests; schema pass/fail and parsed output identical to zod 3; strict smoke test |
