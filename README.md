@@ -148,7 +148,9 @@ App Check is initialized in the browser when `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE
 4. Firebase Console → App Check → Apps → StonehillChurch Web App → Manage debug tokens.
 5. Register the token, then refresh localhost.
 
-Do not set `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in production.
+Do not set `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in production. Production builds ignore it.
+
+The reCAPTCHA v3 key must list every domain the site is served from, including `stonehill-church.vercel.app` while the site runs there. Otherwise visitors get no token and enforce mode would reject every submission.
 
 ### App Check on Public Forms
 
@@ -160,7 +162,7 @@ Do not set `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in production.
 | `enforce` | Reject submissions without a valid token with HTTP 401. |
 | `off` | Skip verification. |
 
-Rollout: deploy with the default, watch Vercel function logs for `[appCheck]` warnings for a week or so, then set `APPCHECK_FORMS_MODE=enforce` in Vercel production once real visitors' submissions are consistently verified. A few warnings from bots are expected and are the point.
+Rollout: deploy with the default and watch Vercel function logs for `[appCheck] forms:`. Verified submissions log `valid token.` and others log a warning, so an empty result means no submissions, not success. Then set `APPCHECK_FORMS_MODE=enforce` in Vercel production once real visitors' submissions are consistently verified. A few warnings from bots are expected and are the point.
 
 ## Firebase Emulator Setup
 

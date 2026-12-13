@@ -24,7 +24,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **SEC-005:** Enforce `settings:critical:manage` for notification routing and giving destinations at UI, server-action, and Firestore-rule levels.
 - [x] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
 - [x] **OPS-003:** Require the GitHub CI check in `main` branch protection.
-- [ ] **OPS-005:** Review App Check monitor logs, then switch public forms to enforce mode.
+- [ ] **OPS-005:** Add `stonehill-church.vercel.app` to the reCAPTCHA key, confirm tokens verify, then switch public forms to enforce mode.
 - [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [x] **SEC-007:** Keep invite and password-reset tokens out of server-visible URLs and redeem them by POST.
 
@@ -61,9 +61,13 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### OPS-005 — Switch App Check on forms to enforce mode
 
-- **Status:** Open — after about a week of monitoring
-- **Why:** `POST /api/forms` now verifies App Check tokens but runs in monitor mode (logs, never blocks) so a misconfiguration cannot stop real visitors.
-- **How:** Check Vercel function logs for `[appCheck] forms:` warnings. When real submissions are consistently verified, set `APPCHECK_FORMS_MODE=enforce` in Vercel production and redeploy. See README → App Check on Public Forms.
+- **Status:** Blocked — do not enforce yet (checked 2026-12-13)
+- **Evidence:** The monitor logs were empty because no form had been submitted since 2026-07-11, not because tokens verified. On the live contact form no token could be issued, for two reasons: `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN=true` was set in Vercel (production builds now ignore it), and the reCAPTCHA key accepts `stonehillchurch.org` but rejects `stonehill-church.vercel.app` ("Invalid domain for site key").
+- **How:**
+  1. reCAPTCHA admin console → the site key → Domains → add `stonehill-church.vercel.app` (keep `stonehillchurch.org`).
+  2. Delete `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` from Vercel Production.
+  3. Submit the live contact form and confirm `[appCheck] forms: valid token.` in the Vercel logs.
+  4. Set `APPCHECK_FORMS_MODE=enforce` in Vercel Production, redeploy, and submit once more.
 
 ### OPS-006 — Enable TTL cleanup for password reset tokens
 

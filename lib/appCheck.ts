@@ -56,7 +56,11 @@ export async function checkAppCheckToken(
     }
   }
 
-  if (status === "valid") return { allowed: true, status };
+  if (status === "valid") {
+    // Logged in monitor mode so "no warnings" can be told apart from "no traffic".
+    if (mode === "monitor") console.info(`[appCheck] ${context}: valid token.`);
+    return { allowed: true, status };
+  }
 
   if (mode === "monitor") {
     console.warn(`[appCheck] ${context}: ${status} token (monitor mode, request allowed).`);
