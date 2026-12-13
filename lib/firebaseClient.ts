@@ -31,7 +31,11 @@ function appCheckSiteKey(): string | null {
   return siteKey || null;
 }
 
-function appCheckDebugToken(): boolean | string | null {
+export function appCheckDebugToken(): boolean | string | null {
+  // Debug tokens are for local development. In a production build they replace
+  // the real reCAPTCHA check, so every visitor would fail verification.
+  if (process.env.NODE_ENV === "production") return null;
+
   const token = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN?.trim();
 
   if (!token || token === "0" || token.toLowerCase() === "false") {
