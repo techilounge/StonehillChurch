@@ -1,10 +1,10 @@
 import React from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
-import { adminLoginRedirectPath } from "@/lib/adminRoutes";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { getFormSubmissionById } from "@/lib/data/formSubmissions";
 import { AdminFormDetail } from "@/components/admin/forms/AdminFormDetail";
 
@@ -38,16 +38,13 @@ function formatSubmittedDate(value: string | Date | null | undefined) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: CHURCH_TIME_ZONE,
   }).format(date);
 }
 
 export default async function AdminFormDetailPage({ params }: RouteParams) {
   const { id } = await params;
-  const authResult = await getCurrentAdminSession("forms:manage");
-
-  if (!authResult.ok) {
-    redirect(adminLoginRedirectPath(`/admin/forms/${id}`, authResult.reason));
-  }
+  await requireAdminPage("forms:manage", `/admin/forms/${id}`);
 
   const submission = await getFormSubmissionById(id);
 

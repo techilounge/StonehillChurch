@@ -1,6 +1,5 @@
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
 import { hasPermission } from "@/lib/permissions";
-import { redirect } from "next/navigation";
 import { listCmsDocuments } from "@/lib/data/adminCms";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
 import { SettingsEditor } from "./SettingsEditor";
@@ -10,9 +9,7 @@ export const metadata = {
 };
 
 export default async function SettingsAdminPage() {
-  const auth = await getCurrentAdminSession("settings:manage");
-  if (!auth.ok) redirect("/admin/login");
-  const session = auth.session;
+  const session = await requireAdminPage("settings:manage", "/admin/settings");
 
   const canEdit = hasPermission(session, "settings:manage");
   const canEditCritical = hasPermission(session, "settings:critical:manage");

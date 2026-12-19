@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
 import { getAllMenus } from "@/lib/data/menus";
 import { listCmsDocuments } from "@/lib/data/adminCms";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
@@ -10,12 +9,11 @@ export const metadata = {
 };
 
 export default async function MenuManagementPage() {
-  const auth = await getCurrentAdminSession("settings:manage");
-  if (!auth.ok) redirect("/admin/login");
+  const session = await requireAdminPage("settings:manage", "/admin/menus");
 
   const [menus, pagesData] = await Promise.all([
     getAllMenus(),
-    listCmsDocuments("pages", auth.session, { status: "published" }),
+    listCmsDocuments("pages", session, { status: "published" }),
   ]);
 
   // Build page options for the internal page picker

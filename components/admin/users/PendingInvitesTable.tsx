@@ -1,5 +1,6 @@
 "use client";
 
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import * as React from "react";
 import { Button } from "@/components/shared/Button";
 import { Badge } from "@/components/shared/Badge";
@@ -64,7 +65,11 @@ function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: CHURCH_TIME_ZONE,
+  });
 }
 
 export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: Props) {

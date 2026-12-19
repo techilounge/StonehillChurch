@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { configuredAdminAppOrigin } from "@/lib/adminAppUrl";
-import { ADMIN_DEFAULT_PATH, safeAdminReturnTo } from "@/lib/adminRoutes";
+import { ADMIN_DEFAULT_PATH, ADMIN_FORBIDDEN_NOTICE, safeAdminReturnTo } from "@/lib/adminRoutes";
 import { getCurrentAdminSession } from "@/lib/api/adminSession";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
 
@@ -36,7 +36,13 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
   const authResult = await getCurrentAdminSession("admin:access");
 
   if (authResult.ok) {
-    redirect(returnTo);
+    // A signed-in user sent here as "forbidden" would bounce straight back to
+    // the page that refused them; send them to the dashboard instead.
+    redirect(
+      params.reason === "forbidden"
+        ? `${ADMIN_DEFAULT_PATH}?notice=${ADMIN_FORBIDDEN_NOTICE}`
+        : returnTo,
+    );
   }
 
   const message = reasonMessage(params.reason);

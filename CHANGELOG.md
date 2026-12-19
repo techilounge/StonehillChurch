@@ -5,6 +5,8 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- Admin: opening a page your role cannot use (for example YouTube as an editor) no longer loops between that page and the login page until the browser gives up. You land on the dashboard with a note that your account does not have permission. The dashboard's shortcuts and "New Announcement" button now only show for pages you can open.
+- Admin: the Announcements, Events, Sermons, Ministries, Resources and Pages lists no longer throw a React hydration error. Their "Last updated" dates, form submission times, Recent Activity times and invitation expiry times are now shown in the church's time zone (Central) instead of the server's (UTC).
 - Media library: if the "where is this used?" check failed, the delete dialog said the file was unused. It now warns that usage could not be confirmed. The check also no longer skips a collection it cannot read, and it finds images referenced inside custom HTML.
 - Images uploaded with long file names could not be used as page or section backgrounds (the URL passed the 300-character limit). The limit is now 1000.
 - Media uploads: sending text instead of a file, or a malformed form, now returns a clear 400 error instead of a server error; unexpected failures no longer show internal error text; a non-numeric `limit` no longer breaks the library listing.
@@ -21,7 +23,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Activated the dashboard's Recent Activity feed with immutable audit records for CMS create/update/publish/archive/delete/reorder operations, admin role and access changes, and invitation create/resend/accept/revoke events. Audit records are committed atomically with their mutation and use Firestore server timestamps.
 
 ### Changed
-- Admin sign-in checks follow one rule: API routes use `requireAdminSessionForRequest`, pages, layouts and server actions use `getCurrentAdminSession` (documented in `lib/api/adminSession.ts`, enforced by `tests/auth/session-conventions.test.ts`). The media API routes were switched over.
+- Admin sign-in checks follow one rule: API routes use `requireAdminSessionForRequest`, console pages use `requireAdminPage`, layouts and server actions use `getCurrentAdminSession` (documented in `lib/api/adminSession.ts`, enforced by `tests/auth/session-conventions.test.ts`). The media API routes were switched over.
 - Signed-in admin pages moved into the `app/admin/(console)` route group (URLs unchanged). Its layout always checks the session, so it no longer relies on a middleware header to tell sign-in pages apart; middleware skips URLs ending in an image extension, where that header could have been supplied by the client.
 - Removed the unused `users:delete` and `content:submit_for_review` permissions, `lib/adminUsers.ts`, and 17 permission helpers nothing called. Each remaining permission must be checked somewhere, or a test fails.
 

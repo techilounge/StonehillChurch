@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
+import { hasPermission } from "@/lib/permissions";
+import { ADMIN_FORBIDDEN_NOTICE } from "@/lib/adminRoutes";
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { AdminStatCard } from "@/components/admin/shared/AdminStatCard";
 import { Button } from "@/components/shared/Button";
@@ -36,16 +38,31 @@ const auditActionLabels: Record<string, string> = {
   invite_revoke: "revoked the invitation for",
 };
 
-export default async function AdminDashboardPage() {
-  // Defense in depth: the admin layout skips its session check for paths the
-  // middleware marks public, so every admin page verifies the session itself.
-  const auth = await getCurrentAdminSession("admin:access");
-  if (!auth.ok) redirect("/admin/login");
+type DashboardPageProps = {
+  searchParams: Promise<{ notice?: string }>;
+};
+
+export default async function AdminDashboardPage({ searchParams }: DashboardPageProps) {
+  const { notice } = await searchParams;
+  const session = await requireAdminPage("admin:access", "/admin/dashboard");
 
   const [metrics, recentActivity] = await Promise.all([
     getDashboardMetrics(),
-    getRecentAuditEntries(auth.session, 10),
+    getRecentAuditEntries(session, 10),
   ]);
+
+  // Only offer shortcuts to pages this account can open.
+  const quickActions = (
+    [
+      { label: "Upload Sermon", href: "/admin/sermons/new", permission: "content:create" },
+      { label: "Create Event", href: "/admin/events/new", permission: "content:create" },
+      { label: "Add Homepage Slide", href: "/admin/homepage-slides/new", permission: "content:create" },
+      { label: "Upload Media", href: "/admin/media", permission: "media:read" },
+      { label: "View Submissions", href: "/admin/forms", permission: "forms:manage" },
+      { label: "Configure YouTube", href: "/admin/youtube", permission: "youtube:manage" },
+    ] as const
+  ).filter((action) => hasPermission(session, action.permission));
+  const canCreateContent = hasPermission(session, "content:create");
 
   return (
     <div className="flex flex-col gap-8">
@@ -56,12 +73,23 @@ export default async function AdminDashboardPage() {
         <Link href="/" target="_blank" rel="noopener noreferrer">
           <Button variant="outline">View Site</Button>
         </Link>
-        <Link href="/admin/announcements/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" /> New Announcement
-          </Button>
-        </Link>
+        {canCreateContent && (
+          <Link href="/admin/announcements/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" /> New Announcement
+            </Button>
+          </Link>
+        )}
       </PageHeader>
+
+      {notice === ADMIN_FORBIDDEN_NOTICE && (
+        <div
+          role="status"
+          className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+        >
+          Your account does not have permission to open that page. Ask a super admin if you need access.
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <AdminStatCard
@@ -101,14 +129,7 @@ export default async function AdminDashboardPage() {
         <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900">Quick Actions</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {[
-              { label: "Upload Sermon", href: "/admin/sermons/new" },
-              { label: "Create Event", href: "/admin/events/new" },
-              { label: "Add Homepage Slide", href: "/admin/homepage-slides/new" },
-              { label: "Upload Media", href: "/admin/media" },
-              { label: "View Submissions", href: "/admin/forms" },
-              { label: "Configure YouTube", href: "/admin/youtube" },
-            ].map((action) => (
+            {quickActions.map((action) => (
               <a
                 key={action.label}
                 href={action.href}
@@ -143,7 +164,7 @@ export default async function AdminDashboardPage() {
                       <span className="break-words">{entry.targetName || entry.targetId || entry.targetType}</span>
                     </p>
                     <p className="text-xs text-slate-500">
-                      {new Date(entry.createdAt as string).toLocaleString()} &middot; {entry.targetType}
+                      {new Date(entry.createdAt as string).toLocaleString("en-US", { timeZone: CHURCH_TIME_ZONE })} &middot; {entry.targetType}
                     </p>
                   </li>
                 ))}

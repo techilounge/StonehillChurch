@@ -1,5 +1,6 @@
 "use client";
 
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
@@ -22,7 +23,11 @@ function formatExpiry(value: string | null): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: CHURCH_TIME_ZONE,
+  });
 }
 
 export function AcceptInviteForm({ token, email, role, expiresAt }: AcceptInviteFormProps) {

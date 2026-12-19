@@ -45,10 +45,29 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+// redirect() throws in Next; model that so the guard's control flow is real.
+class RedirectError extends Error {}
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new RedirectError(url);
+  },
+}));
+
+async function redirectTarget(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+  } catch (error) {
+    if (error instanceof RedirectError) return error.message;
+    throw error;
+  }
+  throw new Error("expected a redirect");
+}
+
 const {
   getAdminSessionFromIdToken,
   getBearerToken,
   getCurrentAdminSession,
+  requireAdminPage,
   requireAdminSessionForRequest,
 } = await import("@/lib/api/adminSession");
 const { ADMIN_SESSION_COOKIE_NAME } = await import("@/lib/adminRoutes");
@@ -210,5 +229,49 @@ describe("getCurrentAdminSession (server components)", () => {
     cookieJar = { [ADMIN_SESSION_COOKIE_NAME]: "c1" };
     expect(await getCurrentAdminSession("users:manage")).toMatchObject({ ok: true, session: { uid: "u1" } });
     expect(verifySessionCookieCalls).toEqual([["c1", true]]);
+  });
+});
+
+describe("requireAdminPage (console pages)", () => {
+  function signIn(role: string, profile: Record<string, unknown> = {}) {
+    users.set("u1", { role, approved: true, ...profile });
+    sessionCookies.set("c1", decoded("u1"));
+    cookieJar = { [ADMIN_SESSION_COOKIE_NAME]: "c1" };
+  }
+
+  it("returns the session when the permission is granted", async () => {
+    signIn("SUPER_ADMIN");
+    await expect(requireAdminPage("youtube:manage", "/admin/youtube")).resolves.toMatchObject({ uid: "u1" });
+  });
+
+  it("sends a signed-out visitor to the login page with a return path", async () => {
+    expect(await redirectTarget(requireAdminPage("content:read", "/admin/events"))).toBe(
+      "/admin/login?returnTo=%2Fadmin%2Fevents&reason=unauthenticated",
+    );
+  });
+
+  it("sends a signed-in user without the permission to the dashboard, not the login page", async () => {
+    // The login page forwards signed-in users to returnTo, so a login
+    // redirect here looped forever (seen on /admin/youtube for an editor).
+    signIn("EDITOR");
+    expect(await redirectTarget(requireAdminPage("youtube:manage", "/admin/youtube"))).toBe(
+      "/admin/dashboard?notice=forbidden",
+    );
+    expect(await redirectTarget(requireAdminPage("users:manage", "/admin/users"))).toBe(
+      "/admin/dashboard?notice=forbidden",
+    );
+  });
+
+  it("sends unapproved users to the login page, which explains why and does not loop", async () => {
+    signIn("EDITOR", { approved: false });
+    expect(await redirectTarget(requireAdminPage("content:read", "/admin/events"))).toBe(
+      "/admin/login?returnTo=%2Fadmin%2Fevents&reason=unapproved",
+    );
+  });
+
+  it("never sends an admin:access failure to the dashboard, which needs admin:access itself", async () => {
+    signIn("NOT_A_ROLE");
+    const target = await redirectTarget(requireAdminPage("admin:access", "/admin/dashboard"));
+    expect(target.startsWith("/admin/login?")).toBe(true);
   });
 });

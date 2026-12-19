@@ -1,6 +1,5 @@
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
 import { hasPermission } from "@/lib/permissions";
-import { redirect } from "next/navigation";
 import { listCmsDocuments } from "@/lib/data/adminCms";
 import { CmsModuleList } from "@/components/admin/cms/CmsModuleList";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
@@ -10,9 +9,7 @@ export const metadata = {
 };
 
 export default async function PagesListPage() {
-  const auth = await getCurrentAdminSession("content:read");
-  if (!auth.ok) redirect("/admin/login");
-  const session = auth.session;
+  const session = await requireAdminPage("content:read", "/admin/pages");
 
   const canCreate = hasPermission(session, "content:create");
   const canEdit = hasPermission(session, "content:update");

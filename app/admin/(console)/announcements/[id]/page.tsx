@@ -1,4 +1,4 @@
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
 import { hasPermission } from "@/lib/permissions";
 import { redirect } from "next/navigation";
 import { getCmsDocument } from "@/lib/data/adminCms";
@@ -12,9 +12,7 @@ export const metadata = {
 export default async function AnnouncementsEditPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const isNew = id === "new";
-  const auth = await getCurrentAdminSession(isNew ? "content:create" : "content:update");
-  if (!auth.ok) redirect("/admin/login");
-  const session = auth.session;
+  const session = await requireAdminPage(isNew ? "content:create" : "content:update", `/admin/announcements/${id}`);
 
   const canPublish = hasPermission(session, "content:publish");
 

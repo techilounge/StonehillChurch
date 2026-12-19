@@ -1,8 +1,7 @@
-import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { UsersTable } from "@/components/admin/users/UsersTable";
 import { UsersInvitesSection } from "@/components/admin/users/UsersInvitesSection";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
 import { listAdminUsers } from "@/lib/data/users";
 import { getAdminFirestore } from "@/lib/firebaseAdmin";
 import { collections } from "@/lib/constants/collections";
@@ -43,13 +42,7 @@ async function listInvitesForPage(): Promise<InviteRow[]> {
 }
 
 export default async function UsersAdminPage() {
-  const auth = await getCurrentAdminSession("users:manage");
-
-  if (!auth.ok) {
-    // Layout already redirects unauthenticated requests; this catches the
-    // approved-but-non-SUPER_ADMIN case.
-    redirect("/admin/dashboard");
-  }
+  const session = await requireAdminPage("users:manage", "/admin/users");
 
   const [users, invites] = await Promise.all([listAdminUsers(), listInvitesForPage()]);
 
@@ -60,7 +53,7 @@ export default async function UsersAdminPage() {
         description="Manage admin users, roles, and permission assignments."
       />
       <UsersInvitesSection initialInvites={invites} />
-      <UsersTable users={users} currentUid={auth.session.uid} />
+      <UsersTable users={users} currentUid={session.uid} />
     </div>
   );
 }
