@@ -4,7 +4,7 @@
 // No dependencies: drives Chrome over the DevTools protocol with Node's
 // built-in WebSocket. Usage: node scripts/browserSmoke.mjs http://127.0.0.1:3100
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -66,12 +66,26 @@ async function launch(chromePath) {
       `--user-data-dir=${profile}`,
       "about:blank",
     ],
-    { stdio: "ignore" },
+    { stdio: ["ignore", "ignore", "pipe"] },
   );
-  const portFile = path.join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  if (!existsSync(portFile)) throw new Error("Chrome did not start.");
-  const [port, wsPath] = readFileSync(portFile, "utf8").trim().split("\n");
+  // Chrome prints "DevTools listening on ws://..." to stderr once it is ready.
+  let stderr = "";
+  const url = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`Chrome did not start in 30s.\n${stderr.slice(-2000)}`)), 30_000);
+    proc.stderr.on("data", (chunk) => {
+      stderr += chunk;
+      const match = stderr.match(/DevTools listening on (ws:\/\/\S+)/);
+      if (match) {
+        clearTimeout(timer);
+        resolve(match[1]);
+      }
+    });
+    proc.on("exit", (code) => {
+      clearTimeout(timer);
+      reject(new Error(`Chrome exited with code ${code}.\n${stderr.slice(-2000)}`));
+    });
+  });
+  proc.stderr.resume();
   const close = () => {
     proc.kill();
     try {
@@ -80,7 +94,7 @@ async function launch(chromePath) {
       // Chrome may still hold files on Windows; the OS temp cleaner gets them.
     }
   };
-  return { url: `ws://127.0.0.1:${port}${wsPath}`, close };
+  return { url, close };
 }
 
 function connect(url) {
@@ -93,7 +107,8 @@ function connect(url) {
     if (msg.id !== undefined && pending.has(msg.id)) {
       const { resolve, reject } = pending.get(msg.id);
       pending.delete(msg.id);
-      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
+      if (msg.error) reject(new Error(msg.error.message));
+      else resolve(msg.result);
     } else {
       for (const fn of listeners) fn(msg);
     }
