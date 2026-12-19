@@ -42,12 +42,8 @@ function jsonAuthError(authResult: Extract<AdminRequestAuthResult, { ok: false }
   return jsonError(authResult.reason, authResult.message, authResult.status);
 }
 
-async function requireFormsAdmin(request: NextRequest) {
-  return requireAdminSessionForRequest(request, "forms:manage");
-}
-
 export async function GET(request: NextRequest, context: RouteContext) {
-  const authResult = await requireFormsAdmin(request);
+  const authResult = await requireAdminSessionForRequest(request, "forms:manage");
 
   if (!authResult.ok) {
     return jsonAuthError(authResult);
@@ -71,7 +67,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
-  const authResult = await requireFormsAdmin(request);
+  const authResult = await requireAdminSessionForRequest(request, "forms:manage");
 
   if (!authResult.ok) {
     return jsonAuthError(authResult);

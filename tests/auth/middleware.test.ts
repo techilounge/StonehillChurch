@@ -1,6 +1,6 @@
 /**
  * middleware.ts: the edge fast-path. It only checks that the session cookie is
- * present (real verification happens in app/admin/layout.tsx), so the tests
+ * present (real verification happens in app/admin/(console)/layout.tsx), so the tests
  * pin down which paths are gated and how the redirect is built.
  */
 import { describe, expect, it } from "vitest";

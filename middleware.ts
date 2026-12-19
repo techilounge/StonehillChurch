@@ -32,8 +32,8 @@ const PUBLIC_CSP = [
   ...SHARED_CSP_DIRECTIVES,
 ].join("; ");
 
-// The admin console is already force-dynamic end-to-end (app/admin/layout.tsx
-// reads headers() on every request), so a per-request nonce costs nothing
+// Every admin page is force-dynamic (the app/admin/(console) layout plus an
+// explicit flag on the signed-out pages), so a per-request nonce costs nothing
 // extra here and lets us drop 'unsafe-inline' where privileged sessions live.
 // Next.js reads the `x-nonce` request header and the `nonce-` token in this
 // response header to auto-apply matching nonces to the inline
@@ -66,7 +66,7 @@ function nextWithAdminPath(request: NextRequest, nonce: string) {
 // Admin SDK on the Edge, so it does NOT cryptographically verify the session
 // cookie. It only checks for the cookie's presence and redirects to the login
 // page when missing. Real verification (verifySessionCookie + revocation
-// check) happens inside `app/admin/layout.tsx` via `getCurrentAdminSession`.
+// check) happens inside `app/admin/(console)/layout.tsx` via `getCurrentAdminSession`.
 // Forged or expired cookies are caught there.
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

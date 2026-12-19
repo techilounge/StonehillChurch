@@ -26,7 +26,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/shared/Button";
 import { SortableMenuItem } from "./SortableMenuItem";
 import { MenuItemForm } from "./MenuItemForm";
-import { saveMenuAction } from "@/app/admin/menus/actions";
+import { saveMenuAction } from "@/app/admin/(console)/menus/actions";
 import type { MenuItem, MenuLocation } from "@/types/menus";
 import { DEFAULT_HEADER_MENU, DEFAULT_FOOTER_MENU } from "@/lib/constants/defaultMenus";
 

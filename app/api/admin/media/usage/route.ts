@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminSessionForRequest } from "@/lib/api/adminSession";
 import { findMediaUsagesByIds, type MediaUsageMap } from "@/lib/data/mediaUsage";
 
 export type MediaUsageResponse =
@@ -9,7 +9,7 @@ export type MediaUsageResponse =
 const MAX_USAGE_CHECK = 100;
 
 export async function POST(req: NextRequest) {
-  const auth = await getCurrentAdminSession("media:read");
+  const auth = await requireAdminSessionForRequest(req, "media:read");
   if (!auth.ok) {
     return NextResponse.json(
       { ok: false, error: { message: auth.message } },

@@ -20,6 +20,11 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Responsive, accessible `/admin/reset-password` UI and regression coverage for routing, rate limits, email delivery, weak passwords, expiry, replay prevention, and session revocation.
 - Activated the dashboard's Recent Activity feed with immutable audit records for CMS create/update/publish/archive/delete/reorder operations, admin role and access changes, and invitation create/resend/accept/revoke events. Audit records are committed atomically with their mutation and use Firestore server timestamps.
 
+### Changed
+- Admin sign-in checks follow one rule: API routes use `requireAdminSessionForRequest`, pages, layouts and server actions use `getCurrentAdminSession` (documented in `lib/api/adminSession.ts`, enforced by `tests/auth/session-conventions.test.ts`). The media API routes were switched over.
+- Signed-in admin pages moved into the `app/admin/(console)` route group (URLs unchanged). Its layout always checks the session, so it no longer relies on a middleware header to tell sign-in pages apart; middleware skips URLs ending in an image extension, where that header could have been supplied by the client.
+- Removed the unused `users:delete` and `content:submit_for_review` permissions, `lib/adminUsers.ts`, and 17 permission helpers nothing called. Each remaining permission must be checked somewhere, or a test fails.
+
 ### Security
 - Page builder: links such as `/\evil.example` (which browsers treat as another site) are now rejected; background image URLs are quoted in CSS so they cannot break out of `url()`; `verticalSpacing`, `mobileStacking` and `justifyContent` only accept known values because they become class names; styles and links inside nested row blocks and section/row background images are now checked before saving.
 - Invite and password-reset links now carry their one-time token in the URL fragment (`#token=`), which browsers never send to a server, so tokens no longer reach access logs or Referer headers. The page removes the token from the address bar and sends it by POST; the invite lookup endpoint is now POST-only. Links already emailed in the `?token=` form keep working until they expire (SEC-007).

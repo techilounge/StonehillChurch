@@ -25,13 +25,13 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-005:** Implement audit logging for CMS mutations, roles, and invite lifecycle events; correct the Firestore timestamp type.
 - [x] **OPS-003:** Require the GitHub CI check in `main` branch protection.
 - [x] **OPS-005:** Enforce App Check on public forms in production.
-- [ ] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
+- [x] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [x] **SEC-007:** Keep invite and password-reset tokens out of server-visible URLs and redeem them by POST.
 
 ### P2 — Regression protection and maintainability
 
 - [x] **QA-003:** Add media-validation, page-builder migration, and end-to-end smoke coverage.
-- [ ] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
+- [x] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
 - [ ] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [ ] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
 - [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
@@ -69,7 +69,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### OPS-006 — Enable TTL cleanup for password reset tokens
 
-- **Status:** Open — after the first production reset request creates the collection
+- **Status:** Done 2026-12-19 — policy shows Serving in the Firestore TTL tab (confirmed by owner)
 - **Why:** Reset tokens are hashed, expire after 30 minutes, and cannot be reused, but Firestore does not physically delete expired documents unless a TTL policy is enabled.
 - **How:** Enable a Firestore TTL policy for `passwordResetTokens.expiresAt`, matching the existing policy on `rateLimits.expiresAt`.
 
@@ -115,7 +115,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### QA-006 — Standardize admin session helpers
 
-- **Status:** Open
+- **Status:** Done 2026-12-19 — API routes use `requireAdminSessionForRequest`; pages, layouts and server actions use `getCurrentAdminSession`; signed-in pages moved to `app/admin/(console)` whose layout always checks; unused permissions and helpers removed. Enforced by `tests/auth/session-conventions.test.ts`.
 - **Evidence:** Routes mix `requireAdminSessionForRequest` (cookie or bearer) and `getCurrentAdminSession` (cookie only) without a documented rule. The admin layout still relies on the middleware-set `x-stonehill-pathname` header to skip its check for public admin paths; every admin page now also checks the session itself.
 - **Resolution:** One convention per route type, documented; remove unused permissions (`users:delete`, `content:submit_for_review`) or implement them.
 
@@ -157,6 +157,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| QA-006 Admin session convention, `(console)` route group, dead permissions removed | 2026-12-19 | branch `refactor/admin-session-permissions` | 639 tests pass; built app: forged cookie redirected on all console pages, CSP nonce on login/invite/reset |
+| OPS-006 TTL policy on `passwordResetTokens.expiresAt` | 2026-12-19 | owner | Serving in Firestore console |
 | QA-003 phase 3: media upload and page-builder tests, browser smoke test; fixed 9 bugs they found (see CHANGELOG) | 2026-12-19 | branch `test/media-builder-e2e` | 597 tests pass; 19 new tests fail on the old code; browser check passes on a production build |
 | SEC-001 Sanitize CMS-authored HTML (DOMPurify allow-list on all `dangerouslySetInnerHTML` sinks) | 2026-08-29 | `071f35f` | Merged in `5e9ac42` |
 | Close direct client writes to `formSubmissions` | 2026-08-29 | `071f35f` | Rule now `allow create: if false` |

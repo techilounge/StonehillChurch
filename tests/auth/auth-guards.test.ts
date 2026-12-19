@@ -4,12 +4,9 @@
 import { describe, expect, it } from "vitest";
 import { FieldValue } from "firebase-admin/firestore";
 import {
-  assertAdminPermission,
-  assertAdminSession,
   createAuditLogEntry,
   requireAdminSession,
   requirePermission,
-  subjectFromFirebaseToken,
 } from "@/lib/auth";
 import {
   ADMIN_DEFAULT_PATH,
@@ -22,40 +19,6 @@ import {
 } from "@/lib/adminRoutes";
 
 const approvedEditor = { uid: "u1", email: "e@example.com", role: "EDITOR", approved: true, disabled: false };
-
-describe("subjectFromFirebaseToken", () => {
-  it("returns null for a missing token", () => {
-    expect(subjectFromFirebaseToken(null)).toBeNull();
-    expect(subjectFromFirebaseToken(undefined)).toBeNull();
-  });
-
-  it("reads the standard claims", () => {
-    expect(
-      subjectFromFirebaseToken({ uid: "u1", email: "a@b.co", role: "ADMIN", approved: true }),
-    ).toEqual({ uid: "u1", email: "a@b.co", role: "ADMIN", approved: true, disabled: false });
-  });
-
-  it("falls back to sub, adminRole and adminApproved", () => {
-    expect(subjectFromFirebaseToken({ sub: "s1", adminRole: "VIEWER", adminApproved: true })).toEqual({
-      uid: "s1",
-      email: null,
-      role: "VIEWER",
-      approved: true,
-      disabled: false,
-    });
-  });
-
-  it("ignores an invalid role claim in favor of a valid adminRole", () => {
-    expect(subjectFromFirebaseToken({ uid: "u1", role: "OWNER", adminRole: "EDITOR" })?.role).toBe("EDITOR");
-  });
-
-  it("only accepts boolean true for approved and disabled", () => {
-    const s = subjectFromFirebaseToken({ uid: "u1", role: "ADMIN", approved: "true", disabled: "true" });
-    expect(s?.approved).toBe(false);
-    expect(s?.disabled).toBe(false);
-    expect(subjectFromFirebaseToken({ uid: "u1", role: "ADMIN", approved: true, disabled: true })?.disabled).toBe(true);
-  });
-});
 
 describe("requireAdminSession", () => {
   it("UNAUTHENTICATED without a uid", () => {
@@ -97,13 +60,6 @@ describe("requirePermission", () => {
     expect(requirePermission(approvedEditor, "content:update").ok).toBe(true);
   });
 
-  it("assert helpers throw with the reason", () => {
-    expect(() => assertAdminSession(null)).toThrow("Admin access denied: UNAUTHENTICATED");
-    expect(() => assertAdminPermission(approvedEditor, "users:manage")).toThrow(
-      "Admin permission denied: FORBIDDEN",
-    );
-    expect(assertAdminPermission(approvedEditor, "content:read").uid).toBe("u1");
-  });
 });
 
 describe("createAuditLogEntry", () => {
