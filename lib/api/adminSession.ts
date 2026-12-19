@@ -1,5 +1,21 @@
 import "server-only";
 
+/**
+ * Admin session helpers. One rule per kind of code (enforced by
+ * tests/auth/session-conventions.test.ts):
+ *
+ * - API route handlers: `requireAdminSessionForRequest(request, permission)`.
+ *   Accepts the session cookie, or a Firebase ID token as a Bearer header for
+ *   callers that have one (the YouTube settings form).
+ * - Pages, layouts and server actions: `getCurrentAdminSession(permission)`,
+ *   which reads the session cookie through next/headers.
+ *
+ * Signed-in pages live in app/admin/(console), whose layout always requires
+ * `admin:access`; a page that needs more checks its own permission. Data-layer
+ * functions that take an `AdminSession` (lib/data/adminCms.ts and friends)
+ * check the specific permission again before writing.
+ */
+
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import type { DecodedIdToken } from "firebase-admin/auth";
@@ -177,13 +193,4 @@ export async function getCurrentAdminSession(
   }
 
   return getAdminSessionFromSessionCookie(sessionCookie, permission);
-}
-
-export async function getAdminSessionForRequest(
-  request: NextRequest,
-  permission: AdminPermission,
-): Promise<AdminSession | null> {
-  const result = await requireAdminSessionForRequest(request, permission);
-
-  return result.ok ? result.session : null;
 }

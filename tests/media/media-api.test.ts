@@ -15,7 +15,7 @@ vi.mock("@/lib/firebaseAdmin", async () => (await import("../helpers/fakeFirebas
 let role: string | null = "EDITOR";
 // Real permission matrix, caller identity supplied by the test.
 vi.mock("@/lib/api/adminSession", () => ({
-  getCurrentAdminSession: async (permission: string) => {
+  requireAdminSessionForRequest: async (_request: unknown, permission: string) => {
     const actor = role ? { uid: "actor-1", email: "actor@example.com", role, approved: true } : null;
     const result = requirePermission(actor as never, permission as never);
     return result.ok ? result : { ...result, status: result.reason === "UNAUTHENTICATED" ? 401 : 403, message: "denied" };

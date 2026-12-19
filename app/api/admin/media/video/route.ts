@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminSessionForRequest } from "@/lib/api/adminSession";
 import { uploadPopupVideo, PopupVideoUploadError } from "@/lib/data/popupVideos";
 
 export type PopupVideoUploadResponse =
@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
-  const auth = await getCurrentAdminSession("media:upload");
+  const auth = await requireAdminSessionForRequest(req, "media:upload");
   if (!auth.ok) {
     return NextResponse.json(
       { ok: false, error: { message: auth.message } },

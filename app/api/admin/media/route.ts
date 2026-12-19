@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminSessionForRequest } from "@/lib/api/adminSession";
 import {
   uploadMediaAsset,
   MediaUploadError,
@@ -21,7 +21,7 @@ export type MediaDeleteResponse =
 const MAX_BULK_DELETE = 100;
 
 export async function GET(req: NextRequest) {
-  const auth = await getCurrentAdminSession("media:read");
+  const auth = await requireAdminSessionForRequest(req, "media:read");
   if (!auth.ok) {
     return NextResponse.json({ ok: false, error: { message: auth.message } }, { status: auth.status });
   }
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await getCurrentAdminSession("media:upload");
+  const auth = await requireAdminSessionForRequest(req, "media:upload");
   if (!auth.ok) {
     return NextResponse.json({ ok: false, error: { message: auth.message } }, { status: auth.status });
   }
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await getCurrentAdminSession("media:manage");
+  const auth = await requireAdminSessionForRequest(req, "media:manage");
   if (!auth.ok) {
     return NextResponse.json({ ok: false, error: { message: auth.message } }, { status: auth.status });
   }

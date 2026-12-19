@@ -57,8 +57,8 @@ function normalizeUpdatePayload(body: unknown): { action?: string; data: unknown
   };
 }
 
-export async function GET(_request: NextRequest, context: RouteContext) {
-  const auth = await requireAdminSessionForRequest(_request, "admin:access");
+export async function GET(request: NextRequest, context: RouteContext) {
+  const auth = await requireAdminSessionForRequest(request, "admin:access");
 
   if (!auth.ok) {
     return jsonError(auth.reason, auth.message, auth.status);

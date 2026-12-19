@@ -46,7 +46,6 @@ vi.mock("next/headers", () => ({
 }));
 
 const {
-  getAdminSessionForRequest,
   getAdminSessionFromIdToken,
   getBearerToken,
   getCurrentAdminSession,
@@ -198,12 +197,6 @@ describe("requireAdminSessionForRequest", () => {
     });
   });
 
-  it("getAdminSessionForRequest returns null instead of a failure", async () => {
-    expect(await getAdminSessionForRequest(request({}, "good-cookie"), "content:publish")).toMatchObject({
-      uid: "cookie-user",
-    });
-    expect(await getAdminSessionForRequest(request({}, "good-cookie"), "users:manage")).toBeNull();
-  });
 });
 
 describe("getCurrentAdminSession (server components)", () => {

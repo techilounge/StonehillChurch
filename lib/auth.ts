@@ -6,19 +6,7 @@ import {
   canAccessAdmin,
   hasPermission,
   isApprovedAdmin,
-  normalizeRole,
 } from "./permissions";
-
-export type FirebaseTokenLike = {
-  uid?: string;
-  sub?: string;
-  email?: string;
-  role?: unknown;
-  adminRole?: unknown;
-  approved?: unknown;
-  adminApproved?: unknown;
-  disabled?: unknown;
-};
 
 export type AdminSession = PermissionSubject & {
   uid: string;
@@ -28,22 +16,6 @@ export type AdminSession = PermissionSubject & {
 export type AuthGuardResult =
   | { ok: true; session: AdminSession }
   | { ok: false; reason: "UNAUTHENTICATED" | "UNAPPROVED" | "FORBIDDEN" };
-
-export function subjectFromFirebaseToken(
-  token: FirebaseTokenLike | null | undefined,
-): PermissionSubject | null {
-  if (!token) {
-    return null;
-  }
-
-  return {
-    uid: token.uid ?? token.sub ?? null,
-    email: token.email ?? null,
-    role: normalizeRole(token.role) ?? normalizeRole(token.adminRole),
-    approved: token.approved === true || token.adminApproved === true,
-    disabled: token.disabled === true,
-  };
-}
 
 export function requireAdminSession(
   subject: PermissionSubject | null | undefined,
@@ -87,31 +59,6 @@ export function requirePermission(
   }
 
   return session;
-}
-
-export function assertAdminSession(
-  subject: PermissionSubject | null | undefined,
-): AdminSession {
-  const result = requireAdminSession(subject);
-
-  if (!result.ok) {
-    throw new Error(`Admin access denied: ${result.reason}`);
-  }
-
-  return result.session;
-}
-
-export function assertAdminPermission(
-  subject: PermissionSubject | null | undefined,
-  permission: AdminPermission,
-): AdminSession {
-  const result = requirePermission(subject, permission);
-
-  if (!result.ok) {
-    throw new Error(`Admin permission denied: ${result.reason}`);
-  }
-
-  return result.session;
 }
 
 export type AuditLogInput = {
