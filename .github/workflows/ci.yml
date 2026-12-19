@@ -45,11 +45,13 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Runtime smoke test
+      - name: Runtime and browser smoke test
         # Vercel functions cannot require() ES modules, unlike plain Node 24.
         # Disable it here so ESM-only transitive deps fail CI, not production.
         env:
           NODE_OPTIONS: --no-experimental-require-module
+          # Runners ship Chrome; fail rather than skip if it goes missing.
+          BROWSER_SMOKE: required
         run: bash scripts/smokeTest.sh
 
       - name: Audit production dependencies (critical)

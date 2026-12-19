@@ -11,7 +11,7 @@ import {
 import { DEFAULT_SPACING_TOKENS, type SpacingTokens, DEFAULT_MEDIA_SETTINGS, type MediaSettings } from "@/types/settings";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
-import { isValidSafeUrl, sanitizeHtml, sanitizeStyle, sanitizeCornerRadius, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
+import { cssUrl, isValidSafeUrl, sanitizeHtml, sanitizeStyle, sanitizeCornerRadius, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId, getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 
@@ -258,7 +258,7 @@ function backgroundFillStyles(cleanStyle: any): React.CSSProperties {
   }
   if (type === "image" && cleanStyle.backgroundImage) {
     return {
-      backgroundImage: `url(${cleanStyle.backgroundImage})`,
+      backgroundImage: cssUrl(cleanStyle.backgroundImage),
       backgroundSize: cleanStyle.backgroundSize ?? "cover",
       backgroundPosition: cleanStyle.backgroundPosition ?? "center center",
       backgroundRepeat: cleanStyle.backgroundRepeat ?? "no-repeat",
@@ -694,7 +694,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
       const isLight = content?.background === "light";
       const containerStyle: React.CSSProperties = { ...inlineStyles };
       if (safeBgImg) {
-        containerStyle.backgroundImage = `url(${safeBgImg})`;
+        containerStyle.backgroundImage = cssUrl(safeBgImg);
         containerStyle.backgroundSize = "cover";
         containerStyle.backgroundPosition = "center";
       }

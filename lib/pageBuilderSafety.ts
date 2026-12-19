@@ -1,5 +1,5 @@
 import DOMPurify from "isomorphic-dompurify";
-import { PageBlock, PageBuilderSection } from "@/types/pageBuilder";
+import { PageBlock, PageBuilderSection, PageColumn } from "@/types/pageBuilder";
 
 // Approved style presets
 export const APPROVED_BG_COLORS = [
@@ -90,9 +90,11 @@ export function isValidSafeUrl(url: string | null | undefined): boolean {
   const trimmed = url.trim();
   if (trimmed === "" || trimmed === "#") return true;
 
-  // Internal path (must start with / and not be a protocol-relative URL like //google.com)
+  // Internal path. Must not be protocol-relative (//google.com). Browsers treat
+  // backslash as "/" and drop tabs/newlines, so "/\host" and "/\t/host" also leave
+  // the site and are rejected.
   if (trimmed.startsWith("/")) {
-    return !trimmed.startsWith("//");
+    return !trimmed.startsWith("//") && !/[\\\u0000-\u001f]/.test(trimmed);
   }
 
   // Secure HTTPS URLs
@@ -111,6 +113,14 @@ export function isValidSafeUrl(url: string | null | undefined): boolean {
   }
 
   return false;
+}
+
+/**
+ * Wraps an already validated URL in a quoted CSS `url()`. Unquoted, a ")" or
+ * space in the URL breaks the background or lets the rest be read as CSS.
+ */
+export function cssUrl(url: string): string {
+  return `url("${url.replace(/["\\\n\r\f]/g, encodeURIComponent)}")`;
 }
 
 /**
@@ -249,6 +259,10 @@ export function sanitizeStyle(style: any, isBlock = false): any {
     clean.textAlign = style.textAlign;
   }
   
+  if (["start", "center", "end", "stretch"].includes(style.alignItems)) {
+    clean.alignItems = style.alignItems;
+  }
+
   if (isBlock) {
     if (style.fontSize && APPROVED_FONT_SIZES.includes(style.fontSize)) {
       clean.fontSize = style.fontSize;
@@ -264,14 +278,15 @@ export function sanitizeStyle(style: any, isBlock = false): any {
     if (style.layoutWidth === "full" || style.layoutWidth === "content") {
       clean.layoutWidth = style.layoutWidth;
     }
-    if (style.verticalSpacing) {
+    // Rendered as a class name, so only a single Tailwind gap utility passes.
+    if (typeof style.verticalSpacing === "string" && /^gap-\d{1,2}$/.test(style.verticalSpacing)) {
       clean.verticalSpacing = style.verticalSpacing;
     }
-    if (style.mobileStacking) {
+    if (["stack", "reverse", "keep"].includes(style.mobileStacking)) {
       clean.mobileStacking = style.mobileStacking;
     }
-    if (["start", "center", "end", "stretch"].includes(style.alignItems)) {
-      clean.alignItems = style.alignItems;
+    if (["start", "center", "end", "between", "around"].includes(style.justifyContent)) {
+      clean.justifyContent = style.justifyContent;
     }
     if (["none", "color", "image", "gradient"].includes(style.backgroundType)) {
       clean.backgroundType = style.backgroundType;
@@ -369,9 +384,18 @@ export function sanitizeCornerRadius(
   ].join(" ");
 }
 
-/**
- * Recursively filters and sanitizes all styles throughout the page builder document.
- */
+/** Sanitizes a block's style and, for `row` blocks, everything nested in it. */
+function sanitizeBlock(block: PageBlock): PageBlock {
+  const clean = { ...block };
+  if (clean.style) {
+    clean.style = sanitizeStyle(clean.style, true);
+  }
+  if (clean.type === "row" && Array.isArray(clean.content?.columns)) {
+    clean.content = { ...clean.content, columns: sanitizeColumns(clean.content.columns) };
+  }
+  return clean;
+}
+
 function sanitizeColumns(cols: PageBuilderSection["columns"]) {
   return cols?.map((col) => {
     const cleanCol = { ...col };
@@ -379,18 +403,15 @@ function sanitizeColumns(cols: PageBuilderSection["columns"]) {
       cleanCol.style = sanitizeStyle(cleanCol.style, false);
     }
     if (cleanCol.blocks) {
-      cleanCol.blocks = cleanCol.blocks.map((blk) => {
-        const cleanBlk = { ...blk };
-        if (cleanBlk.style) {
-          cleanBlk.style = sanitizeStyle(cleanBlk.style, true);
-        }
-        return cleanBlk;
-      });
+      cleanCol.blocks = cleanCol.blocks.map(sanitizeBlock);
     }
     return cleanCol;
   });
 }
 
+/**
+ * Recursively filters and sanitizes all styles throughout the page builder document.
+ */
 export function sanitizeDocumentStyles(sections: PageBuilderSection[]): PageBuilderSection[] {
   if (!sections || !Array.isArray(sections)) return [];
 
@@ -400,13 +421,7 @@ export function sanitizeDocumentStyles(sections: PageBuilderSection[]): PageBuil
       cleanSec.style = sanitizeStyle(cleanSec.style, false);
     }
     if (cleanSec.blocks) {
-      cleanSec.blocks = cleanSec.blocks.map((blk) => {
-        const cleanBlk = { ...blk };
-        if (cleanBlk.style) {
-          cleanBlk.style = sanitizeStyle(cleanBlk.style, true);
-        }
-        return cleanBlk;
-      });
+      cleanSec.blocks = cleanSec.blocks.map(sanitizeBlock);
     }
     if (cleanSec.columns) {
       cleanSec.columns = sanitizeColumns(cleanSec.columns);
@@ -440,72 +455,53 @@ export function getUnsafeUrlsInDocument(sections: PageBuilderSection[]): string[
     }
   };
 
+  const validateBlock = (block: PageBlock, location: string) => {
+    if (block.type === "button") {
+      validateUrl(block.content.url, location);
+    } else if (block.type === "video") {
+      validateUrl(block.content.url, location);
+    } else if (block.type === "card") {
+      validateUrl(block.content.buttonUrl, location);
+      validateUrl(block.content.imageUrl, location);
+    } else if (block.type === "cta") {
+      validateUrl(block.content.buttonUrl, location);
+      validateUrl(block.content.backgroundImage, location);
+    } else if (block.type === "image") {
+      validateUrl(block.content.url, location);
+    } else if (block.type === "iconBox") {
+      validateUrl(block.content.url, location);
+      validateUrl(block.content.iconUrl, location);
+    } else if (block.type === "googleMap") {
+      const embedUrl = block.content?.embedUrl;
+      if (embedUrl && !isValidGoogleMapsEmbedUrl(embedUrl)) {
+        unsafeUrls.push(`${location}: "${embedUrl}" is not a Google Maps embed URL`);
+      }
+    } else if (block.type === "gallery" || block.type === "carousel") {
+      const images = Array.isArray(block.content?.images) ? block.content.images : [];
+      images.forEach((img: { url?: string }, i: number) => {
+        if (img && typeof img === "object") {
+          validateUrl(img.url, `${location} > image ${i + 1}`);
+        }
+      });
+    } else if (block.type === "iconText") {
+      validateUrl(block.content.iconUrl, location);
+    } else if (block.type === "row") {
+      const columns: PageColumn[] = Array.isArray(block.content?.columns) ? block.content.columns : [];
+      columns.forEach((column, cIdx) => {
+        column.blocks?.forEach((nested, bIdx) => {
+          validateBlock(nested, `${location} > Column ${cIdx + 1} > Block ${bIdx + 1} (${nested.type})`);
+        });
+      });
+    }
+  };
+
   sections.forEach((section, sIdx) => {
     const sName = `Section ${sIdx + 1}`;
-    
-    // Check blocks in section
-    section.blocks?.forEach((block, bIdx) => {
-      const bName = `${sName} > Block ${bIdx + 1} (${block.type})`;
-      if (block.type === "button") {
-        validateUrl(block.content.url, bName);
-      } else if (block.type === "video") {
-        validateUrl(block.content.url, bName);
-      } else if (block.type === "card") {
-        validateUrl(block.content.buttonUrl, bName);
-        validateUrl(block.content.imageUrl, bName);
-      } else if (block.type === "cta") {
-        validateUrl(block.content.buttonUrl, bName);
-        validateUrl(block.content.backgroundImage, bName);
-      } else if (block.type === "image") {
-        validateUrl(block.content.url, bName);
-      } else if (block.type === "iconBox") {
-        validateUrl(block.content.url, bName);
-        validateUrl(block.content.iconUrl, bName);
-      } else if (block.type === "googleMap") {
-        const embedUrl = block.content?.embedUrl;
-        if (embedUrl && !isValidGoogleMapsEmbedUrl(embedUrl)) {
-          unsafeUrls.push(`${bName}: "${embedUrl}" is not a Google Maps embed URL`);
-        }
-      } else if (block.type === "gallery" || block.type === "carousel") {
-        const images = Array.isArray(block.content?.images) ? block.content.images : [];
-        images.forEach((img: { url?: string }, i: number) => {
-          if (img && typeof img === "object") {
-            validateUrl(img.url, `${bName} > image ${i + 1}`);
-          }
-        });
-      }
-    });
+    validateUrl(section.style?.backgroundImage, `${sName} > Background image`);
 
-    const validateBlock = (block: PageBlock, location: string) => {
-      if (block.type === "button") {
-        validateUrl(block.content.url, location);
-      } else if (block.type === "video") {
-        validateUrl(block.content.url, location);
-      } else if (block.type === "card") {
-        validateUrl(block.content.buttonUrl, location);
-        validateUrl(block.content.imageUrl, location);
-      } else if (block.type === "cta") {
-        validateUrl(block.content.buttonUrl, location);
-        validateUrl(block.content.backgroundImage, location);
-      } else if (block.type === "image") {
-        validateUrl(block.content.url, location);
-      } else if (block.type === "iconBox") {
-        validateUrl(block.content.url, location);
-        validateUrl(block.content.iconUrl, location);
-      } else if (block.type === "googleMap") {
-        const embedUrl = block.content?.embedUrl;
-        if (embedUrl && !isValidGoogleMapsEmbedUrl(embedUrl)) {
-          unsafeUrls.push(`${location}: "${embedUrl}" is not a Google Maps embed URL`);
-        }
-      } else if (block.type === "gallery" || block.type === "carousel") {
-        const images = Array.isArray(block.content?.images) ? block.content.images : [];
-        images.forEach((img: { url?: string }, i: number) => {
-          if (img && typeof img === "object") {
-            validateUrl(img.url, `${location} > image ${i + 1}`);
-          }
-        });
-      }
-    };
+    section.blocks?.forEach((block, bIdx) => {
+      validateBlock(block, `${sName} > Block ${bIdx + 1} (${block.type})`);
+    });
 
     // Check blocks in legacy section.columns
     section.columns?.forEach((column, cIdx) => {
@@ -518,6 +514,7 @@ export function getUnsafeUrlsInDocument(sections: PageBuilderSection[]): string[
     // Check blocks in rows[].columns[]
     section.rows?.forEach((row, rIdx) => {
       const rName = `${sName} > Row ${rIdx + 1}`;
+      validateUrl(row.style?.backgroundImage, `${rName} > Background image`);
       row.columns?.forEach((column, cIdx) => {
         const cName = `${rName} > Column ${cIdx + 1}`;
         column.blocks?.forEach((block, bIdx) => {

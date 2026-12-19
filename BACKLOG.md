@@ -30,7 +30,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### P2 — Regression protection and maintainability
 
-- [ ] **QA-003:** Add media-validation, page-builder migration, and end-to-end smoke coverage.
+- [x] **QA-003:** Add media-validation, page-builder migration, and end-to-end smoke coverage.
 - [ ] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
 - [ ] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [ ] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
@@ -97,7 +97,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### QA-003 — Expand automated coverage around critical flows
 
-- **Status:** In progress — authorization (239 tests), invite flow (28) and public forms API (30) done 2026-11-14. Remaining: media validation, page-builder migration, end-to-end smoke suite.
+- **Status:** Done 2026-12-19 — authorization (239 tests), invite flow (28), public forms API (30), media uploads (50), page-builder documents (73), and a headless-Chrome check of 12 public and admin pages in CI.
 - **Evidence:** 60 Vitest tests cover popups, announcements and the rate limiter. Authorization (`lib/permissions.ts`, `lib/auth.ts`, the `adminCms` role × action matrix), the invite flow, public forms, media validation and page-builder migration have no tests.
 - **Resolution:** Start with pure authorization logic (highest value, no emulator needed), then route tests for forms and invites, then a small end-to-end smoke suite.
 
@@ -123,7 +123,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 - **Status:** Open
 - **Note:** `package.json` has six overrides. Remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31); plus `dompurify` 3.5.1 and `websocket-driver` 0.8.3 for advisories published after the 2026-12-05 QA-005 deployment.
-- **Evidence:** Audit is clean via overrides (2026-11-14). Note: firebase 13 does NOT clear the grpc-js advisory (still pins ~1.9). Next.js 16 is the remaining major; it would let the `postcss` override go.
+- **Evidence:** Audit is clean via overrides (2026-11-14). 2026-12-19: new moderate advisory GHSA-rfgr-cjwv-66j6 in `semver` under `jsonwebtoken` (below the CI high threshold; `npm audit fix` available). Note: firebase 13 does NOT clear the grpc-js advisory (still pins ~1.9). Next.js 16 is the remaining major; it would let the `postcss` override go.
 - **Resolution:** Upgrade deliberately, one major per change, with a preview deployment check.
 
 ### PERF-002 — Revisit `force-dynamic` on the `[slug]` catch-all route
@@ -157,6 +157,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| QA-003 phase 3: media upload and page-builder tests, browser smoke test; fixed 9 bugs they found (see CHANGELOG) | 2026-12-19 | branch `test/media-builder-e2e` | 597 tests pass; 19 new tests fail on the old code; browser check passes on a production build |
 | SEC-001 Sanitize CMS-authored HTML (DOMPurify allow-list on all `dangerouslySetInnerHTML` sinks) | 2026-08-29 | `071f35f` | Merged in `5e9ac42` |
 | Close direct client writes to `formSubmissions` | 2026-08-29 | `071f35f` | Rule now `allow create: if false` |
 | Admin console CSP with per-request nonce | 2026-08-29 | `071f35f` | Public site: see SEC-008 |

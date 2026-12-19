@@ -72,9 +72,11 @@ const SCAN_TARGETS: ScanTarget[] = [
   },
 ];
 
+// Match on the part before the query string: the storage path is unique per
+// upload, and custom HTML stores the query as "?alt=media&amp;token=...".
 function docMatchesUrl(serialized: string, url: string): boolean {
-  if (!url) return false;
-  return serialized.includes(url);
+  const base = url.split("?")[0];
+  return base.length > 0 && serialized.includes(base);
 }
 
 export type MediaUsageInput = {
@@ -82,6 +84,11 @@ export type MediaUsageInput = {
   url: string;
 };
 
+/**
+ * Finds where each asset is referenced. Throws if any collection cannot be
+ * read: a partial scan would report an asset as unused when it may not be, and
+ * editors rely on this before deleting.
+ */
 export async function findMediaUsages(
   assets: MediaUsageInput[],
 ): Promise<MediaUsageMap> {
@@ -100,27 +107,12 @@ export async function findMediaUsages(
 
   await Promise.all(
     SCAN_TARGETS.map(async (target) => {
-      let snapshot;
-      try {
-        snapshot = await withReadTimeout(firestore.collection(target.collection).get());
-      } catch (error) {
-        console.error(
-          `[mediaUsage] failed to read collection ${target.collection}:`,
-          error,
-        );
-        return;
-      }
+      const snapshot = await withReadTimeout(firestore.collection(target.collection).get());
 
       for (const doc of snapshot.docs) {
         const data = doc.data() as Record<string, any>;
         const withId = { ...data, __id: doc.id };
-        let serialized = "";
-        try {
-          serialized = JSON.stringify(withId);
-        } catch {
-          continue;
-        }
-        if (!serialized) continue;
+        const serialized = JSON.stringify(withId);
 
         for (const asset of validAssets) {
           if (docMatchesUrl(serialized, asset.url)) {
@@ -148,15 +140,13 @@ export async function findMediaUsagesByIds(ids: string[]): Promise<MediaUsageMap
 
   await Promise.all(
     unique.map(async (id) => {
-      try {
-        const snap = await firestore.collection(collections.mediaAssets).doc(id).get();
-        if (!snap.exists) return;
-        const data = snap.data() as { url?: string } | undefined;
-        if (data?.url && typeof data.url === "string") {
-          assets.push({ id, url: data.url });
-        }
-      } catch (error) {
-        console.error(`[mediaUsage] failed to read media asset ${id}:`, error);
+      const snap = await withReadTimeout(
+        firestore.collection(collections.mediaAssets).doc(id).get(),
+      );
+      if (!snap.exists) return;
+      const data = snap.data() as { url?: string } | undefined;
+      if (data?.url && typeof data.url === "string") {
+        assets.push({ id, url: data.url });
       }
     }),
   );

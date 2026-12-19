@@ -23,6 +23,11 @@ for path in / /announcements /events /sermons /admin/login /api/live-status /sit
   fi
 done
 
+# Loads pages in headless Chrome: catches client-side crashes curl cannot see.
+if [ "$failed" -eq 0 ]; then
+  node scripts/browserSmoke.mjs "http://127.0.0.1:$PORT" || failed=1
+fi
+
 if [ "$failed" -ne 0 ]; then
   # Surface server output as annotations (readable without log access).
   grep -iE "error|cannot|failed|exception|at " "$LOG" | head -40 | while IFS= read -r line; do
