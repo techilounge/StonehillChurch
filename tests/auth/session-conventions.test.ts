@@ -3,7 +3,8 @@
  * lib/api/adminSession.ts) by reading the source tree:
  *
  * - API route handlers authenticate with requireAdminSessionForRequest.
- * - Pages, layouts and server actions use getCurrentAdminSession.
+ * - Console pages use requireAdminPage; layouts and server actions use
+ *   getCurrentAdminSession.
  * - Signed-in admin pages live in app/admin/(console), whose layout always
  *   checks the session; only the signed-out pages sit outside it.
  * - Every permission is checked somewhere, so none is dead weight.
@@ -102,6 +103,23 @@ describe("admin pages", () => {
     expect(walk(path.join(ROOT, "app/admin")).map(rel)).not.toContain("app/admin/layout.tsx");
   });
 
+  const consolePages = walk(path.join(ROOT, "app/admin/(console)"))
+    .filter((f) => f.endsWith("page.tsx"))
+    .map(rel);
+
+  it.each(consolePages)("%s guards itself with requireAdminPage and its own path", (file) => {
+    const source = read(path.join(ROOT, file));
+    const route = "/admin/" + path.posix.dirname(file.replace("app/admin/(console)/", ""));
+    const returnTo = route.endsWith("/[id]")
+      ? "`" + route.replace("/[id]", "/${id}") + "`"
+      : JSON.stringify(route);
+    // A hand-rolled check that sends signed-in users to the login page loops,
+    // because the login page forwards them straight back.
+    expect(source).not.toContain("getCurrentAdminSession");
+    expect(source).toContain(`, ${returnTo});`);
+    expect(source).toMatch(/requireAdminPage\(/);
+  });
+
   // Server actions are public POST endpoints, so each must check for itself.
   const actionFiles = walk(path.join(ROOT, "app"))
     .filter((f) => /\.(ts|tsx)$/.test(f) && /^["']use server["']/m.test(read(f)))
@@ -129,5 +147,44 @@ describe("permissions", () => {
 
   it.each([...ADMIN_PERMISSIONS])("%s is checked somewhere", (permission) => {
     expect(sources).toContain(`"${permission}"`);
+  });
+});
+
+// Client components render on the server (UTC on Vercel) and again in the
+// browser; a date formatted without a fixed time zone can differ between the
+// two and break hydration (React error #418, seen on the admin lists).
+describe("date formatting in client components", () => {
+  const clientFiles = ["app", "components"]
+    .flatMap((dir) => walk(path.join(ROOT, dir)))
+    .filter((f) => /\.(ts|tsx)$/.test(f) && /^["']use client["']/.test(read(f)));
+
+  /** Argument text of each call matching `pattern` (pattern ends at "("). */
+  function callArguments(source: string, pattern: RegExp): string[] {
+    const out: string[] = [];
+    for (const match of source.matchAll(pattern)) {
+      let depth = 1;
+      let i = match.index! + match[0].length;
+      const start = i;
+      for (; i < source.length && depth > 0; i++) {
+        if (source[i] === "(") depth++;
+        else if (source[i] === ")") depth--;
+      }
+      out.push(source.slice(start, i - 1));
+    }
+    return out;
+  }
+
+  it("finds client components", () => {
+    expect(clientFiles.length).toBeGreaterThan(20);
+  });
+
+  it.each(clientFiles.map(rel))("%s fixes the time zone when formatting dates", (file) => {
+    const calls = callArguments(
+      read(path.join(ROOT, file)),
+      /\.toLocale(?:Date|Time)?String\(|new Intl\.DateTimeFormat\(/g,
+    );
+    for (const args of calls) {
+      expect(args, `in ${file}`).toMatch(/timeZone/);
+    }
   });
 });

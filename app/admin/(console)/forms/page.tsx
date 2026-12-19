@@ -1,10 +1,9 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
-import { adminLoginRedirectPath } from "@/lib/adminRoutes";
-import { getCurrentAdminSession } from "@/lib/api/adminSession";
+import { requireAdminPage } from "@/lib/api/adminSession";
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { listFormSubmissions } from "@/lib/data/formSubmissions";
-import { redirect } from "next/navigation";
 import { formTypeSchema, formSubmissionStatusSchema } from "@/lib/validators";
 import { AdminFormsFilter } from "@/components/admin/forms/AdminFormsFilter";
 import type { FormSubmissionStatus } from "@/types/shared";
@@ -56,15 +55,12 @@ function formatSubmissionDate(value: string | Date | null | undefined) {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: CHURCH_TIME_ZONE,
   }).format(date);
 }
 
 export default async function AdminFormsPage({ searchParams }: PageParams) {
-  const authResult = await getCurrentAdminSession("forms:manage");
-
-  if (!authResult.ok) {
-    redirect(adminLoginRedirectPath("/admin/forms", authResult.reason));
-  }
+  await requireAdminPage("forms:manage", "/admin/forms");
 
   const params = await searchParams;
   const rawFormType = params.formType;

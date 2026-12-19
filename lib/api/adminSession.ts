@@ -7,8 +7,10 @@ import "server-only";
  * - API route handlers: `requireAdminSessionForRequest(request, permission)`.
  *   Accepts the session cookie, or a Firebase ID token as a Bearer header for
  *   callers that have one (the YouTube settings form).
- * - Pages, layouts and server actions: `getCurrentAdminSession(permission)`,
- *   which reads the session cookie through next/headers.
+ * - Console pages: `requireAdminPage(permission, returnTo)`, which returns the
+ *   session or redirects (see below).
+ * - Layouts and server actions: `getCurrentAdminSession(permission)`, which
+ *   reads the session cookie through next/headers.
  *
  * Signed-in pages live in app/admin/(console), whose layout always requires
  * `admin:access`; a page that needs more checks its own permission. Data-layer
@@ -17,12 +19,18 @@ import "server-only";
  */
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { getAdminAuth, getAdminFirestore } from "@/lib/firebaseAdmin";
 import { requirePermission } from "@/lib/auth";
 import type { AdminSession } from "@/lib/auth";
-import { ADMIN_SESSION_COOKIE_NAME } from "@/lib/adminRoutes";
+import {
+  ADMIN_DEFAULT_PATH,
+  ADMIN_FORBIDDEN_NOTICE,
+  ADMIN_SESSION_COOKIE_NAME,
+  adminLoginRedirectPath,
+} from "@/lib/adminRoutes";
 import { collections } from "@/lib/constants/collections";
 import type { AdminPermission } from "@/lib/permissions";
 
@@ -193,4 +201,32 @@ export async function getCurrentAdminSession(
   }
 
   return getAdminSessionFromSessionCookie(sessionCookie, permission);
+}
+
+/**
+ * Guard for server-rendered console pages. Returns the session, or redirects:
+ *
+ * - not signed in, unapproved or unverified: to the login page, which shows
+ *   the reason and returns to `returnTo` after sign-in;
+ * - signed in but missing `permission`: to the dashboard with a notice.
+ *   Sending a signed-in user to the login page instead would loop forever,
+ *   because the login page forwards signed-in users to `returnTo`.
+ */
+export async function requireAdminPage(
+  permission: AdminPermission,
+  returnTo: string,
+): Promise<AdminSession> {
+  const result = await getCurrentAdminSession(permission);
+
+  if (result.ok) {
+    return result.session;
+  }
+
+  // The console layout already required admin:access, so the dashboard is
+  // reachable for anyone who gets here with FORBIDDEN on a narrower permission.
+  if (result.reason === "FORBIDDEN" && permission !== "admin:access") {
+    redirect(`${ADMIN_DEFAULT_PATH}?notice=${ADMIN_FORBIDDEN_NOTICE}`);
+  }
+
+  redirect(adminLoginRedirectPath(returnTo, result.reason));
 }

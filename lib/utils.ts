@@ -1,6 +1,13 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+/**
+ * The church's time zone (Pflugerville, TX). Format timestamps with it so the
+ * server (UTC on Vercel) and every browser render the same text; formatting
+ * without a time zone makes React hydration fail near midnight.
+ */
+export const CHURCH_TIME_ZONE = "America/Chicago";
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

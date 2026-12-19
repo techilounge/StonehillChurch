@@ -48,6 +48,13 @@ import {
   updateDocumentAction,
 } from "@/app/admin/cms/actions";
 import { PUBLISHED } from "@/types/shared";
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
+
+// Fixed locale and time zone: this list renders on the server (UTC) and then
+// hydrates in the browser, and the two must produce the same text.
+function formatListDate(value: unknown): string {
+  return new Date(value as string).toLocaleDateString("en-US", { timeZone: CHURCH_TIME_ZONE });
+}
 
 interface CmsModuleListProps {
   module: Exclude<CmsModule, "siteSettings">;
@@ -300,7 +307,7 @@ export function CmsModuleList({
     const status = (doc.status as string) || (doc.active ? "active" : "inactive");
     const primaryValue = String(doc[primaryField.name] || "(Untitled)");
     const dateVal = doc.updatedAt || doc.createdAt;
-    const dateStr = dateVal ? new Date(dateVal as string).toLocaleDateString() : "Unknown";
+    const dateStr = dateVal ? formatListDate(dateVal) : "Unknown";
     const isFeatured = !!doc.featured;
 
     return (
@@ -470,7 +477,7 @@ export function CmsModuleList({
                       const title = String(doc[primaryField.name] || "(Untitled)");
                       const dateVal = doc.updatedAt || doc.createdAt;
                       const dateStr = dateVal
-                        ? new Date(dateVal as string).toLocaleDateString()
+                        ? formatListDate(dateVal)
                         : "Unknown";
 
                       return (

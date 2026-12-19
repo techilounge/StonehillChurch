@@ -3,6 +3,8 @@ export const ADMIN_LOGIN_PATH = "/admin/login";
 export const ADMIN_INVITE_PATH = "/admin/invite";
 export const ADMIN_RESET_PASSWORD_PATH = "/admin/reset-password";
 export const ADMIN_DEFAULT_PATH = "/admin/dashboard";
+// Query value (?notice=...) the dashboard shows when a page refused a signed-in user.
+export const ADMIN_FORBIDDEN_NOTICE = "forbidden";
 export const ADMIN_SESSION_COOKIE_NAME = "__stonehill_admin_session";
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 5;
 

@@ -27,6 +27,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **OPS-005:** Enforce App Check on public forms in production.
 - [x] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [x] **SEC-007:** Keep invite and password-reset tokens out of server-visible URLs and redeem them by POST.
+- [ ] **EVT-001:** Show and repeat event times in the church's time zone (live event pages show UTC times).
 
 ### P2 — Regression protection and maintainability
 
@@ -93,6 +94,12 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - **Evidence:** The admin console uses a per-request nonce; the public site keeps `'unsafe-inline'` in `script-src` to preserve ISR caching. Public HTML sinks are sanitized server-side with DOMPurify, which is the primary defense.
 - **Resolution:** Revisit with hashed inline scripts or Next.js SRI support if it becomes practical.
 
+### EVT-001 — Event times are shown and repeated in UTC
+
+Found 2026-12-19 while testing the console with a signed-in editor. The admin form turns the editor's local time into UTC before saving (correct), but the public pages format it on the server, which is UTC on Vercel. The live "Wednesday Night Prayer Meeting" page shows "2:00 AM - 3:30 AM" for an event stored as 02:00 UTC (9 PM Central). Recurring events are also expanded with the server's local-time setters (`lib/recurrence.ts`, `applyTimeOverride` in `lib/data/events.ts`), so the weekday, the "HH:MM" overrides and daylight-saving changes are all computed in UTC; the events list only looks right because it sets and prints the hour in UTC.
+
+Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils.ts`) and format every event date and time with it (`EventCard`, `events/[slug]`, `live`, `church-bulletin`). Test with `TZ=UTC`, across a DST change, and against the stored production events before deploying. Date-only fields (sermon and announcement dates) are stored as local midnight and print correctly in UTC; leave them unless tests show otherwise.
+
 ## P2 — Quality and regression protection
 
 ### QA-003 — Expand automated coverage around critical flows
@@ -157,6 +164,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| Signed-in console check: fixed redirect loop on pages a role cannot open, React hydration errors on six admin lists, UTC times in admin views | 2026-12-19 | branch `fix/console-permission-redirects` | Signed in as an editor: all 26 console pages and 4 item pages load with no errors, also with the server in UTC; 37 new tests fail on the old code |
 | QA-006 Admin session convention, `(console)` route group, dead permissions removed | 2026-12-19 | branch `refactor/admin-session-permissions` | 639 tests pass; built app: forged cookie redirected on all console pages, CSP nonce on login/invite/reset |
 | OPS-006 TTL policy on `passwordResetTokens.expiresAt` | 2026-12-19 | owner | Serving in Firestore console |
 | QA-003 phase 3: media upload and page-builder tests, browser smoke test; fixed 9 bugs they found (see CHANGELOG) | 2026-12-19 | branch `test/media-builder-e2e` | 597 tests pass; 19 new tests fail on the old code; browser check passes on a production build |
