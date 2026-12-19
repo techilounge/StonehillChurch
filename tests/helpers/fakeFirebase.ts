@@ -11,6 +11,9 @@ type Data = Record<string, unknown>;
 export class FakeFirestore {
   store = new Map<string, Map<string, Data>>();
   private autoId = 0;
+  /** Collections whose reads or writes reject, to simulate an outage. */
+  failReads = new Set<string>();
+  failWrites = new Set<string>();
   /** Set to make the next runTransaction throw before running. */
   failNextTransaction: Error | null = null;
 
@@ -53,8 +56,14 @@ export class FakeFirestore {
     return {
       id: docId,
       path: `${name}/${docId}`,
-      get: async () => this.snapshot(name, docId),
-      set: async (data: Data, opts?: { merge?: boolean }) => this.write(name, docId, data, !!opts?.merge),
+      get: async () => {
+        if (this.failReads.has(name)) throw new Error(`read failed: ${name}`);
+        return this.snapshot(name, docId);
+      },
+      set: async (data: Data, opts?: { merge?: boolean }) => {
+        if (this.failWrites.has(name)) throw new Error(`write failed: ${name}`);
+        this.write(name, docId, data, !!opts?.merge);
+      },
       update: async (data: Data) => {
         if (!this.col(name).has(docId)) throw Object.assign(new Error("not found"), { code: 5 });
         this.write(name, docId, data, true);
@@ -74,6 +83,7 @@ export class FakeFirestore {
       orderBy: () => this.query(name, filters, max),
       limit: (n: number) => this.query(name, filters, n),
       get: async () => {
+        if (this.failReads.has(name)) throw new Error(`read failed: ${name}`);
         const docs = [...this.col(name).entries()]
           .filter(([, d]) => filters.every(([f, v]) => d[f] === v))
           .slice(0, max)
@@ -180,14 +190,45 @@ export class FakeAuth {
   }
 }
 
+/** Stand-in for the default Cloud Storage bucket. */
+export class FakeStorage {
+  bucketName = "test-bucket";
+  objects = new Map<string, { data: Buffer; options: Record<string, unknown> }>();
+  failSave = false;
+  failDelete = false;
+
+  bucket() {
+    return {
+      name: this.bucketName,
+      file: (path: string) => ({
+        save: async (data: Buffer, options: Record<string, unknown>) => {
+          if (this.failSave) throw new Error("storage save failed: secret-internal-detail");
+          this.objects.set(path, { data, options });
+        },
+        delete: async () => {
+          if (this.failDelete) throw new Error("storage delete failed");
+          this.objects.delete(path);
+        },
+      }),
+    };
+  }
+}
+
 /** Per-test-file singletons (vitest isolates modules per file). */
 export const fakeDb = new FakeFirestore();
 export const fakeAuth = new FakeAuth();
+export const fakeStorage = new FakeStorage();
 export const fakeClaims = new Map<string, Record<string, unknown>>();
 
 export function resetFakes() {
   fakeDb.store.clear();
   fakeDb.failNextTransaction = null;
+  fakeDb.failReads.clear();
+  fakeDb.failWrites.clear();
+  fakeStorage.bucketName = "test-bucket";
+  fakeStorage.objects.clear();
+  fakeStorage.failSave = false;
+  fakeStorage.failDelete = false;
   fakeAuth.users.clear();
   fakeAuth.deleted.length = 0;
   fakeAuth.revokedTokens.length = 0;
@@ -200,6 +241,7 @@ export function firebaseAdminMock() {
   return {
     getAdminFirestore: () => fakeDb,
     getAdminAuth: () => fakeAuth,
+    getAdminStorage: () => fakeStorage,
     syncUserClaims: async (uid: string, claims: Record<string, unknown>) => {
       fakeClaims.set(uid, claims);
     },

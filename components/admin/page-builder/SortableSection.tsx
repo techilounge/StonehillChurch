@@ -8,7 +8,7 @@ import { usePageBuilder } from "./PageBuilderContext";
 import { BlockRenderer } from "./BlockRenderer";
 import { ColumnResizeSeparator } from "./ColumnResizeSeparator";
 import { ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
-import { isValidSafeUrl } from "@/lib/pageBuilderSafety";
+import { cssUrl, isValidSafeUrl } from "@/lib/pageBuilderSafety";
 
 // Live admin preview helpers. Mirrors PageBuilderRenderer's rendering so the
 // editor canvas reflects background image / gradient / overlay configuration
@@ -28,7 +28,7 @@ function previewBgFillStyle(style: PageBuilderSection["style"]): React.CSSProper
   }
   if (type === "image" && style?.backgroundImage && isValidSafeUrl(style.backgroundImage)) {
     return {
-      backgroundImage: `url(${style.backgroundImage})`,
+      backgroundImage: cssUrl(style.backgroundImage),
       backgroundSize: style.backgroundSize ?? "cover",
       backgroundPosition: style.backgroundPosition ?? "center center",
       backgroundRepeat: style.backgroundRepeat ?? "no-repeat",

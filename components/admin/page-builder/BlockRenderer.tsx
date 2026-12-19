@@ -3,7 +3,7 @@ import { PageBlock, BlockType } from "@/types/pageBuilder";
 import { usePageBuilder } from "./PageBuilderContext";
 import { ChevronUp, ChevronDown, Plus } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
-import { isValidSafeUrl, sanitizeCornerRadius, sanitizeHtml, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
+import { cssUrl, isValidSafeUrl, sanitizeCornerRadius, sanitizeHtml, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { BlockResizer } from "./BlockResizer";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
@@ -229,7 +229,7 @@ function previewBgFillStyle(style: any): React.CSSProperties {
   }
   if (type === "image" && style?.backgroundImage && isValidSafeUrl(style.backgroundImage)) {
     return {
-      backgroundImage: `url(${style.backgroundImage})`,
+      backgroundImage: cssUrl(style.backgroundImage),
       backgroundSize: style.backgroundSize ?? "cover",
       backgroundPosition: style.backgroundPosition ?? "center center",
       backgroundRepeat: style.backgroundRepeat ?? "no-repeat",
@@ -864,7 +864,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             "p-8 md:p-12";
           const isLight = content.background === "light";
           const ctaStyle: React.CSSProperties = safeBgImg
-            ? { backgroundImage: `url(${safeBgImg})`, backgroundSize: "cover", backgroundPosition: "center" }
+            ? { backgroundImage: cssUrl(safeBgImg), backgroundSize: "cover", backgroundPosition: "center" }
             : {};
           return (
             <div

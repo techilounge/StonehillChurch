@@ -57,7 +57,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <>
+    <main>
       <HeroCarousel slides={slides} isLive={!!latestSermon?.isLive} heightConfig={homepageSlidesConfig} mediaSettings={mediaSettings} />
       <QuickActions isLive={!!latestSermon?.isLive} />
       <WelcomeSection settings={siteSettings} leaders={leaders} />
@@ -68,6 +68,6 @@ export default async function HomePage() {
       <AnnouncementsPreview announcements={homepageAnnouncements} />
       <ConnectSection />
       <LocationMapSection settings={siteSettings} />
-    </>
+    </main>
   );
 }

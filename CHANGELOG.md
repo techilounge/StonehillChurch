@@ -5,16 +5,23 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- Media library: if the "where is this used?" check failed, the delete dialog said the file was unused. It now warns that usage could not be confirmed. The check also no longer skips a collection it cannot read, and it finds images referenced inside custom HTML.
+- Images uploaded with long file names could not be used as page or section backgrounds (the URL passed the 300-character limit). The limit is now 1000.
+- Media uploads: sending text instead of a file, or a malformed form, now returns a clear 400 error instead of a server error; unexpected failures no longer show internal error text; a non-numeric `limit` no longer breaks the library listing.
+- The home page now has a `<main>` landmark for screen readers, and unknown pages show a branded "Page not found" page inside the site header and footer.
 - Production builds now ignore `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN`. It was set to `true` in Vercel, so the live site asked Firebase for a debug token instead of running reCAPTCHA, and no visitor could get an App Check token. Monitor mode meant no submission was blocked. Verified submissions are now logged too.
 - The admin login no longer shows raw Firebase errors. Signing in from an address the Firebase API key does not accept (such as a Vercel per-deployment URL) now explains the problem and links to the official admin page.
 - Replaced Firebase's hosted password-reset action page, which rejected newly issued links as expired or already used, with a first-party Stonehill reset flow. Reset credentials are random, stored only as SHA-256 hashes, expire after 30 minutes, work once, and revoke existing Firebase sessions after the password changes.
 - Password-reset requests now use the configured Admin Console origin and existing Resend sender, preserve account-enumeration protection, and reject disabled or unapproved CMS accounts.
 
 ### Added
+- 123 tests for media uploads (permissions, file type and content checks, resizing, cleanup on failure, delete, usage lookup) and page-builder documents (migration of older layouts, layout changes, URL/HTML/style sanitizing). Shared Firebase fake gains Storage and failure injection.
+- CI now loads 12 key pages in headless Chrome after the build and fails on uncaught errors, React errors, missing content or a blank page (`scripts/browserSmoke.mjs`).
 - Responsive, accessible `/admin/reset-password` UI and regression coverage for routing, rate limits, email delivery, weak passwords, expiry, replay prevention, and session revocation.
 - Activated the dashboard's Recent Activity feed with immutable audit records for CMS create/update/publish/archive/delete/reorder operations, admin role and access changes, and invitation create/resend/accept/revoke events. Audit records are committed atomically with their mutation and use Firestore server timestamps.
 
 ### Security
+- Page builder: links such as `/\evil.example` (which browsers treat as another site) are now rejected; background image URLs are quoted in CSS so they cannot break out of `url()`; `verticalSpacing`, `mobileStacking` and `justifyContent` only accept known values because they become class names; styles and links inside nested row blocks and section/row background images are now checked before saving.
 - Invite and password-reset links now carry their one-time token in the URL fragment (`#token=`), which browsers never send to a server, so tokens no longer reach access logs or Referer headers. The page removes the token from the address bar and sends it by POST; the invite lookup endpoint is now POST-only. Links already emailed in the `?token=` form keep working until they expire (SEC-007).
 - Enforced `settings:critical:manage` for notification routing and giving destinations. Critical status is derived from trusted keys/groups, persisted on write, enforced by the Admin SDK data layer, reflected as read-only UI for non-Super-Admins, and repeated in Firestore Rules as defense in depth.
 - Audit history is available only to roles with `audit_logs:read`; browser clients can no longer forge, update, or delete audit entries because all writes are restricted to trusted server operations.

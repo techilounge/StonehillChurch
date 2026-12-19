@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getPageBySlug } from "@/lib/data/pages";
 import { getCachedSpacingTokens, getCachedMediaSettings } from "@/lib/data/siteSettings";
-import { isValidSafeUrl, sanitizeHtml } from "@/lib/pageBuilderSafety";
+import { cssUrl, isValidSafeUrl, sanitizeHtml } from "@/lib/pageBuilderSafety";
 import { PageHero } from "@/components/public/PageHero";
 import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
 import type { PageBackground } from "@/types/content";
@@ -19,7 +19,7 @@ function pageBackgroundFill(bg: PageBackground | undefined): React.CSSProperties
   }
   if (type === "image" && bg.backgroundImage && isValidSafeUrl(bg.backgroundImage)) {
     return {
-      backgroundImage: `url(${bg.backgroundImage})`,
+      backgroundImage: cssUrl(bg.backgroundImage),
       backgroundSize: bg.backgroundSize ?? "cover",
       backgroundPosition: bg.backgroundPosition ?? "center center",
       backgroundRepeat: bg.backgroundRepeat ?? "no-repeat",

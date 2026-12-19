@@ -59,6 +59,9 @@ export const urlSchema = z.string().url();
 export const optionalUrlSchema = z.string().url().nullable();
 export const configurableUrlSchema = z.union([z.string().url(), z.literal("")]);
 export const configurableOptionalUrlSchema = z.union([z.string().url(), z.literal(""), z.null()]);
+// Firebase download URLs for our own uploads pass 300 characters when the
+// original file name is long, so leave generous room.
+const mediaUrlTextSchema = z.string().max(1000);
 export const httpsUrlSchema = z
   .string()
   .url()
@@ -667,7 +670,7 @@ export const sectionStyleSchema = z.object({
   marginValuesMobile: marginValuesValidator,
   backgroundType: z.enum(["none", "color", "image", "gradient"]).optional(),
   backgroundColor: z.string().max(40).optional(),
-  backgroundImage: z.string().max(300).optional(),
+  backgroundImage: mediaUrlTextSchema.optional(),
   backgroundGradient: z
     .object({
       from: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -794,14 +797,14 @@ export const pageSchema = z.object({
   // handwritten subtitle and background image.
   heroEnabled: z.boolean().optional(),
   heroSubtitle: z.string().max(200).optional(),
-  heroImageUrl: z.string().max(500).optional(),
+  heroImageUrl: mediaUrlTextSchema.optional(),
   // Optional page-level background — same field shape as the section background
   // panel so the inspector can drive both.
   pageBackground: z
     .object({
       backgroundType: z.enum(["none", "color", "image", "gradient"]).optional(),
       backgroundColor: z.string().max(40).optional(),
-      backgroundImage: z.string().max(300).optional(),
+      backgroundImage: mediaUrlTextSchema.optional(),
       backgroundGradient: z
         .object({
           from: z.string().regex(/^#[0-9a-fA-F]{6}$/),

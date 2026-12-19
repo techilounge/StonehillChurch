@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAdminSession } from "@/lib/api/adminSession";
 import {
   uploadMediaAsset,
+  MediaUploadError,
   listMediaAssets,
   deleteMediaAssets,
   type DeleteMediaResult,
@@ -28,7 +29,8 @@ export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams;
     const limitParam = searchParams.get("limit");
-    const limit = limitParam ? parseInt(limitParam, 10) : undefined;
+    const parsedLimit = limitParam ? parseInt(limitParam, 10) : NaN;
+    const limit = Number.isNaN(parsedLimit) ? undefined : parsedLimit;
     
     const assets = await listMediaAssets({ limit });
     return NextResponse.json({ ok: true, data: { assets } });
@@ -47,26 +49,41 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: { message: auth.message } }, { status: auth.status });
   }
 
+  let formData: FormData;
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File | null;
-    const altText = formData.get("altText") as string | null;
+    formData = await req.formData();
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: { message: "Could not parse upload payload." } },
+      { status: 400 },
+    );
+  }
 
-    if (!file) {
+  try {
+    const file = formData.get("file");
+    const altText = formData.get("altText");
+
+    if (!(file instanceof File)) {
       return NextResponse.json({ ok: false, error: { message: "No file provided." } }, { status: 400 });
     }
     
-    if (!altText || altText.trim() === "") {
+    if (typeof altText !== "string" || altText.trim() === "") {
       return NextResponse.json({ ok: false, error: { message: "Alt text is required." } }, { status: 400 });
     }
 
     const result = await uploadMediaAsset({ file, altText, actor: auth.session });
     return NextResponse.json({ ok: true, data: result });
-  } catch (error: any) {
+  } catch (error) {
+    if (error instanceof MediaUploadError) {
+      return NextResponse.json(
+        { ok: false, error: { message: error.message } },
+        { status: error.status },
+      );
+    }
     console.error("[POST /api/admin/media] failed:", error);
     return NextResponse.json(
-      { ok: false, error: { message: error.message || "Failed to upload media asset." } },
-      { status: error.status || 500 }
+      { ok: false, error: { message: "Failed to upload media asset." } },
+      { status: 500 }
     );
   }
 }

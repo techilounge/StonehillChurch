@@ -29,12 +29,13 @@ type UsageResponse =
   | { ok: false; error: { message: string } };
 
 type PendingDelete =
-  | { kind: "single"; id: string; name: string; usages: MediaUsage[] | null }
+  // usages: null while checking, "unknown" when the check failed.
+  | { kind: "single"; id: string; name: string; usages: MediaUsage[] | null | "unknown" }
   | {
       kind: "bulk";
       ids: string[];
       nameById: Record<string, string>;
-      usages: Record<string, MediaUsage[]> | null;
+      usages: Record<string, MediaUsage[]> | null | "unknown";
     };
 
 export interface MediaManagerProps {
@@ -129,7 +130,7 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
         .catch((err) => {
           console.error("Usage check failed:", err);
           setPendingDelete((prev) =>
-            prev && prev.kind === "single" && prev.id === id ? { ...prev, usages: [] } : prev,
+            prev && prev.kind === "single" && prev.id === id ? { ...prev, usages: "unknown" } : prev,
           );
         });
     },
@@ -154,7 +155,7 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
       .catch((err) => {
         console.error("Usage check failed:", err);
         setPendingDelete((prev) =>
-          prev && prev.kind === "bulk" ? { ...prev, usages: {} } : prev,
+          prev && prev.kind === "bulk" ? { ...prev, usages: "unknown" } : prev,
         );
       });
   }, [selectedIds, assets, fetchUsages]);
@@ -211,6 +212,28 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
   const dialogInfo = React.useMemo(() => {
     if (!pendingDelete) {
       return { title: "", body: null as React.ReactNode, inUse: false };
+    }
+
+    if (pendingDelete.usages === "unknown") {
+      const single = pendingDelete.kind === "single";
+      return {
+        title: "Could not check where this is used",
+        inUse: true,
+        body: (
+          <p>
+            {single ? (
+              <>
+                <strong className="text-slate-900">{pendingDelete.name}</strong> may be in use on the
+                website.
+              </>
+            ) : (
+              <>Some of these {pendingDelete.ids.length} files may be in use on the website.</>
+            )}{" "}
+            Cancel and try again, or delete anyway and risk leaving broken images. This action cannot
+            be undone.
+          </p>
+        ),
+      };
     }
 
     if (pendingDelete.kind === "single") {
@@ -311,11 +334,7 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
     };
   }, [pendingDelete]);
 
-  const checkingUsage =
-    pendingDelete !== null &&
-    (pendingDelete.kind === "single"
-      ? pendingDelete.usages === null
-      : pendingDelete.usages === null);
+  const checkingUsage = pendingDelete !== null && pendingDelete.usages === null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -409,7 +428,11 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
             {dialogInfo.inUse && (
               <div className="flex items-center gap-2 text-amber-700 font-medium">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>Warning: this file is in active use</span>
+                <span>
+                  {pendingDelete?.usages === "unknown"
+                    ? "Warning: usage could not be confirmed"
+                    : "Warning: this file is in active use"}
+                </span>
               </div>
             )}
             {dialogInfo.body}
