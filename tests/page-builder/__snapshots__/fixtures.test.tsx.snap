@@ -210,29 +210,46 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <span class="text-sm md:text-base font-medium text-slate-700">New Year in</span>
 <div class="flex gap-3 flex-wrap">
 <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
-<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">12</div>
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">--</div>
 <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Days</div>
 </div>
 <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
-<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">18</div>
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">--</div>
 <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Hours</div>
 </div>
 <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
-<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">00</div>
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">--</div>
 <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Min</div>
 </div>
 <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
-<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">00</div>
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#1e3f66">--</div>
 <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Sec</div>
 </div>
 </div>
 </div>
 <div class="flex flex-col gap-3 items-end text-right">
-<div class="text-2xl md:text-3xl font-bold tabular-nums" style="color:#e7ab10">6d · 06h · 00m · 00s</div>
+<div class="text-2xl md:text-3xl font-bold tabular-nums" style="color:#e7ab10">--d · --h · --m · --s</div>
 </div>
 <div class="flex flex-col gap-3 items-center text-center">
 <span class="text-sm md:text-base font-medium text-slate-700">Done</span>
-<div class="text-2xl md:text-3xl font-bold" style="color:#e7ab10">The wait is over!</div>
+<div class="flex gap-3 flex-wrap">
+<div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#e7ab10">--</div>
+<div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Days</div>
+</div>
+<div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#e7ab10">--</div>
+<div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Hours</div>
+</div>
+<div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#e7ab10">--</div>
+<div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Min</div>
+</div>
+<div class="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm">
+<div class="text-3xl md:text-4xl font-bold tabular-nums" style="color:#e7ab10">--</div>
+<div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">Sec</div>
+</div>
+</div>
 </div>
 <div class="relative w-full p-12 md:p-20 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden bg-stonehill-primary text-white">
 <div class="relative flex-1 text-center md:text-left">

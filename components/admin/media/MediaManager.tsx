@@ -39,6 +39,24 @@ type PendingDelete =
       usages: Record<string, MediaUsage[]> | null | "unknown";
     };
 
+type AssetListResult =
+  | { ok: true; assets: Serialized<MediaAsset>[] }
+  | { ok: false; error: string };
+
+async function fetchAssetList(): Promise<AssetListResult> {
+  try {
+    const response = await fetch("/api/admin/media?limit=50");
+    const data = (await response.json()) as ListResponse;
+    if (!response.ok || !data.ok) {
+      throw new Error(!data.ok ? data.error.message : "Failed to load media assets");
+    }
+    return { ok: true, assets: data.data.assets };
+  } catch (err) {
+    console.error("Failed to load assets:", err);
+    return { ok: false, error: errorMessage(err, "Network error. Could not load media assets.") };
+  }
+}
+
 export interface MediaManagerProps {
   onSelectAsset?: (url: string) => void;
 }
@@ -54,29 +72,32 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
 
   const isSelectorMode = !!onSelectAsset;
 
-  const fetchAssets = React.useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch("/api/admin/media?limit=50");
-      const data = (await response.json()) as ListResponse;
-
-      if (!response.ok || !data.ok) {
-        throw new Error(!data.ok ? data.error.message : "Failed to load media assets");
-      }
-
-      setAssets(data.data.assets);
-    } catch (err) {
-      console.error("Failed to load assets:", err);
-      setError(errorMessage(err, "Network error. Could not load media assets."));
-    } finally {
-      setLoading(false);
+  const applyAssetList = React.useCallback((result: AssetListResult) => {
+    if (result.ok) {
+      setAssets(result.assets);
+    } else {
+      setError(result.error);
     }
+    setLoading(false);
   }, []);
 
+  // Later reloads (after an upload) show the spinner again; the first load
+  // starts from the initial state (loading, no error).
+  const refreshAssets = React.useCallback(() => {
+    setLoading(true);
+    setError(null);
+    return fetchAssetList().then(applyAssetList);
+  }, [applyAssetList]);
+
   React.useEffect(() => {
-    fetchAssets();
-  }, [fetchAssets]);
+    let cancelled = false;
+    fetchAssetList().then((result) => {
+      if (!cancelled) applyAssetList(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyAssetList]);
 
   const toggleSelected = React.useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -340,7 +361,7 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
   return (
     <div className="flex flex-col gap-8">
       <section>
-        <MediaUploadPanel onUploadSuccess={fetchAssets} />
+        <MediaUploadPanel onUploadSuccess={refreshAssets} />
       </section>
 
       <section className="flex flex-col gap-4">

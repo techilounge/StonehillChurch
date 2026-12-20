@@ -104,10 +104,13 @@ export function CmsModuleList({
   const [isSaving, setIsSaving] = React.useState(false);
   const dndContextId = useId();
 
-  // Sync local state when server data changes (e.g. after revalidation)
-  React.useEffect(() => {
+  // Reset local order when server data changes (e.g. after revalidation).
+  // Adjusting state during render avoids an extra render pass with stale rows.
+  const [prevData, setPrevData] = React.useState(data);
+  if (data !== prevData) {
+    setPrevData(data);
     setItems(data);
-  }, [data]);
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, {

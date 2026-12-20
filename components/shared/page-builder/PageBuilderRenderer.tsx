@@ -30,6 +30,7 @@ import {
 import { extractYouTubeVideoId, getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { normalizePageBuilderDocument } from "@/lib/pageBuilderDocument";
+import { useNow } from "@/lib/hooks/useNow";
 import { effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
 
 interface PageBuilderRendererProps {
@@ -1165,26 +1166,19 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
     return isNaN(d.getTime()) ? null : d.getTime();
   }, [content?.targetDateTime]);
 
-  const computeRemaining = React.useCallback(() => {
-    if (target === null) return 0;
-    return Math.max(0, target - Date.now());
-  }, [target]);
-
-  const [remaining, setRemaining] = React.useState<number>(() => computeRemaining());
-
-  React.useEffect(() => {
-    setRemaining(computeRemaining());
-    if (target === null) return;
-    const id = setInterval(() => setRemaining(computeRemaining()), 1000);
-    return () => clearInterval(id);
-  }, [target, computeRemaining]);
+  // null on the server and during hydration: the server can't know the
+  // visitor's clock, so the cells show "--" until the browser takes over.
+  const now = useNow();
 
   if (target === null) return null;
 
-  const days = Math.floor(remaining / 86400000);
-  const hours = Math.floor((remaining % 86400000) / 3600000);
-  const minutes = Math.floor((remaining % 3600000) / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
+  const remaining = now === null ? null : Math.max(0, target - now);
+  const ms = remaining ?? 0;
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor((ms % 86400000) / 3600000);
+  const minutes = Math.floor((ms % 3600000) / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  const pad = (n: number) => (remaining === null ? "--" : String(n).padStart(2, "0"));
   const accent = safeCssColor(content.accentColor) ?? "#e7ab10";
   const alignClass =
     content?.alignment === "left" ? "items-start text-left" :
@@ -1217,7 +1211,7 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
               className="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm"
             >
               <div className="text-3xl md:text-4xl font-bold tabular-nums" style={{ color: accent }}>
-                {String(c.value).padStart(2, "0")}
+                {pad(c.value)}
               </div>
               <div className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mt-1">
                 {c.label}
@@ -1227,7 +1221,7 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
         </div>
       ) : (
         <div className="text-2xl md:text-3xl font-bold tabular-nums" style={{ color: accent }}>
-          {days}d · {String(hours).padStart(2, "0")}h · {String(minutes).padStart(2, "0")}m · {String(seconds).padStart(2, "0")}s
+          {remaining === null ? "--" : days}d · {pad(hours)}h · {pad(minutes)}m · {pad(seconds)}s
         </div>
       )}
     </div>

@@ -194,6 +194,11 @@ export function DynamicPopup({ popup }: Props) {
     const allowed = storage
       ? isPopupAllowedByFrequency(frequencyConfig, storage, Date.now())
       : true; // No storage = can't suppress; show the popup.
+    // Reading browser storage once after hydration is what effects are for.
+    // A useSyncExternalStore version would re-read storage on every render,
+    // and after open() records the visit the trigger would disappear while
+    // the popup is showing.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFrequencyAllowed(allowed);
     setFrequencyReady(true);
   }, [frequencyConfig]);

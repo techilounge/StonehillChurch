@@ -16,14 +16,14 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // New React Compiler rules in eslint-config-next 16 (react-hooks v7).
-    // Warnings until the 16 existing findings are fixed (BACKLOG QA-008).
-    // Same file pattern as eslint-config-next, which registers the plugin.
+    // React Compiler rules from eslint-config-next 16 (react-hooks v7) are
+    // errors (QA-008). Same file pattern as eslint-config-next, which
+    // registers the plugin.
     files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/immutability": "warn",
-      "react-hooks/purity": "warn",
+      "react-hooks/set-state-in-effect": "error",
+      "react-hooks/immutability": "error",
+      "react-hooks/purity": "error",
     },
   },
   {

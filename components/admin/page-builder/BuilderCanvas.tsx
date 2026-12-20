@@ -18,6 +18,7 @@ import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { Layout, Plus, Monitor, Tablet, Smartphone } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { spacingTokenVars } from "@/lib/pageBuilderStyle";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 import { usePageBuilder, getColumnBlocks } from "./PageBuilderContext";
 import { SortableSection } from "./SortableSection";
 import { PatternPickerModal } from "./PatternPickerModal";
@@ -47,9 +48,9 @@ export function BuilderCanvas() {
   const builderData = formData.builderData || { version: "1.0", sections: [] };
   const [activeDragType, setActiveDragType] = React.useState<"section" | "block" | null>(null);
   const [isPatternPickerOpen, setIsPatternPickerOpen] = React.useState(false);
-  const [isMounted, setIsMounted] = React.useState(false);
-
-  React.useEffect(() => { setIsMounted(true); }, []);
+  // dnd-kit renders differently on the server; show the placeholder until
+  // hydration is done.
+  const isMounted = useHydrated();
 
   const sensors = useSensors(
     useSensor(PointerSensor),
