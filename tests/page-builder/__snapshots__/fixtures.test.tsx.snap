@@ -9,7 +9,6 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <link rel="preload" as="image" href="https://example.org/tall.jpg"/>
 <link rel="preload" as="image" href="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"/>
 <link rel="preload" as="image" href="/c1.jpg"/>
-<link rel="preload" as="image" href="/c2.jpg"/>
 <link rel="preload" as="image" href="/c3.jpg"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_all" class="relative overflow-hidden py-12 " style="background-image:url(&quot;https://example.org/bg (1).jpg&quot;);background-size:contain;background-position:top center;background-repeat:repeat-x;background-attachment:fixed;color:#ffffff">
@@ -181,9 +180,10 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 </div>
 <div class="relative w-full  shadow-lg overflow-hidden bg-slate-900">
 <div class="relative" style="height:800px">
-<div class="flex h-full transition-transform duration-500 ease-out" style="transform:translateX(-0%)">
-<img src="/c1.jpg" alt="One" class="w-full h-full object-cover shrink-0" style="width:100%"/>
-<img src="/c2.jpg" alt="" class="w-full h-full object-cover shrink-0" style="width:100%"/>
+<div class="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none" style="transform:translateX(-0%)">
+<img src="/c1.jpg" alt="One" decoding="async" class="w-full h-full object-cover shrink-0" style="width:100%"/>
+<div class="w-full h-full object-cover shrink-0" style="width:100%" aria-hidden="true">
+</div>
 </div>
 </div>
 <button type="button" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl leading-none transition-colors" aria-label="Previous slide">‹</button>
@@ -197,7 +197,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 </div>
 <div class="relative w-full rounded-lg  overflow-hidden bg-slate-900">
 <div class="relative" style="height:480px">
-<img src="/c3.jpg" alt="" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700" style="opacity:1" aria-hidden="false"/>
+<img src="/c3.jpg" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:1" aria-hidden="false"/>
 </div>
 </div>
 </div>
@@ -949,7 +949,6 @@ exports[`page-builder fixtures render as recorded > pattern pat_hero_home 1`] = 
 
 exports[`page-builder fixtures render as recorded > production-about 1`] = `
 "<link rel="preload" as="image" href="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp?alt=media&amp;token=c638ac19-45d8-48d6-9252-f8e602e2e2bd"/>
-<link rel="preload" as="image" href="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778561932775-5b2de3d3-47c6-410b-91f3-d1a6de0c7b4a-013-scaled.webp?alt=media&amp;token=eb934334-7d4f-4dbd-a775-e15d75814123"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_1779842672172_8x7k3cr" class="relative overflow-hidden py-12 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -959,8 +958,9 @@ exports[`page-builder fixtures render as recorded > production-about 1`] = `
 <div data-pb-id="col_1779842672172_ypszu7m_0" class="responsive-col flex flex-col gap-4   " style="--col-width:43.61%">
 <div class="relative w-full rounded-lg  overflow-hidden bg-slate-900">
 <div class="relative" style="height:400px">
-<img src="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp?alt=media&amp;token=c638ac19-45d8-48d6-9252-f8e602e2e2bd" alt="" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700" style="opacity:1" aria-hidden="false"/>
-<img src="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778561932775-5b2de3d3-47c6-410b-91f3-d1a6de0c7b4a-013-scaled.webp?alt=media&amp;token=eb934334-7d4f-4dbd-a775-e15d75814123" alt="" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700" style="opacity:0" aria-hidden="true"/>
+<img src="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp?alt=media&amp;token=c638ac19-45d8-48d6-9252-f8e602e2e2bd" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:1" aria-hidden="false"/>
+<div class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:0" aria-hidden="true">
+</div>
 </div>
 <button type="button" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl leading-none transition-colors" aria-label="Previous slide">‹</button>
 <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl leading-none transition-colors" aria-label="Next slide">›</button>
