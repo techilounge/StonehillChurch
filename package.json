@@ -33,7 +33,7 @@
     "embla-carousel-react": "^8.6.0",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.5.1",
-    "isomorphic-dompurify": "^2.16.0",
+    "isomorphic-dompurify": "^4.10.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "react": "^19.0.0",
@@ -60,12 +60,6 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "jwks-rsa": {
-      "jose": "4.15.9"
-    },
-    "isomorphic-dompurify": {
-      "jsdom": "26.1.0"
-    },
     "@tailwindcss/typography": {
       "postcss-selector-parser": "6.1.6"
     }
