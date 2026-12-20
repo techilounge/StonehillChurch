@@ -43,11 +43,12 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 ### P3 — Accessibility, performance, and polish
 
 - [x] **A11Y-001:** Complete admin skip navigation and desktop About-menu keyboard behavior.
-- [ ] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
+- [x] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
 - [ ] **UI-002:** Improve admin empty and filtered-no-results states.
 - [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
 - [ ] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
 - [ ] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
+- [ ] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
 - [ ] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 
 ### Optional maintenance
@@ -174,8 +175,14 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### PERF-001 — Audit public carousel media loading
 
-- **Status:** Open
+- **Status:** Done 2026-12-20. Measured first: on the home hero, native lazy loading already held back slides 3-4 on desktop but fetched 3 of 4 on mobile, and slide 3 sometimes faded in before its image had loaded. The page-builder carousel (used on /about) rendered every slide as an eager `<img>`, so React 19 preloaded all of them at high priority. `lib/hooks/useSlideMedia.ts` now decides which slides render media: the current slide, then the slide ahead once the current one has loaded, plus the slide behind when the visitor points at or focuses the carousel; a requested slide stays. Used by `HeroCarousel` (driven by Embla's `select` event; Embla `slidesInView` reports every slide with the Fade plugin, so it cannot be used) and the page-builder `CarouselBlock` (first image stays eager, since it may be the LCP image). The page-builder carousel also stops animating under reduced motion. Result: every hero slide is loaded before it fades in; mobile home page loads 65 KB less in the first 3 s; /about preloads one carousel image instead of all; no layout shift.
 - **Acceptance:** Off-screen slide media is deferred (Embla `slidesInView`) without layout shift, broken transitions or reduced-motion regressions.
+
+### PERF-003 — Page-builder images skip the Next.js image resizer
+
+- **Status:** Open
+- **Evidence:** Page-builder blocks render plain `<img>` with the stored URL, so visitors download the original upload. The /about carousel image `013-scaled.webp` is 211 KB as stored and 68 KB at 1200 px through `/_next/image`.
+- **Resolution:** Use `next/image` (with `sizes`) for images on hosts in `images.remotePatterns`, and keep plain `<img>` for other hosts.
 
 ### UI-001 — Replace placeholder favicon with the official brand asset
 
@@ -208,6 +215,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| PERF-001 carousel media loads current slide, then the next | 2026-12-20 | branch `perf/carousel-lazy-media` | `tests/perf/slide-media.test.tsx`; fixture snapshots show later slides deferred; browser check on a production build 17/17 (hero: 2 of 4 images at load, every slide loaded before it fades in through a full autoplay loop, hover fetches the previous slide, no layout shift; /about: one preload, Next always shows a loaded image; reduced motion: no transitions, hero still works); production baseline failed 5 of these; admin check 30/30, smoke 12/12 |
 | A11Y-001 admin skip link and keyboard-operable header submenus | 2026-12-19 | branch `a11y/skip-nav-about-menu` | `tests/a11y/desktop-nav.test.tsx` (markup); keyboard check on a production build 30/30 (About menu: Tab order, Enter, arrows with wrap, Home/End, Escape returns focus, Tab-away closes, hover and click; admin: skip link first, visible, moves focus to main, `aria-current`); admin check 30/30, smoke 12/12 |
 | PERF-002 public site cached again (ISR) | 2026-12-19 | branch `perf/slug-caching` | Build: all public pages static/ISR except `/live`; local `next start`: repeat visits `x-nextjs-cache: HIT`; disposable page and event: published, cached, edit visible on next visit, archive/unpublish gives 404 at once; regeneration after flush has no errors; smoke 12/12; guard test fails on the old code (4 dead patterns + noStore) |
 | QA-008 React Compiler hook rules: 16 findings fixed, rules are errors; countdown hydration mismatch fixed | 2026-12-19 | branch `fix/react-hooks-rules` | Browser check on a production build 21/21 (menus unsaved state, invite dialog resets, media library loads, editor and public countdown tick, no hydration errors, info popover); old code showed React #418 on the same page in production; disposable page deleted; admin check 30/30, smoke 12/12 |

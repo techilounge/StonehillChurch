@@ -31,6 +31,7 @@ import { extractYouTubeVideoId, getYouTubeEmbedUrl, getYouTubeThumbnailUrl } fro
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { normalizePageBuilderDocument } from "@/lib/pageBuilderDocument";
 import { useNow } from "@/lib/hooks/useNow";
+import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
 import { effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
 
 interface PageBuilderRendererProps {
@@ -1079,38 +1080,53 @@ function CarouselBlock({ images, content, inlineStyles }: {
   }, [autoplay, autoplaySpeed, images.length]);
 
   const goTo = (i: number) => setIndex(((i % images.length) + images.length) % images.length);
+  // Only the visible image and the one ahead are requested (PERF-001).
+  const media = useSlideMedia(images.length, index, () => true);
+  // A cached image can finish before hydration, when onLoad never fires.
+  const slideImgRef = (i: number) => (el: HTMLImageElement | null) => {
+    if (el?.complete) media.markLoaded(i);
+  };
+  const slideImg = (img: GalleryImage, i: number, className: string, extra?: React.ImgHTMLAttributes<HTMLImageElement>) =>
+    media.isShown(i) ? (
+      <img
+        key={i}
+        ref={slideImgRef(i)}
+        src={img.url}
+        alt={img.alt || ""}
+        // The first image may be on screen at load (and the LCP image), so it
+        // stays eager as before; later ones only load once requested above.
+        loading={i === 0 ? undefined : "lazy"}
+        decoding="async"
+        onLoad={() => media.markLoaded(i)}
+        onError={() => media.markLoaded(i)}
+        className={className}
+        {...extra}
+      />
+    ) : (
+      <div key={i} className={className} style={extra?.style} aria-hidden="true" />
+    );
 
   return (
     <div
       style={inlineStyles}
       className={`relative w-full ${rounded ? "rounded-lg" : ""} ${shadow ? "shadow-lg" : ""} overflow-hidden bg-slate-900`}
+      onPointerEnter={media.showIntent}
+      onFocus={media.showIntent}
     >
       <div className="relative" style={{ height: `${heightPx}px` }}>
         {transition === "fade" ? (
-          images.map((img, i) => (
-            <img
-              key={i}
-              src={img.url}
-              alt={img.alt || ""}
-              className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
-              style={{ opacity: i === index ? 1 : 0 }}
-              aria-hidden={i !== index}
-            />
-          ))
+          images.map((img, i) =>
+            slideImg(img, i, "absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none", {
+              style: { opacity: i === index ? 1 : 0 },
+              "aria-hidden": i !== index,
+            }),
+          )
         ) : (
           <div
-            className="flex h-full transition-transform duration-500 ease-out"
+            className="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none"
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
-            {images.map((img, i) => (
-              <img
-                key={i}
-                src={img.url}
-                alt={img.alt || ""}
-                className="w-full h-full object-cover shrink-0"
-                style={{ width: "100%" }}
-              />
-            ))}
+            {images.map((img, i) => slideImg(img, i, "w-full h-full object-cover shrink-0", { style: { width: "100%" } }))}
           </div>
         )}
       </div>

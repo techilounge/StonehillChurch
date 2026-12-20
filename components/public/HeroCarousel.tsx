@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import Fade from "embla-carousel-fade";
@@ -15,6 +15,7 @@ import { useLiveStatus } from "@/components/public/LiveStatusProvider";
 import type { HomepageSlidesConfig, MediaSettings } from "@/types/settings";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
 
 interface HeroCarouselProps {
   slides: Serialized<HomepageSlide>[];
@@ -134,6 +135,18 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
       Fade()
     ]
   );
+  // The selected slide drives which slide images are requested (PERF-001).
+  const [selected, setSelected] = useState(0);
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSelect = () => setSelected(emblaApi.selectedScrollSnap());
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi]);
+  const media = useSlideMedia(slides?.length ?? 0, selected, (i) => !!slides?.[i]?.imageUrl);
+
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
 
@@ -188,6 +201,8 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
     <div 
       className="relative w-full group"
       onKeyDown={handleKeyDown}
+      onPointerEnter={media.showIntent}
+      onFocus={media.showIntent}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -244,17 +259,22 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                 aria-roledescription="slide"
                 aria-label={`Slide ${index + 1} of ${slides.length}`}
               >
-                {slide.imageUrl ? (
+                {slide.imageUrl && media.isShown(index) ? (
                   <Image
                     src={slide.imageUrl}
                     alt={slide.imageAlt || slide.title}
                     fill
                     priority={index === 0}
+                    // Rendered only once wanted (useSlideMedia); native lazy loading
+                    // would hold stacked fade slides back until they show.
+                    loading={index === 0 ? undefined : "eager"}
                     className="object-cover"
                     style={{ objectPosition: `${fx}% ${fy}%` }}
                     sizes="100vw"
+                    onLoad={() => media.markLoaded(index)}
+                    onError={() => media.markLoaded(index)}
                   />
-                ) : (
+                ) : slide.imageUrl ? null : (
                   <div className="absolute inset-0 bg-gradient-to-br from-stonehill-primary via-stonehill-primary to-slate-900" />
                 )}
               <div 
