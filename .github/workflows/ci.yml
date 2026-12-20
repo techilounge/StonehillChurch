@@ -45,6 +45,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Server packages load without require(esm)
+        # Vercel functions cannot require() ES modules. The smoke test only
+        # reaches the HTML sanitizer on pages with CMS content, which CI does
+        # not have, so load it directly (jsdom 28+ fails here; see QA-009).
+        run: node --no-experimental-require-module -e "require('isomorphic-dompurify').sanitize('<p>ok</p>')"
+
       - name: Runtime and browser smoke test
         # Vercel functions cannot require() ES modules, unlike plain Node 24.
         # Disable it here so ESM-only transitive deps fail CI, not production.
