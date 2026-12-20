@@ -21,6 +21,16 @@ interface EventPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const revalidate = 300;
+
+// Cached per slug (ISR): rendered on first visit, refreshed at most every
+// 5 minutes, and flushed when an editor saves (revalidateCmsModule). The
+// empty list is what enables this; without generateStaticParams a dynamic
+// segment renders on every request.
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { slug } = await params;
   const [event, siteSettings] = await Promise.all([

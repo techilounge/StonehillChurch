@@ -18,6 +18,14 @@ import { breadcrumbJsonLd, createMetadata, siteSettingsToSeoSettings, toIsoStrin
 
 export const revalidate = 300;
 
+// Cached per slug (ISR): rendered on first visit, refreshed at most every
+// 5 minutes, and flushed when an editor saves (revalidateCmsModule). The
+// empty list is what enables this; without generateStaticParams a dynamic
+// segment renders on every request.
+export function generateStaticParams() {
+  return [];
+}
+
 interface AnnouncementPageProps {
   params: Promise<{ slug: string }>;
 }

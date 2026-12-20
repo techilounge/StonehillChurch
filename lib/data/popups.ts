@@ -1,6 +1,5 @@
 import "server-only";
 
-import { unstable_noStore as noStore } from "next/cache";
 import { getAdminFirestore } from "@/lib/firebaseAdmin";
 import { collections } from "@/lib/constants/collections";
 import { isPopupActiveAt } from "@/lib/popup/scheduling";
@@ -20,14 +19,14 @@ import { serializeData, type Serialized } from "./utils";
  * rather than breaking the public layout.
  */
 export async function getActivePopup(): Promise<Serialized<Popup> | null> {
-  // Opt out of Next.js's Full Route / Data caches. The parent (public) layout
-  // declares `revalidate = 300`, which otherwise bakes the popup HTML into a
-  // 5-minute cache window — so a popup whose endTime falls *inside* that
-  // window will keep being served past its expiry until the next revalidation
-  // tick. noStore() makes the route segment dynamic for this fetch only,
-  // while site-settings reads (already memoized via getCachedSiteSettings)
-  // keep their own caching layer.
-  noStore();
+  // Cached with the public layout (ISR, `revalidate = 300`); do not opt out of
+  // caching here. This runs in the shared public layout, so a noStore() call
+  // made every public page render per request, and made ISR pages throw
+  // DYNAMIC_SERVER_USAGE when they regenerated (PERF-002).
+  // Timing stays correct without it: DynamicPopup re-checks the Start/End
+  // window on the client and closes at endTime, and saving a popup in the
+  // admin flushes the public layout. A popup whose startTime passes while a
+  // page is cached appears at that page's next regeneration (up to 5 min).
   try {
     const db = getAdminFirestore();
     const snapshot = await db

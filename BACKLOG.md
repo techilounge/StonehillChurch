@@ -38,7 +38,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
 - [ ] **QA-009:** Tailwind CSS 4 migration (with tailwind-merge 3); track the majors blocked upstream (TypeScript 7, isomorphic-dompurify 4).
 - [x] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
-- [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
+- [x] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
 ### P3 — Accessibility, performance, and polish
 
@@ -161,7 +161,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### PERF-002 — Revisit `force-dynamic` on the `[slug]` catch-all route
 
-- **Status:** Open
+- **Status:** Done 2026-12-19. The real cause was wider: `getActivePopup()` (rendered by the shared public layout) called `noStore()`, so every public page rendered per request despite `revalidate = 300`, and an ISR page that regenerated hit `DYNAMIC_SERVER_USAGE`. Removed it (the client already closes a popup at its end time; saving a popup flushes the layout; a newly started popup can take up to 5 minutes to appear). `[slug]` and the announcement, event, ministry and sermon detail routes are now ISR (`generateStaticParams` returning `[]`). Fixed `revalidatePath` patterns that omitted the `(public)` route group and so did nothing in Next 16; page changes also flush `/(public)/[slug]` (covers deletes and renamed slugs). `tests/cache/revalidate-paths.test.ts` guards both.
 - **Evidence:** `app/(public)/[slug]/page.tsx` opts the whole route out of caching because of a past `DYNAMIC_SERVER_USAGE` crash.
 - **Resolution:** Isolate the dynamic read behind `unstable_cache` as `lib/data/siteSettings.ts` and `lib/data/menus.ts` already do.
 
@@ -208,6 +208,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| PERF-002 public site cached again (ISR) | 2026-12-19 | branch `perf/slug-caching` | Build: all public pages static/ISR except `/live`; local `next start`: repeat visits `x-nextjs-cache: HIT`; disposable page and event: published, cached, edit visible on next visit, archive/unpublish gives 404 at once; regeneration after flush has no errors; smoke 12/12; guard test fails on the old code (4 dead patterns + noStore) |
 | QA-008 React Compiler hook rules: 16 findings fixed, rules are errors; countdown hydration mismatch fixed | 2026-12-19 | branch `fix/react-hooks-rules` | Browser check on a production build 21/21 (menus unsaved state, invite dialog resets, media library loads, editor and public countdown tick, no hydration errors, info popover); old code showed React #418 on the same page in production; disposable page deleted; admin check 30/30, smoke 12/12 |
 | QA-007 dependency majors: audit 14 → 0, Firebase 13.5, Next.js 16.5, Vitest 5, ESLint 10, lucide-react 1; 4 of 6 overrides retired | 2026-12-19 | PRs #18–#22 | Each step: CI green, then production smoke test (12 public pages) and signed-in admin check (30 pages); Next 16 also checked locally (route modes identical, CSP/nonce/redirect headers); lucide icon classes identical on public pages |
 | QA-004 typed page-builder blocks, central normalization, save schema per block type, CSS value guards; no `any` left and the lint rule is an error | 2026-12-19 | branch `refactor/page-builder-types` | 872 tests pass in Central, UTC and Tokyo; render snapshots of 7 fixtures and 12 patterns unchanged by the refactor; editor check on a production build (all 17 block types added, saved, reopened, published, viewed; test page deleted) |
