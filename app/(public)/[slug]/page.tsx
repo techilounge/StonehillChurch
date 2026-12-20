@@ -43,16 +43,15 @@ function pageBackgroundOverlay(bg: PageBackground | undefined): React.CSSPropert
   return { backgroundColor: bg.overlayColor ?? "#000000", opacity: op };
 }
 
-// Builder pages read per-request data from Firestore and render inside the
-// dynamic (public) layout, so this route must be rendered dynamically.
-// Configuring it as static (revalidate + static generation) crashes at runtime
-// with "DYNAMIC_SERVER_USAGE".
-export const dynamic = "force-dynamic";
+// Incremental static regeneration: each page is rendered on its first visit,
+// cached, and refreshed at most every 5 minutes. Saving, publishing,
+// unpublishing or deleting a page flushes it straight away (see
+// revalidateCmsModule in app/admin/cms/actions.ts). This used to be
+// force-dynamic because regeneration crashed with DYNAMIC_SERVER_USAGE; the
+// cause was a noStore() call in the shared public layout, now removed.
+export const revalidate = 300;
 
-// generateStaticParams stays declared even though the route is dynamic:
-// without it, the production build fails with "Invariant: Expected
-// clientReferenceManifest to be defined" for the static sibling pages in this
-// (public) route group.
+// No pages are built ahead of time; each slug is rendered on demand.
 export function generateStaticParams() {
   return [];
 }

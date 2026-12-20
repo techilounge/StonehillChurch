@@ -42,6 +42,9 @@ function handleCmsError(error: unknown): CmsActionResponse<never> {
   };
 }
 
+// Route patterns passed with "page"/"layout" must be the file path inside
+// app/, route group included ("/(public)/sermons/[slug]"); without the group
+// the call does nothing. tests/cache/revalidate-paths.test.ts checks them.
 function revalidateCmsModule(module: CmsModule, data?: Record<string, unknown> | null) {
   revalidatePath(`/admin/${module}`);
 
@@ -63,6 +66,9 @@ function revalidateCmsModule(module: CmsModule, data?: Record<string, unknown> |
       // CMS pages map to public URLs by slug (e.g. "about" → /about).
       const slug = typeof data?.slug === "string" ? data.slug : null;
       if (slug) revalidatePath(`/${slug}`);
+      // Every page served by the catch-all route, including an old slug after
+      // a rename and a page that was just deleted (delete passes no data).
+      revalidatePath("/(public)/[slug]", "page");
       // Menu items may link to pages by slug — flush menu cache too.
       revalidateTag("menus", { expire: 0 });
       break;
@@ -77,25 +83,25 @@ function revalidateCmsModule(module: CmsModule, data?: Record<string, unknown> |
       revalidatePath("/", "layout");
       revalidatePath("/"); // homepage AnnouncementsPreview
       revalidatePath("/announcements");
-      revalidatePath("/announcements/[slug]", "page");
+      revalidatePath("/(public)/announcements/[slug]", "page");
       break;
 
     case "sermons":
       revalidatePath("/sermons");
-      revalidatePath("/sermons/[slug]", "page");
+      revalidatePath("/(public)/sermons/[slug]", "page");
       revalidatePath("/"); // home page LatestSermonSection
       break;
 
     case "events":
       revalidatePath("/events");
-      revalidatePath("/events/[slug]", "page");
+      revalidatePath("/(public)/events/[slug]", "page");
       revalidatePath("/church-calendar");
       revalidatePath("/"); // home page UpcomingEventsPreview
       break;
 
     case "ministries":
       revalidatePath("/ministries");
-      revalidatePath("/ministries/[slug]", "page");
+      revalidatePath("/(public)/ministries/[slug]", "page");
       revalidatePath("/"); // home page MinistriesPreview
       break;
 
