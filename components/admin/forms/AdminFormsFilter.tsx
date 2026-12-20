@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useId, useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { TextInput } from "@/components/forms/TextInput";
 import { SelectInput } from "@/components/forms/SelectInput";
@@ -12,6 +12,7 @@ export function AdminFormsFilter() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const id = useId();
 
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [formType, setFormType] = useState(searchParams.get("formType") || "");
@@ -55,22 +56,25 @@ export function AdminFormsFilter() {
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-4 items-end">
       <div className="flex-1 w-full space-y-1.5">
-        <label className="text-sm font-semibold text-slate-900">Search Submissions</label>
+        <label htmlFor={`${id}-search`} className="text-sm font-semibold text-slate-900">Search Submissions</label>
         <div className="relative">
           <TextInput
+            id={`${id}-search`}
+            type="search"
             placeholder="Search by name, email, subject, or message..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && applyFilters()}
             className="pl-10"
           />
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" aria-hidden="true" />
         </div>
       </div>
 
       <div className="w-full md:w-56 space-y-1.5">
-        <label className="text-sm font-semibold text-slate-900">Form Type</label>
+        <label htmlFor={`${id}-type`} className="text-sm font-semibold text-slate-900">Form Type</label>
         <SelectInput
+          id={`${id}-type`}
           value={formType}
           onChange={(e) => {
             setFormType(e.target.value);
@@ -89,8 +93,9 @@ export function AdminFormsFilter() {
       </div>
 
       <div className="w-full md:w-48 space-y-1.5">
-        <label className="text-sm font-semibold text-slate-900">Status</label>
+        <label htmlFor={`${id}-status`} className="text-sm font-semibold text-slate-900">Status</label>
         <SelectInput
+          id={`${id}-status`}
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);

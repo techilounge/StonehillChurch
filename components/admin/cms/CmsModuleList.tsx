@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   CircleOff,
   EyeOff,
+  Inbox,
+  SearchX,
 } from "lucide-react";
 import {
   DndContext,
@@ -52,6 +54,7 @@ import {
 import { PUBLISHED } from "@/types/shared";
 import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
+import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { getAnnouncementWindow } from "@/lib/announcements";
 
 /**
@@ -93,6 +96,7 @@ export function CmsModuleList({
 }: CmsModuleListProps) {
   const config = CMS_CONFIG[module];
   const [searchQuery, setSearchQuery] = React.useState("");
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [isMutating, setIsMutating] = React.useState(false);
   const [statusConfirm, setStatusConfirm] = React.useState<{ id: string; name: string; action: "publish" | "unpublish" } | null>(null);
   const [confirmDialog, setConfirmDialog] = React.useState<{isOpen: boolean, id: string, name: string, isFeatured: boolean} | null>(null);
@@ -398,35 +402,77 @@ export function CmsModuleList({
 
   /* ─── Render ──────────────────────────────────────────────────── */
   const isSearching = !!searchQuery.trim();
+  const isEmptyModule = data.length === 0;
+  const plural = config.title.toLowerCase();
+  const newItemLink = (
+    <Button asChild>
+      <Link href={`/admin/${routePath}/new`}>
+        <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+        New {config.singular}
+      </Link>
+    </Button>
+  );
+  const clearSearch = () => {
+    setSearchQuery("");
+    searchInputRef.current?.focus();
+  };
+  // UI-002: a module with nothing in it and a search that matched nothing
+  // need different words and a different next step.
+  const emptyState = isEmptyModule ? (
+    <AdminEmptyState
+      icon={Inbox}
+      title={`No ${plural} yet`}
+      description={config.emptyHint}
+      action={canCreate ? newItemLink : undefined}
+    />
+  ) : filteredData.length === 0 ? (
+    <AdminEmptyState
+      icon={SearchX}
+      title={`No ${plural} match \u201c${searchQuery.trim()}\u201d`}
+      description="Check the spelling, or search for part of a word."
+      action={
+        <Button variant="outline" onClick={clearSearch}>
+          Clear search
+        </Button>
+      }
+    />
+  ) : null;
 
   return (
     <>
       <div className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h1 className="text-2xl font-bold text-slate-900">{config.title}</h1>
-          {canCreate && (
-            <Link href={`/admin/${routePath}/new`}>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                New {config.singular}
-              </Button>
-            </Link>
-          )}
+          {canCreate && newItemLink}
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-900/50" />
-            <TextInput
-              placeholder={`Search ${config.title.toLowerCase()}...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-            />
-          </div>
+          {!isEmptyModule && (
+            <div className="relative max-w-md">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-900/50" aria-hidden="true" />
+              <TextInput
+                ref={searchInputRef}
+                type="search"
+                aria-label={`Search ${plural}`}
+                placeholder={`Search ${plural}...`}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && searchQuery) clearSearch();
+                }}
+                className="pl-9"
+              />
+            </div>
+          )}
+          {/* Screen readers hear how many items a search leaves. */}
+          <p role="status" className="sr-only">
+            {isSearching
+              ? `${filteredData.length} ${filteredData.length === 1 ? config.singular.toLowerCase() : plural} found`
+              : ""}
+          </p>
 
           {/* Reorder hint */}
-          {isSortable && !isSearching && (
+          {isSortable && !isSearching && !isEmptyModule && (
             <div className="flex items-center gap-2 text-xs text-slate-900/50">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-stonehill-accent" />
               Drag the handle to reorder {module === "homepageSlides" ? "slides" : module === "leaders" ? "leaders" : module === "leaderCategories" ? "categories" : "ministries"}. Changes save automatically.
@@ -446,7 +492,7 @@ export function CmsModuleList({
              accessibility <div> being placed inside <tbody> (invalid HTML).
              SortableContext is a pure context provider with no DOM output,
              so it's safe inside <tbody>. */}
-          {isSortable && !isSearching ? (
+          {emptyState ?? (isSortable && !isSearching ? (
             <DndContext
               id={dndContextId}
               sensors={sensors}
@@ -477,13 +523,7 @@ export function CmsModuleList({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 bg-white">
-                    {filteredData.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="px-6 py-12 text-center text-sm text-slate-500">
-                          No {config.title.toLowerCase()} found.
-                        </td>
-                      </tr>
-                    ) : (
+                    {
                       <SortableContext
                         items={filteredData.map((d) => d.id)}
                         strategy={verticalListSortingStrategy}
@@ -498,7 +538,7 @@ export function CmsModuleList({
                           </SortableSlideRow>
                         ))}
                       </SortableContext>
-                    )}
+                    }
                   </tbody>
                 </table>
               </div>
@@ -507,11 +547,7 @@ export function CmsModuleList({
             <>
               {isAnnouncementModule && (
                 <div className="grid gap-3 xl:hidden">
-                  {filteredData.length === 0 ? (
-                    <div className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500 shadow-sm">
-                      No {config.title.toLowerCase()} found.
-                    </div>
-                  ) : (
+                  {
                     filteredData.map((doc) => {
                       const status = (doc.status as string) || "draft";
                       const title = String(doc[primaryField.name] || "(Untitled)");
@@ -572,7 +608,7 @@ export function CmsModuleList({
                         </article>
                       );
                     })
-                  )}
+                  }
                 </div>
               )}
             <div className={`${isAnnouncementModule ? "hidden xl:block" : ""} overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm`}>
@@ -610,24 +646,18 @@ export function CmsModuleList({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 bg-white">
-                  {filteredData.length === 0 ? (
-                    <tr>
-                      <td colSpan={isAnnouncementModule ? 8 : 4} className="px-6 py-12 text-center text-sm text-slate-500">
-                        No {config.title.toLowerCase()} found.
-                      </td>
-                    </tr>
-                  ) : (
+                  {
                     filteredData.map((doc) => (
                       <tr key={doc.id} className="hover:bg-slate-50/10 transition-colors">
                         {renderRowCells(doc)}
                       </tr>
                     ))
-                  )}
+                  }
                 </tbody>
               </table>
             </div>
             </>
-          )}
+          ))}
         </div>
       </div>
 

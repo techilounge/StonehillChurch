@@ -426,7 +426,9 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
               </div>
             ))}
           </div>
-        ) : (
+        ) : error && assets.length === 0 ? null : (
+          // When loading failed, the error above explains it; an empty
+          // "No media yet" here would wrongly say nothing was uploaded.
           <MediaGrid
             assets={assets}
             onSelectAsset={onSelectAsset}
