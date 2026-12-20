@@ -34,7 +34,7 @@ import { useNow } from "@/lib/hooks/useNow";
 import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
 import { displayIcon } from "@/lib/pageBuilderIcons";
 import { PB_SIZES, pbImageProps } from "@/lib/pageBuilderImage";
-import { blockPresetStyles, effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
+import { blockInlineStyles, effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
 
 interface PageBuilderRendererProps {
   document: PageBuilderDocument;
@@ -433,23 +433,8 @@ function BlockRenderer({ block }: { block: PageBlock }) {
   const mediaSettings = React.useContext(MediaSettingsContext);
   const { type, content, style = {} } = block;
 
-  const getFontFamilyVar = (family?: string) => {
-    switch (family) {
-      case "heading": return "var(--font-display)";
-      case "handwritten": return "var(--font-handwritten)";
-      case "sans": return "var(--font-sans)";
-      default: return undefined;
-    }
-  };
-
   const cleanStyle = sanitizeStyle(style, true) || {};
-
-  const inlineStyles: React.CSSProperties = {
-    ...blockPresetStyles(cleanStyle),
-    color: cleanStyle.textColor,
-    backgroundColor: cleanStyle.backgroundColor,
-    fontFamily: getFontFamilyVar(cleanStyle.fontFamily),
-  };
+  const inlineStyles = blockInlineStyles(style);
 
   const align = cleanStyle.textAlign || ("alignment" in content ? content.alignment : undefined) || "";
   const textAlignClass = align ? `text-${align}` : "";
