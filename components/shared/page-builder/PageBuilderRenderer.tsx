@@ -16,7 +16,17 @@ import type {
 import { DEFAULT_SPACING_TOKENS, type SpacingTokens, DEFAULT_MEDIA_SETTINGS, type MediaSettings } from "@/types/settings";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
-import { cssUrl, isValidSafeUrl, sanitizeHtml, sanitizeStyle, sanitizeCornerRadius, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
+import {
+  cssUrl,
+  formatParagraphHtml,
+  isValidGoogleMapsEmbedUrl,
+  isValidSafeUrl,
+  safeCssColor,
+  safeCssLength,
+  sanitizeCornerRadius,
+  sanitizeHtml,
+  sanitizeStyle,
+} from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId, getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { normalizePageBuilderDocument } from "@/lib/pageBuilderDocument";
@@ -502,16 +512,17 @@ function BlockRenderer({ block }: { block: PageBlock }) {
             }`}
           >
             {cols.map((col, colIdx) => {
-              const width = col.width || `${100 / cols.length}%`;
+              const width = safeCssLength(col.width) || `${100 / cols.length}%`;
               const isResponsive = isMobileStacked;
-              
+              const colClean = sanitizeStyle(col.style, false) || {};
+
               const colStyle: React.CSSProperties = {
-                color: col.style?.textColor,
-                backgroundColor: col.style?.backgroundColor,
-                textAlign: col.style?.textAlign,
+                color: colClean.textColor,
+                backgroundColor: colClean.backgroundColor,
+                textAlign: colClean.textAlign,
                 // Margin / Padding
-                padding: col.style?.padding,
-                margin: col.style?.margin,
+                padding: colClean.padding,
+                margin: colClean.margin,
                 ...(isResponsive
                   ? ({ "--col-width": width } as React.CSSProperties)
                   : { width, flexBasis: width }),
@@ -540,7 +551,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
     }
     case "image": {
       const safeImgUrl = isValidSafeUrl(content?.url) ? (content?.url || "") : "";
-      const imgWidth = typeof content?.width === "string" && content.width ? content.width : undefined;
+      const imgWidth = safeCssLength(content.width) || undefined;
       const imgLocked = content?.lockAspectRatio !== false;
       const imgHeight = !imgLocked && typeof content?.height === "number" ? content.height : undefined;
       const imgAlign = cleanStyle.textAlign;
@@ -607,11 +618,14 @@ function BlockRenderer({ block }: { block: PageBlock }) {
     case "button": {
       const safeUrl = isValidSafeUrl(content?.url) ? (content?.url || "#") : "#";
       const pad = content?.padding || {};
+      // Unset sides use the default; a cleared or unusable value sets none.
+      const side = (value: string | undefined, fallback: string) =>
+        value == null ? fallback : (safeCssLength(value) ?? "");
       const paddingStyle: React.CSSProperties = {
-        paddingTop: pad.top ?? "8px",
-        paddingRight: pad.right ?? "16px",
-        paddingBottom: pad.bottom ?? "8px",
-        paddingLeft: pad.left ?? "16px",
+        paddingTop: side(pad.top, "8px"),
+        paddingRight: side(pad.right, "16px"),
+        paddingBottom: side(pad.bottom, "8px"),
+        paddingLeft: side(pad.left, "16px"),
       };
       const btnAlign = cleanStyle.textAlign || content?.alignment || "left";
       const justifyClass = btnAlign === "center" ? "justify-center" : btnAlign === "right" ? "justify-end" : "justify-start";
@@ -707,7 +721,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
     }
     case "video": {
       const safeUrl = isValidSafeUrl(content?.url) ? (content?.url || "") : "";
-      const videoWidth = typeof content?.width === "string" && content.width ? content.width : undefined;
+      const videoWidth = safeCssLength(content.width) || undefined;
       const videoLocked = content?.lockAspectRatio !== false;
       const videoHeight = !videoLocked && typeof content?.height === "number" ? content.height : undefined;
       const videoAlign = cleanStyle.textAlign;
@@ -744,7 +758,9 @@ function BlockRenderer({ block }: { block: PageBlock }) {
           style={{ 
             ...inlineStyles, 
             borderColor: cleanStyle.backgroundColor || "var(--color-stonehill-light)",
-            borderWidth: content?.thickness || "1px",
+            borderWidth: typeof content.thickness === "number"
+              ? content.thickness || "1px"
+              : safeCssLength(content.thickness) || "1px",
           }} 
           className="w-full my-4 opacity-50"
         />
@@ -752,7 +768,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
     }
     case "spacer": {
       return (
-        <div style={{ height: content?.height || "2rem" }} aria-hidden="true" />
+        <div style={{ height: safeCssLength(content.height) || "2rem" }} aria-hidden="true" />
       );
     }
     case "card": {
@@ -824,8 +840,8 @@ function BlockRenderer({ block }: { block: PageBlock }) {
 
       // Image styling (size, radius, shadow, border, object-fit).
       const lockAspect = content?.lockAspectRatio === true;
-      const widthVal = typeof content?.imageWidth === "string" && content.imageWidth ? content.imageWidth : undefined;
-      const heightVal = !lockAspect && typeof content?.imageHeight === "string" && content.imageHeight ? content.imageHeight : undefined;
+      const widthVal = safeCssLength(content.imageWidth) || undefined;
+      const heightVal = !lockAspect ? safeCssLength(content.imageHeight) || undefined : undefined;
       const fitVal = content?.objectFit || "cover";
       const cornerCss = sanitizeCornerRadius(content?.cornerRadius);
       const shadowClass =
@@ -841,7 +857,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
         const bw = Math.max(0, Math.min(20, Number(content?.borderWidth) || 2));
         wrapperStyle.borderWidth = `${bw}px`;
         wrapperStyle.borderStyle = "solid";
-        wrapperStyle.borderColor = typeof content?.borderColor === "string" ? content.borderColor : "#e7ab10";
+        wrapperStyle.borderColor = safeCssColor(content.borderColor) ?? "#e7ab10";
       }
       const hasExplicitSize = !!(widthVal || heightVal);
       const defaultSizeClass = hasExplicitSize ? "" : (isImage ? "w-24 h-24" : "w-16 h-16");
@@ -1169,7 +1185,7 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
   const hours = Math.floor((remaining % 86400000) / 3600000);
   const minutes = Math.floor((remaining % 3600000) / 60000);
   const seconds = Math.floor((remaining % 60000) / 1000);
-  const accent = typeof content?.accentColor === "string" ? content.accentColor : "#e7ab10";
+  const accent = safeCssColor(content.accentColor) ?? "#e7ab10";
   const alignClass =
     content?.alignment === "left" ? "items-start text-left" :
     content?.alignment === "right" ? "items-end text-right" :

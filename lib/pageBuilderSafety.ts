@@ -203,6 +203,34 @@ export function sanitizeHtml(html: string | null | undefined): string {
   }).toString();
 }
 
+/**
+ * A single CSS length as typed in the inspector: "200px", "50%", "2rem",
+ * "auto", or empty. A bare number is allowed because older documents store
+ * them (browsers ignore it, as before). No spaces or punctuation, so a value
+ * can never add another declaration to an inline style.
+ */
+export const CSS_LENGTH_RE = /^(|auto|-?\d{1,5}(\.\d{1,3})?(px|%|rem|em|vw|vh)?)$/;
+
+/** A hex color such as #e7ab10 (3, 4, 6 or 8 digits). */
+export const CSS_HEX_COLOR_RE = /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+/**
+ * A block content value that becomes an inline CSS length. React escapes HTML
+ * in server-rendered style attributes but not CSS, so "50%;position:fixed"
+ * would otherwise add declarations. Returns the trimmed value, or undefined
+ * when it is missing or not a single length.
+ */
+export function safeCssLength(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return CSS_LENGTH_RE.test(trimmed) ? trimmed : undefined;
+}
+
+/** A block content value that becomes an inline CSS color; hex only. */
+export function safeCssColor(value: unknown): string | undefined {
+  return typeof value === "string" && CSS_HEX_COLOR_RE.test(value) ? value : undefined;
+}
+
 /** A style that passed sanitizeStyle: only approved values remain. */
 export type CleanStyle = SectionStyle & Pick<BlockStyle, "textAlign" | "fontSize" | "fontWeight" | "fontFamily">;
 

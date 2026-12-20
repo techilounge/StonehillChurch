@@ -65,3 +65,58 @@ describe("page-builder fixtures render as recorded", () => {
     expect(render({ version: "1.0", sections: pattern.sections })).toMatchSnapshot();
   });
 });
+
+describe("stored values that would add CSS declarations", () => {
+  const evil = "1px;position:fixed;inset:0;background:url(https://evil.example/x.png)";
+  const document = {
+    version: "1.0",
+    sections: [
+      {
+        id: "s",
+        type: "section",
+        rows: [
+          {
+            id: "r",
+            columns: [
+              {
+                id: "c",
+                blocks: [
+                  { id: "img", type: "image", content: { url: "/a.jpg", width: evil } },
+                  { id: "vid", type: "video", content: { url: "https://youtu.be/dQw4w9WgXcQ", width: evil } },
+                  { id: "btn", type: "button", content: { label: "Go", url: "/", padding: { top: evil, left: "12px" } } },
+                  { id: "spc", type: "spacer", content: { height: evil } },
+                  { id: "div", type: "divider", content: { thickness: evil } },
+                  {
+                    id: "box",
+                    type: "iconBox",
+                    content: { variant: "image", iconUrl: "/p.jpg", imageWidth: evil, imageHeight: evil, border: true, borderColor: evil },
+                  },
+                  { id: "cd", type: "countdown", content: { targetDateTime: "2027-01-01T00:00:00Z", accentColor: evil } },
+                  {
+                    id: "row",
+                    type: "row",
+                    content: {
+                      columns: [
+                        { id: "nc", width: evil, style: { padding: evil, textColor: evil, backgroundColor: evil }, blocks: [] },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  } as unknown as PageBuilderDocument;
+
+  it("never reach the rendered HTML", () => {
+    const html = render(document);
+    expect(html).not.toContain("position:fixed");
+    expect(html).not.toContain("evil.example");
+    // Valid neighbours still apply, and fallbacks replace the rejected values.
+    expect(html).toContain("padding-left:12px");
+    expect(html).toContain("height:2rem");
+    expect(html).toContain("border-color:#e7ab10");
+  });
+});
