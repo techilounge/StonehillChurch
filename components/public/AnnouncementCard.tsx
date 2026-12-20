@@ -55,7 +55,7 @@ export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
   return (
     <Link
       href={`/announcements/${announcement.slug}`}
-      className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+      className="group block h-full rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
     >
       <Card className="flex h-full flex-col transition-shadow duration-300 hover:shadow-md">
         <div className="relative h-40 w-full overflow-hidden bg-stonehill-primary/5">
@@ -74,7 +74,7 @@ export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
             </div>
           )}
         </div>
-        <div className="flex flex-grow flex-col gap-3 p-6">
+        <div className="flex grow flex-col gap-3 p-6">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <span>{ANNOUNCEMENT_CATEGORY_LABELS[announcement.category]}</span>
             {postedOn && (

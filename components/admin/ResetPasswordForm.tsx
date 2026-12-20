@@ -73,7 +73,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         </div>
         <Link
           href="/admin/login"
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-stonehill-primary px-4 py-2 text-sm font-medium text-white hover:bg-stonehill-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 items-center justify-center rounded-md bg-stonehill-primary px-4 py-2 text-sm font-medium text-white hover:bg-stonehill-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
         >
           Go to sign in
         </Link>

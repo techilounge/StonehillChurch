@@ -43,7 +43,7 @@ export default async function PlanYourVisitPage() {
               <h2 className="text-3xl font-bold tracking-tight mb-8 text-stonehill-primary">When & Where</h2>
               
               <div className="space-y-8">
-                <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
                   <Clock className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">Service Times</h3>
@@ -53,7 +53,7 @@ export default async function PlanYourVisitPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
                   <MapPin className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">Location</h3>
@@ -65,7 +65,7 @@ export default async function PlanYourVisitPage() {
               </div>
             </div>
 
-            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xs">
               <h2 className="text-2xl font-bold tracking-tight mb-4 text-stonehill-primary">Let Us Know You&apos;re Coming!</h2>
               <p className="text-slate-900/80 mb-8">
                 Fill out the form below so we can prepare a welcome gift for you and make sure someone is ready to show you around.

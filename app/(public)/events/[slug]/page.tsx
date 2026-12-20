@@ -103,7 +103,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
           <div className="bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-200 flex flex-col md:flex-row">
             
             {/* Main Content */}
-            <div className="p-8 md:p-10 flex-grow">
+            <div className="p-8 md:p-10 grow">
               {event.imageUrl && (
                 <ContentImage
                   imageUrl={event.imageUrl}
@@ -129,7 +129,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
               
               {formattedDate && (
                 <div className="flex items-start gap-4">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                  <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <Calendar className="w-6 h-6" />
                   </div>
                   <div>
@@ -141,7 +141,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
               {formattedTime && (
                 <div className="flex items-start gap-4">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                  <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <Clock className="w-6 h-6" />
                   </div>
                   <div>
@@ -153,7 +153,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
               {event.location && (
                 <div className="flex items-start gap-4">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                  <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <MapPin className="w-6 h-6" />
                   </div>
                   <div>
@@ -173,7 +173,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                       href={event.registrationUrl}
                       target={openInNewTab ? "_blank" : undefined}
                       rel={openInNewTab ? "noopener noreferrer" : undefined}
-                      className="w-full flex items-center justify-center gap-2 bg-stonehill-accent hover:bg-stonehill-accent/90 text-slate-900 py-3.5 px-6 rounded-xl transition-all font-semibold shadow-sm hover:-translate-y-0.5"
+                      className="w-full flex items-center justify-center gap-2 bg-stonehill-accent hover:bg-stonehill-accent/90 text-slate-900 py-3.5 px-6 rounded-xl transition-all font-semibold shadow-xs hover:-translate-y-0.5"
                     >
                       Register Now
                       {openInNewTab && <ExternalLink className="w-4 h-4" />}

@@ -1,14 +1,18 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  /*
-   * Font variables (`--font-sans`, `--font-display`, `--font-handwritten`) are
-   * injected on the <html> element by next/font in app/layout.tsx. Roboto is
-   * the body sans, Yeseva One is the display/headings face, Reenie Beanie is
-   * the handwritten accent (hero subtitles).
-  /* New Stonehill brand palette (Phase 15R). */
+@plugin '@tailwindcss/typography';
+
+/*
+ * Design tokens. Tailwind emits each of these as a CSS variable on :root, and
+ * the matching utilities (bg-stonehill-primary, font-display, shadow-soft, …)
+ * read the variable, so inline styles can use var(--color-stonehill-*) too.
+ *
+ * Font faces come from next/font in app/layout.tsx, which sets --font-roboto,
+ * --font-yeseva and --font-reenie on <html>. Roboto is the body sans, Yeseva
+ * One the display/headings face, Reenie Beanie the handwritten accent.
+ */
+@theme static {
+  /* Stonehill brand palette (Phase 15R). */
   --color-stonehill-primary: #1e3f66;
   --color-stonehill-accent: #e7ab10;
   --color-stonehill-secondary: #1c6b8d;
@@ -16,43 +20,83 @@
   --color-stonehill-light: #8eb5c7;
   --color-stonehill-border: #e7ab10;
   --color-stonehill-border-hover: #b39800;
+
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-display: var(--font-yeseva), Georgia, 'Times New Roman', serif;
+  --font-handwritten: var(--font-reenie), 'Comic Sans MS', cursive;
+
+  --shadow-soft: 0 18px 60px rgb(15 23 42 / 0.08);
+}
+
+/*
+ * Tailwind 3 defaults that Tailwind 4 changed: borders were gray-200 (now
+ * currentcolor), placeholders were gray-400 (now 50% of the text colour) and
+ * buttons showed a pointer cursor (now the default arrow).
+ */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+:root {
   --background: #fbfaf6;
   --foreground: #17201d;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
+/*
+ * Element defaults live in the base layer so Tailwind utilities can override
+ * them (unlayered CSS beats every layer in Tailwind 4).
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
   }
-}
 
-body {
-  min-height: 100vh;
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-}
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  letter-spacing: 0.02em;
-}
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+    letter-spacing: 0.02em;
+  }
 
-::selection {
-  background: var(--color-stonehill-accent);
-  color: #fff;
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: var(--color-stonehill-accent);
+    color: #fff;
+  }
 }
 
 /* Flexible column resizing utilities */

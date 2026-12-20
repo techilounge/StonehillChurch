@@ -177,7 +177,7 @@ export default async function LiveStreamPage() {
             </div>
           </div>
 
-          <aside className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
+          <aside className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-xs">
             <div className="flex items-center gap-3 text-stonehill-primary">
               <CalendarDays className="h-5 w-5" aria-hidden="true" />
               <h2 className="text-lg font-semibold">Service Times</h2>
@@ -237,7 +237,7 @@ export default async function LiveStreamPage() {
                 return (
                   <article
                     key={video.id}
-                    className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm hover:shadow-md transition-shadow"
+                    className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs hover:shadow-md transition-shadow"
                   >
                     <YouTubeLiteEmbed
                       videoId={video.id}

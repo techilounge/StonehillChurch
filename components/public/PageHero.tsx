@@ -80,11 +80,11 @@ export function PageHero({
 
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 text-center text-white">
-        <Heading className="text-4xl md:text-5xl lg:text-6xl font-bold font-display mb-4 drop-shadow-sm">
+        <Heading className="text-4xl md:text-5xl lg:text-6xl font-bold font-display mb-4 drop-shadow-xs">
           {title}
         </Heading>
         {subtitle && (
-          <p className="text-2xl md:text-3xl max-w-2xl mx-auto font-handwritten drop-shadow-sm text-stonehill-accent">
+          <p className="text-2xl md:text-3xl max-w-2xl mx-auto font-handwritten drop-shadow-xs text-stonehill-accent">
             {subtitle}
           </p>
         )}

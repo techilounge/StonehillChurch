@@ -93,7 +93,7 @@ function SortableColumn({
     >
       <div className="text-[10px] uppercase font-bold text-slate-400 mb-3 tracking-wider flex justify-between items-center">
         <span className="opacity-70">Column {colIndex + 1}</span>
-        <span className="bg-slate-200/50 text-slate-600 px-1.5 py-0.5 rounded text-[9px] tabular-nums">
+        <span className="bg-slate-200/50 text-slate-600 px-1.5 py-0.5 rounded-sm text-[9px] tabular-nums">
           {Math.round(colPct)}%
         </span>
       </div>
@@ -101,7 +101,7 @@ function SortableColumn({
         items={column.blocks?.map((b) => b.id) || []}
         strategy={rectSortingStrategy}
       >
-        <div className="space-y-3 flex-grow mb-4">
+        <div className="space-y-3 grow mb-4">
           {column.blocks && column.blocks.length > 0 ? (
             column.blocks.map((block, i) =>
               renderBlockFn(block, i, column.blocks!.length, column.id)
@@ -185,8 +185,8 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
       data-section-id={section.id}
       className={`relative group bg-white border rounded-xl transition-all ${
         isSelected 
-          ? "border-stonehill-accent ring-1 ring-stonehill-accent shadow-sm" 
-          : "border-slate-200 hover:border-slate-300 shadow-sm"
+          ? "border-stonehill-accent ring-1 ring-stonehill-accent shadow-xs" 
+          : "border-slate-200 hover:border-slate-300 shadow-xs"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -195,7 +195,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
     >
       {canModifyLayout && (
         <div 
-          className="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 p-1.5 bg-white border border-slate-200 rounded-md shadow-sm cursor-grab opacity-0 group-hover:opacity-100 transition-opacity"
+          className="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 p-1.5 bg-white border border-slate-200 rounded-md shadow-xs cursor-grab opacity-0 group-hover:opacity-100 transition-opacity"
           aria-label="Drag to reorder section"
           title="Drag to reorder section"
           {...attributes}
@@ -208,7 +208,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
       {canModifyLayout && (
         <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1">
           <button 
-            className="h-7 w-7 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors disabled:opacity-30"
+            className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors disabled:opacity-30"
             onClick={(e) => {
               e.stopPropagation();
               handleReorderSections(index, index - 1);
@@ -220,7 +220,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
             <ChevronUp className="h-4 w-4" />
           </button>
           <button 
-            className="h-7 w-7 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors disabled:opacity-30"
+            className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors disabled:opacity-30"
             onClick={(e) => {
               e.stopPropagation();
               handleReorderSections(index, index + 1);
@@ -232,7 +232,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
             <ChevronDown className="h-4 w-4" />
           </button>
           <button 
-            className="h-7 w-7 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors"
+            className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors"
             onClick={(e) => {
               e.stopPropagation();
               handleDuplicateSection(section.id);
@@ -243,7 +243,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
             <Copy className="h-3.5 w-3.5" />
           </button>
           <button 
-            className="h-7 w-7 flex items-center justify-center rounded bg-white text-red-500 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-100 transition-colors"
+            className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-red-500 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-100 transition-colors"
             onClick={(e) => {
               e.stopPropagation();
               handleRemoveSection(section.id);
@@ -318,7 +318,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
                       disabled={rowIndex === 0}
                       title="Move row up"
                       aria-label="Move row up"
-                      className="h-6 w-6 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-sm transition-colors disabled:opacity-30"
+                      className="h-6 w-6 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-xs transition-colors disabled:opacity-30"
                     >
                       <ChevronUp className="h-3 w-3" />
                     </button>
@@ -328,11 +328,11 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
                       disabled={rowIndex === totalRows - 1}
                       title="Move row down"
                       aria-label="Move row down"
-                      className="h-6 w-6 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-sm transition-colors disabled:opacity-30"
+                      className="h-6 w-6 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-xs transition-colors disabled:opacity-30"
                     >
                       <ChevronDown className="h-3 w-3" />
                     </button>
-                    <span className="text-[10px] bg-slate-800 text-white px-1.5 py-0.5 rounded shadow-sm opacity-80 uppercase tracking-wider font-mono">
+                    <span className="text-[10px] bg-slate-800 text-white px-1.5 py-0.5 rounded-sm shadow-xs opacity-80 uppercase tracking-wider font-mono">
                       Row
                     </span>
                     <button
@@ -340,7 +340,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
                       onClick={(e) => { e.stopPropagation(); handleDuplicateRow(section.id, row.id); }}
                       title="Duplicate row"
                       aria-label="Duplicate row"
-                      className="h-6 w-6 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-sm transition-colors"
+                      className="h-6 w-6 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-xs transition-colors"
                     >
                       <Copy className="h-3 w-3" />
                     </button>
@@ -350,7 +350,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
                       disabled={totalRows <= 1}
                       title={totalRows <= 1 ? "A section needs at least one row" : "Remove row"}
                       aria-label="Remove row"
-                      className="h-6 w-6 flex items-center justify-center rounded bg-white text-red-500 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-100 shadow-sm transition-colors disabled:opacity-30"
+                      className="h-6 w-6 flex items-center justify-center rounded-sm bg-white text-red-500 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-100 shadow-xs transition-colors disabled:opacity-30"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -401,7 +401,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleAddRow(section.id); }}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-white border border-dashed border-slate-300 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-white border border-dashed border-slate-300 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent transition-colors shadow-xs"
               >
                 <Plus className="h-3 w-3" />
                 Add Row
@@ -428,7 +428,7 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
             e.stopPropagation();
             setIsOpen(true);
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-white border border-slate-200 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent transition-colors shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-white border border-slate-200 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent transition-colors shadow-xs"
         >
           <Plus className="h-3 w-3" />
           Add Block
@@ -439,7 +439,7 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
 
   return (
     <div className="mt-4 pt-4 border-t border-slate-200/50 border-dashed animate-in fade-in slide-in-from-top-2 duration-200" onClick={(e) => e.stopPropagation()}>
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-4">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-xs p-4">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Add New Block</span>
           <button 
@@ -523,7 +523,7 @@ function SortableBlock({ block, sectionId, columnId, index, totalBlocks, renderB
   return (
     <div ref={setNodeRef} style={style} className="relative group">
       <div 
-        className="absolute left-0 top-1/2 -translate-y-1/2 -ml-2 p-1 bg-white border border-slate-200 rounded shadow-sm cursor-grab opacity-0 focus-within:opacity-100 group-hover:opacity-100 transition-opacity z-10"
+        className="absolute left-0 top-1/2 -translate-y-1/2 -ml-2 p-1 bg-white border border-slate-200 rounded-sm shadow-xs cursor-grab opacity-0 focus-within:opacity-100 group-hover:opacity-100 transition-opacity z-10"
         aria-label="Drag to reorder block"
         title="Drag to reorder block"
         {...attributes}

@@ -446,7 +446,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       )}
 
       {/* Branding & Media Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Branding & Media</h3>
           <p className="text-sm text-slate-500">Manage your site logo and favicon.</p>
@@ -479,7 +479,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Media Handling Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Media Handling</h3>
           <p className="text-sm text-slate-500">Configure global default aspect ratios for different modules.</p>
@@ -493,7 +493,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
               <select
                 value={settings["media"]?.defaultRatios?.ministries || "auto"}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleMediaRatioChange("ministries", e.target.value)}
-                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
               >
                 <option value="auto">Auto (No enforced ratio)</option>
                 <option value="16:9">16:9 (Wide hero)</option>
@@ -507,7 +507,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
               <select
                 value={settings["media"]?.defaultRatios?.homepageSlides || "auto"}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleMediaRatioChange("homepageSlides", e.target.value)}
-                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
               >
                 <option value="auto">Auto (No enforced ratio)</option>
                 <option value="16:9">16:9 (Wide hero)</option>
@@ -521,7 +521,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
               <select
                 value={settings["media"]?.defaultRatios?.pageBuilder || "auto"}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleMediaRatioChange("pageBuilder", e.target.value)}
-                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
               >
                 <option value="auto">Auto (No enforced ratio)</option>
                 <option value="16:9">16:9 (Wide hero)</option>
@@ -535,7 +535,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
               <select
                 value={settings["media"]?.defaultRatios?.resources || "auto"}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleMediaRatioChange("resources", e.target.value)}
-                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
               >
                 <option value="auto">Auto (No enforced ratio)</option>
                 <option value="16:9">16:9 (Wide hero)</option>
@@ -555,7 +555,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Contact Info Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Contact Information</h3>
           <p className="text-sm text-slate-500">Public contact details displayed in the footer and contact page.</p>
@@ -595,7 +595,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Notification Settings Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Notification Settings</h3>
           <p className="text-sm text-slate-500">Configure email routing recipients and custom sender names for different scenarios.</p>
@@ -766,7 +766,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Service Times Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Service Times</h3>
           <p className="text-sm text-slate-500">Weekly worship and prayer schedule displayed on public pages.</p>
@@ -823,7 +823,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Social Links Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Social Media Links</h3>
           <p className="text-sm text-slate-500">URLs for church social media profiles.</p>
@@ -864,7 +864,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Homepage Welcome Section Group */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Homepage Welcome Section</h3>
           <p className="text-sm text-slate-500">Manage the welcome text displayed on the homepage alongside the pastoral headshots.</p>
@@ -924,7 +924,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Design Tokens — Page Builder spacing scale */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Design Tokens · Spacing</h3>
           <p className="text-sm text-slate-500">
@@ -978,7 +978,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
       </section>
 
       {/* Homepage Slide Height Configuration */}
-      <section className="bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden">
+      <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
           <h3 className="text-lg font-semibold text-slate-900">Homepage Slide Height Configuration</h3>
           <p className="text-sm text-slate-500">
@@ -1070,7 +1070,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
                   value={slideConfig.height?.unit || "px"}
                   disabled={!canEdit || isSubmitting}
                   onChange={(e) => handleHeightUnitChange(e.target.value as HomepageSlidesHeightConfig["unit"])}
-                  className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                  className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                 >
                   <option value="px">pixels (px)</option>
                   <option value="vh">viewport height (vh)</option>

@@ -170,7 +170,7 @@ export function SpacingControl({
             onClick={() => onChange("desktop", undefined)}
             title="Reset (clears all device overrides)"
             aria-label={`Reset ${kind}`}
-            className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-200 text-slate-500 hover:border-slate-300"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-slate-200 text-slate-500 hover:border-slate-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

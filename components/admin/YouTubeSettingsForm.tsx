@@ -133,7 +133,7 @@ export function YouTubeSettingsForm({
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="grid gap-5">
           <FormField
             id="channelId"
@@ -247,7 +247,7 @@ export function YouTubeSettingsForm({
       </section>
 
       <aside className="space-y-5">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="flex items-center gap-3 text-stonehill-primary">
             <Youtube className="h-5 w-5" aria-hidden="true" />
             <h2 className="text-lg font-semibold">Connection</h2>
@@ -270,7 +270,7 @@ export function YouTubeSettingsForm({
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <h2 className="text-lg font-semibold text-stonehill-primary">Public Links</h2>
           <div className="mt-5 grid gap-3">
             <a

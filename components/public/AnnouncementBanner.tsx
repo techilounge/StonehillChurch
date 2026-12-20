@@ -50,7 +50,7 @@ export function AnnouncementBanner({
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {hasImage ? (
-            <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-black/10">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-black/10">
               <Image
                 src={imageUrl as string}
                 alt={imageAlt ?? title}
@@ -60,7 +60,7 @@ export function AnnouncementBanner({
               />
             </div>
           ) : (
-            <Icon className="h-5 w-5 flex-shrink-0 opacity-80" aria-hidden="true" />
+            <Icon className="h-5 w-5 shrink-0 opacity-80" aria-hidden="true" />
           )}
           <div className="text-sm font-medium">
             <strong className="mr-2">{title}</strong>
@@ -70,7 +70,7 @@ export function AnnouncementBanner({
                 href={ctaHref}
                 target={openInNewTab ? "_blank" : undefined}
                 rel={openInNewTab ? "noopener noreferrer" : undefined}
-                className="ml-2 inline-flex whitespace-nowrap rounded-sm underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                className="ml-2 inline-flex whitespace-nowrap rounded-xs underline underline-offset-2 hover:opacity-80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
               >
                 {ctaLabel}
               </Link>
@@ -80,7 +80,7 @@ export function AnnouncementBanner({
         {dismissible && (
           <button
             type="button"
-            className="flex-shrink-0 p-1 opacity-80 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current rounded-sm transition-opacity"
+            className="shrink-0 p-1 opacity-80 hover:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-current rounded-xs transition-opacity"
             onClick={() => {
               setIsVisible(false);
               onDismiss?.();

@@ -150,7 +150,7 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
                   href={ctaHref}
                   target={openInNewTab ? "_blank" : undefined}
                   rel={openInNewTab ? "noopener noreferrer" : undefined}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-stonehill-accent px-6 py-3.5 font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-stonehill-accent/90"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-stonehill-accent px-6 py-3.5 font-semibold text-slate-900 shadow-xs transition-all hover:-translate-y-0.5 hover:bg-stonehill-accent/90"
                 >
                   {announcement.ctaLabel}
                   {openInNewTab && <ExternalLink className="h-4 w-4" aria-hidden="true" />}

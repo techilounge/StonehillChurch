@@ -37,10 +37,10 @@ export function PublicHeader({ settings, headerMenu }: PublicHeaderProps) {
       : defaultNavigation;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/85 backdrop-blur shadow-sm">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/85 backdrop-blur-sm shadow-xs">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-stonehill-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-stonehill-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-hidden focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2"
       >
         Skip to main content
       </a>
@@ -48,7 +48,7 @@ export function PublicHeader({ settings, headerMenu }: PublicHeaderProps) {
         <div className="flex shrink-0">
           <Link
             href="/"
-            className="-m-1.5 rounded-sm p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 flex items-center"
+            className="-m-1.5 rounded-xs p-1.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 flex items-center"
             aria-label={`${churchName} home`}
           >
             <div className="flex items-center gap-3">

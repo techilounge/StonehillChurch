@@ -54,9 +54,9 @@ export function AdminFormsFilter() {
   }
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-4 items-end">
+    <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 mb-6 flex flex-col md:flex-row gap-4 items-end">
       <div className="flex-1 w-full space-y-1.5">
-        <label htmlFor={`${id}-search`} className="text-sm font-semibold text-slate-900">Search Submissions</label>
+        <label htmlFor={`${id}-search`} className="block text-sm font-semibold text-slate-900">Search Submissions</label>
         <div className="relative">
           <TextInput
             id={`${id}-search`}
@@ -72,7 +72,7 @@ export function AdminFormsFilter() {
       </div>
 
       <div className="w-full md:w-56 space-y-1.5">
-        <label htmlFor={`${id}-type`} className="text-sm font-semibold text-slate-900">Form Type</label>
+        <label htmlFor={`${id}-type`} className="block text-sm font-semibold text-slate-900">Form Type</label>
         <SelectInput
           id={`${id}-type`}
           value={formType}
@@ -93,7 +93,7 @@ export function AdminFormsFilter() {
       </div>
 
       <div className="w-full md:w-48 space-y-1.5">
-        <label htmlFor={`${id}-status`} className="text-sm font-semibold text-slate-900">Status</label>
+        <label htmlFor={`${id}-status`} className="block text-sm font-semibold text-slate-900">Status</label>
         <SelectInput
           id={`${id}-status`}
           value={status}

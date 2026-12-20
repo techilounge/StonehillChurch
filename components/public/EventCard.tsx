@@ -44,7 +44,7 @@ export function EventCard({ event }: EventCardProps) {
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+      className="group block rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
     >
       <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-300">
         <div className="relative h-48 w-full bg-slate-50 overflow-hidden">
@@ -64,14 +64,14 @@ export function EventCard({ event }: EventCardProps) {
           )}
           {/* Date Badge */}
           {badge && (
-            <div className="absolute top-4 left-4 bg-white/95 backdrop-blur rounded-xl shadow-sm flex flex-col items-center justify-center w-14 h-16 text-center border border-slate-200/50">
+            <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm rounded-xl shadow-xs flex flex-col items-center justify-center w-14 h-16 text-center border border-slate-200/50">
               <span className="text-xs font-bold text-stonehill-primary leading-none uppercase">{badge?.month}</span>
               <span className="text-xl font-bold text-slate-900 leading-none mt-1">{badge?.day}</span>
             </div>
           )}
         </div>
 
-        <CardContent className="p-5 flex flex-col flex-grow">
+        <CardContent className="p-5 flex flex-col grow">
           <h3 className="text-xl font-bold font-display text-slate-900 mb-3 line-clamp-2 group-hover:text-stonehill-primary transition-colors">
             {event.title}
           </h3>

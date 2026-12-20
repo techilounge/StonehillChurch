@@ -229,7 +229,7 @@ function PageBuilderEditor({
           <div className="max-w-4xl mx-auto space-y-8 pb-32">
             
             {/* Metadata Panel */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
               <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
                 <Settings className="h-4 w-4 text-slate-500" />
                 <h2 className="font-semibold text-slate-900 text-sm">
@@ -240,7 +240,7 @@ function PageBuilderEditor({
                 {module === "ministries" ? (
                   <>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Ministry Name *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Ministry Name *</label>
                       <TextInput 
                         value={formData.name || ""} 
                         onChange={(e) => handleFieldChange("name", e.target.value)} 
@@ -248,7 +248,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">URL Slug *</label>
+                      <label className="block text-sm font-semibold text-slate-900">URL Slug *</label>
                       <TextInput 
                         value={formData.slug || ""} 
                         onChange={(e) => handleFieldChange("slug", e.target.value)} 
@@ -256,7 +256,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Category *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Category *</label>
                       <SelectInput 
                         value={formData.category || ""} 
                         onChange={(e) => handleFieldChange("category", e.target.value as MinistryCategory)}
@@ -274,7 +274,7 @@ function PageBuilderEditor({
                       </SelectInput>
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Status</label>
+                      <label className="block text-sm font-semibold text-slate-900">Status</label>
                       <SelectInput 
                         value={formData.status || "draft"} 
                         onChange={(e) => handleFieldChange("status", e.target.value as ContentStatus)}
@@ -285,7 +285,7 @@ function PageBuilderEditor({
                       </SelectInput>
                     </div>
                     <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-sm font-semibold text-slate-900">Short Description *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Short Description *</label>
                       <TextArea
                         value={formData.shortDescription || ""}
                         onChange={(e) => handleFieldChange("shortDescription", e.target.value)}
@@ -294,7 +294,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Leader Name *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Leader Name *</label>
                       <TextInput 
                         value={formData.leaderName || ""} 
                         onChange={(e) => handleFieldChange("leaderName", e.target.value)} 
@@ -302,7 +302,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Leader Email *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Leader Email *</label>
                       <TextInput 
                         value={formData.leaderEmail || ""} 
                         type="email"
@@ -311,7 +311,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Meeting Time</label>
+                      <label className="block text-sm font-semibold text-slate-900">Meeting Time</label>
                       <TextInput 
                         value={formData.meetingTime || ""} 
                         onChange={(e) => handleFieldChange("meetingTime", e.target.value)} 
@@ -319,7 +319,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Sort Order *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Sort Order *</label>
                       <TextInput 
                         value={formData.sortOrder ?? ""} 
                         type="number"
@@ -328,7 +328,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Button Label *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Button Label *</label>
                       <TextInput 
                         value={formData.ctaLabel || ""} 
                         onChange={(e) => handleFieldChange("ctaLabel", e.target.value)} 
@@ -336,7 +336,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Button URL *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Button URL *</label>
                       <TextInput 
                         value={formData.ctaHref || ""} 
                         onChange={(e) => handleFieldChange("ctaHref", e.target.value)} 
@@ -344,7 +344,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Image URL *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Image URL *</label>
                       <TextInput 
                         value={formData.imageUrl || ""} 
                         onChange={(e) => handleFieldChange("imageUrl", e.target.value)} 
@@ -352,7 +352,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Image Alt Text *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Image Alt Text *</label>
                       <TextInput 
                         value={formData.imageAlt || ""} 
                         onChange={(e) => handleFieldChange("imageAlt", e.target.value)} 
@@ -360,7 +360,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">SEO Title</label>
+                      <label className="block text-sm font-semibold text-slate-900">SEO Title</label>
                       <TextInput 
                         value={formData.seoTitle || ""} 
                         onChange={(e) => handleFieldChange("seoTitle", e.target.value)} 
@@ -368,7 +368,7 @@ function PageBuilderEditor({
                       <CharCounter value={formData.seoTitle || ""} limit={70} />
                     </div>
                     <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-sm font-semibold text-slate-900">SEO Description</label>
+                      <label className="block text-sm font-semibold text-slate-900">SEO Description</label>
                       <TextArea 
                         value={formData.seoDescription || ""} 
                         onChange={(e) => handleFieldChange("seoDescription", e.target.value)} 
@@ -382,7 +382,7 @@ function PageBuilderEditor({
                           type="checkbox"
                           checked={!!formData.openInNewTab}
                           onChange={(e) => handleFieldChange("openInNewTab", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                          className="h-4 w-4 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
                         />
                         Open CTA in New Tab
                       </label>
@@ -391,7 +391,7 @@ function PageBuilderEditor({
                           type="checkbox"
                           checked={!!formData.featured}
                           onChange={(e) => handleFieldChange("featured", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                          className="h-4 w-4 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
                         />
                         Mark as Featured
                       </label>
@@ -400,7 +400,7 @@ function PageBuilderEditor({
                 ) : (
                   <>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Page Title *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Page Title *</label>
                       <TextInput 
                         value={formData.title || ""} 
                         onChange={(e) => handleFieldChange("title", e.target.value)} 
@@ -408,7 +408,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">URL Slug *</label>
+                      <label className="block text-sm font-semibold text-slate-900">URL Slug *</label>
                       <TextInput 
                         value={formData.slug || ""} 
                         onChange={(e) => handleFieldChange("slug", e.target.value)} 
@@ -416,7 +416,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">SEO Title</label>
+                      <label className="block text-sm font-semibold text-slate-900">SEO Title</label>
                       <TextInput
                         value={formData.seoTitle || ""}
                         onChange={(e) => handleFieldChange("seoTitle", e.target.value)}
@@ -424,7 +424,7 @@ function PageBuilderEditor({
                       <CharCounter value={formData.seoTitle || ""} limit={70} />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-sm font-semibold text-slate-900">Status</label>
+                      <label className="block text-sm font-semibold text-slate-900">Status</label>
                       <SelectInput 
                         value={formData.status || "draft"} 
                         onChange={(e) => handleFieldChange("status", e.target.value as ContentStatus)}
@@ -435,7 +435,7 @@ function PageBuilderEditor({
                       </SelectInput>
                     </div>
                     <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-sm font-semibold text-slate-900">SEO Description</label>
+                      <label className="block text-sm font-semibold text-slate-900">SEO Description</label>
                       <TextArea
                         value={formData.seoDescription || ""}
                         onChange={(e) => handleFieldChange("seoDescription", e.target.value)}
@@ -449,7 +449,7 @@ function PageBuilderEditor({
                           type="checkbox"
                           checked={!!formData.heroEnabled}
                           onChange={(e) => handleFieldChange("heroEnabled", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                          className="h-4 w-4 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
                         />
                         Show page hero banner
                       </label>
@@ -459,7 +459,7 @@ function PageBuilderEditor({
                       {formData.heroEnabled && (
                         <div className="mt-3 ml-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-1.5 md:col-span-2">
-                            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Subtitle (handwritten gold)</label>
+                            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Subtitle (handwritten gold)</label>
                             <TextInput
                               value={formData.heroSubtitle || ""}
                               onChange={(e) => handleFieldChange("heroSubtitle", e.target.value)}
@@ -467,7 +467,7 @@ function PageBuilderEditor({
                             />
                           </div>
                           <div className="space-y-1.5 md:col-span-2">
-                            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Background image URL (optional)</label>
+                            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Background image URL (optional)</label>
                             <TextInput
                               value={formData.heroImageUrl || ""}
                               onChange={(e) => handleFieldChange("heroImageUrl", e.target.value)}
@@ -484,7 +484,7 @@ function PageBuilderEditor({
                           type="checkbox"
                           checked={!!formData.backLinkEnabled}
                           onChange={(e) => handleFieldChange("backLinkEnabled", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                          className="h-4 w-4 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
                         />
                         Show a Back link at the top of the page
                       </label>
@@ -494,7 +494,7 @@ function PageBuilderEditor({
                       {formData.backLinkEnabled && (
                         <div className="mt-3 ml-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Label</label>
+                            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Label</label>
                             <TextInput
                               value={formData.backLinkLabel || ""}
                               onChange={(e) => handleFieldChange("backLinkLabel", e.target.value)}
@@ -502,7 +502,7 @@ function PageBuilderEditor({
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Link URL</label>
+                            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Link URL</label>
                             <TextInput
                               value={formData.backLinkHref || ""}
                               onChange={(e) => handleFieldChange("backLinkHref", e.target.value)}

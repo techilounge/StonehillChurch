@@ -28,14 +28,14 @@ export default async function ChurchBulletinPage() {
       <section className="py-16 md:py-24 overflow-hidden">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           {bulletins.length > 0 ? (
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 md:p-10">
+            <div className="bg-white rounded-3xl shadow-xs border border-slate-200 p-8 md:p-10">
               <h2 className="text-2xl font-bold tracking-tight mb-8 text-stonehill-primary border-b border-slate-200 pb-4">Recent Bulletins</h2>
               
               <div className="space-y-6">
                 {bulletins.map((bulletin) => (
                   <div key={bulletin.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 bg-slate-50 rounded-2xl border border-slate-200 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                     <div className="flex items-start gap-4 mb-4 sm:mb-0">
-                      <div className="bg-white p-3 rounded-full text-stonehill-primary ring-1 ring-slate-200 shadow-sm shrink-0">
+                      <div className="bg-white p-3 rounded-full text-stonehill-primary ring-1 ring-slate-200 shadow-xs shrink-0">
                         <FileText className="w-6 h-6" />
                       </div>
                       <div>
@@ -55,7 +55,7 @@ export default async function ChurchBulletinPage() {
                           href={bulletin.fileUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-stonehill-accent/20 text-slate-900 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors shadow-sm"
+                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-stonehill-accent/20 text-slate-900 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors shadow-xs"
                         >
                           <Download className="w-4 h-4" />
                           Download
@@ -66,7 +66,7 @@ export default async function ChurchBulletinPage() {
                           href={bulletin.externalUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-stonehill-accent/20 text-slate-900 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors shadow-sm"
+                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-stonehill-accent/20 text-slate-900 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors shadow-xs"
                         >
                           <ExternalLink className="w-4 h-4" />
                           View
@@ -78,7 +78,7 @@ export default async function ChurchBulletinPage() {
               </div>
             </div>
           ) : (
-            <div className="text-center py-16 bg-white rounded-3xl shadow-sm border border-slate-200 px-4">
+            <div className="text-center py-16 bg-white rounded-3xl shadow-xs border border-slate-200 px-4">
               <div className="w-20 h-20 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mx-auto mb-6">
                 <FileText className="w-10 h-10" />
               </div>

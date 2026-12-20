@@ -80,7 +80,7 @@ export default async function AboutPage() {
             </Link>
           </div>
           {pageContent ? (
-            <div className="bg-white rounded-3xl shadow-sm p-8 md:p-12 border border-slate-200">
+            <div className="bg-white rounded-3xl shadow-xs p-8 md:p-12 border border-slate-200">
               <div
                 className="prose prose-lg max-w-none prose-headings:text-stonehill-primary prose-h2:text-3xl prose-p:text-slate-900/80 prose-a:text-stonehill-accent hover:prose-a:text-stonehill-accent/80 leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(formatPageContent(pageContent.content)) }}
@@ -98,7 +98,7 @@ export default async function AboutPage() {
 
               {/* Mission & Story Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200 shadow-xs">
                   <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-6">
                     <BookOpen className="w-6 h-6" />
                   </div>
@@ -108,7 +108,7 @@ export default async function AboutPage() {
                   </p>
                 </div>
 
-                <div className="bg-stonehill-primary p-8 rounded-2xl shadow-sm text-white">
+                <div className="bg-stonehill-primary p-8 rounded-2xl shadow-xs text-white">
                   <div className="w-12 h-12 bg-white/20 text-white rounded-full flex items-center justify-center mb-6">
                     <Heart className="w-6 h-6" />
                   </div>
@@ -120,7 +120,7 @@ export default async function AboutPage() {
               </div>
 
               {/* Multicultural Identity */}
-              <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center gap-12">
+              <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center gap-12">
                 <div className="flex-1">
                   <div className="w-16 h-16 bg-stonehill-accent/20 text-stonehill-accent rounded-full flex items-center justify-center mb-6">
                     <Globe className="w-8 h-8" />

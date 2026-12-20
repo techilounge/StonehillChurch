@@ -113,7 +113,7 @@ export default async function ContactPage() {
             </div>
 
             {/* Contact Form */}
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+            <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200">
               <h2 className="text-2xl font-bold tracking-tight mb-6 text-stonehill-primary border-b border-slate-200 pb-4">Send a Message</h2>
               <div className="mt-6">
                 <ContactForm />

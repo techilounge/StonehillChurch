@@ -168,7 +168,7 @@ function FloatingIcon({
       <button
         ref={triggerRef}
         type="button"
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 hover:text-stonehill-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-1 motion-safe:transition-colors"
+        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 hover:text-stonehill-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-1 motion-safe:transition-colors"
         aria-label={ariaLabel}
         aria-describedby={kind === "tooltip" && open ? id : undefined}
         aria-expanded={kind === "popover" ? open : undefined}

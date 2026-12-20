@@ -421,8 +421,8 @@ function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: s
         </div>
       </div>
       {title && (
-        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-          <h4 className="text-white text-base font-medium drop-shadow-sm font-sans truncate">{title}</h4>
+        <div className="absolute bottom-0 inset-x-0 bg-linear-to-t from-black/80 to-transparent p-4">
+          <h4 className="text-white text-base font-medium drop-shadow-xs font-sans truncate">{title}</h4>
         </div>
       )}
     </div>
@@ -534,11 +534,11 @@ function BlockRenderer({ block }: { block: PageBlock }) {
                   key={col.id || colIdx}
                   data-pb-id={col.id}
                   style={colStyle}
-                  className={`flex-grow flex flex-col md:w-auto ${
+                  className={`grow flex flex-col md:w-auto ${
                     isResponsive ? "responsive-col w-full md:flex-none" : "flex-none"
                   }`}
                 >
-                  <div className="space-y-3 flex-grow">
+                  <div className="space-y-3 grow">
                     {col.blocks?.map((nestedBlock: PageBlock, nestedIdx: number) => (
                       <BlockRenderer key={nestedBlock.id || nestedIdx} block={nestedBlock} />
                     ))}
@@ -609,7 +609,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               )}
             </>
           ) : (
-            <div className="w-full h-48 bg-slate-100 rounded flex items-center justify-center text-slate-400">
+            <div className="w-full h-48 bg-slate-100 rounded-sm flex items-center justify-center text-slate-400">
               No Image
             </div>
           )}
@@ -708,7 +708,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               {content?.text || "Compelling description to encourage users to click the button below."}
             </p>
           </div>
-          <div className="relative flex-shrink-0">
+          <div className="relative shrink-0">
             <Button
               variant={!safeBgImg && isLight ? "default" : "outline"}
               className={safeBgImg || !isLight ? "bg-white text-stonehill-primary hover:bg-slate-100 border-none" : ""}
@@ -808,7 +808,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
       return (
         <div style={inlineStyles} className={`flex items-start gap-4 ${textAlignClass}`}>
           {(safeIconUrl || content?.icon) && (
-            <div className="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
+            <div className="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-xs">
               {safeIconUrl ? (
                 <img src={safeIconUrl} alt="" className="w-6 h-6 object-contain" />
               ) : (
@@ -847,7 +847,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
       const fitVal = content?.objectFit || "cover";
       const cornerCss = sanitizeCornerRadius(content?.cornerRadius);
       const shadowClass =
-        content?.shadowSize === "sm" ? "shadow-sm" :
+        content?.shadowSize === "sm" ? "shadow-xs" :
         content?.shadowSize === "md" ? "shadow-md" :
         content?.shadowSize === "lg" ? "shadow-lg" : "";
       const wrapperStyle: React.CSSProperties = {
@@ -913,7 +913,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
       const heightPx = typeof content?.height === "number" ? Math.max(150, Math.min(1200, content.height)) : 400;
       const fullWidth = !!content?.fullWidth;
       return (
-        <div style={inlineStyles} className={fullWidth ? "w-screen relative left-1/2 right-1/2 -mx-[50vw]" : "w-full"}>
+        <div style={inlineStyles} className={fullWidth ? "w-screen relative left-1/2 right-1/2 mx-[-50vw]" : "w-full"}>
           <iframe
             src={content.embedUrl}
             title="Google Map"
@@ -961,7 +961,7 @@ function GalleryBlock({ images, content, inlineStyles }: {
                 loading="lazy"
               />
               {img.caption && (
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 to-transparent text-white text-sm p-3">
+                <div className="absolute bottom-0 inset-x-0 bg-linear-to-t from-black/70 to-transparent text-white text-sm p-3">
                   {img.caption}
                 </div>
               )}
@@ -972,7 +972,7 @@ function GalleryBlock({ images, content, inlineStyles }: {
               key={i}
               type="button"
               onClick={() => setOpenIndex(i)}
-              className="block w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent rounded-lg"
+              className="block w-full cursor-zoom-in focus:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent rounded-lg"
               aria-label={`Open image ${i + 1}${img.alt ? `: ${img.alt}` : ""}`}
             >
               {tile}
@@ -1224,7 +1224,7 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
           {cells.map((c) => (
             <div
               key={c.label}
-              className="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-sm"
+              className="bg-white border border-slate-200 rounded-xl px-4 py-3 min-w-[80px] text-center shadow-xs"
             >
               <div className="text-3xl md:text-4xl font-bold tabular-nums" style={{ color: accent }}>
                 {pad(c.value)}

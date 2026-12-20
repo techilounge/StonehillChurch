@@ -570,7 +570,7 @@ function BlockInspector({
   return (
     <>
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Block Type</label>
+        <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Block Type</label>
         <div className="text-sm font-medium capitalize">{block.type}</div>
       </div>
 
@@ -597,7 +597,7 @@ function BlockInspector({
       {block.type === "heading" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Text</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Text</label>
             <TextInput 
               value={block.content.text || ""} 
               onChange={(e) => onChange({ content: { ...block.content, text: e.target.value } })}
@@ -607,7 +607,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Level</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Level</label>
             <SelectInput 
               value={block.content.level || "h2"} 
               onChange={(e) => onChange({ content: { ...block.content, level: optionValue<NonNullable<HeadingLevel>>(e) } })}
@@ -625,7 +625,7 @@ function BlockInspector({
 
       {block.type === "paragraph" && (
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Text</label>
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Text</label>
           <TextArea 
             value={block.content.text || ""} 
             onChange={(e) => onChange({ content: { ...block.content, text: e.target.value } })}
@@ -640,7 +640,7 @@ function BlockInspector({
       {block.type === "button" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Label</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Label</label>
             <TextInput 
               value={block.content.label || block.content.text || ""} 
               onChange={(e) => onChange({ content: { ...block.content, label: e.target.value, text: e.target.value } })}
@@ -650,7 +650,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">URL</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">URL</label>
             <TextInput 
               value={block.content.url || ""} 
               onChange={(e) => onChange({ content: { ...block.content, url: e.target.value } })}
@@ -663,7 +663,7 @@ function BlockInspector({
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Variant</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Variant</label>
             <SelectInput
               value={block.content.variant || "primary"}
               onChange={(e) => onChange({ content: { ...block.content, variant: e.target.value } })}
@@ -678,7 +678,7 @@ function BlockInspector({
               type="checkbox"
               checked={!!block.content.openInNewTab}
               onChange={(e) => onChange({ content: { ...block.content, openInNewTab: e.target.checked } })}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+              className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
             />
             Open in new tab
           </label>
@@ -717,7 +717,7 @@ function BlockInspector({
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Alt Text</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Alt Text</label>
             <TextInput 
               value={block.content.alt || ""} 
               onChange={(e) => onChange({ content: { ...block.content, alt: e.target.value } })}
@@ -728,7 +728,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Caption</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Caption</label>
             <TextInput
               value={block.content.caption || ""}
               onChange={(e) => onChange({ content: { ...block.content, caption: e.target.value } })}
@@ -785,7 +785,7 @@ function BlockInspector({
 
       {block.type === "spacer" && (
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Height</label>
+          <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Height</label>
           <SelectInput 
             value={block.content.height || "h-8"} 
             onChange={(e) => onChange({ content: { ...block.content, height: e.target.value } })}
@@ -801,7 +801,7 @@ function BlockInspector({
       {block.type === "video" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Video Title</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Video Title</label>
             <TextInput 
               value={block.content.title || ""} 
               onChange={(e) => onChange({ content: { ...block.content, title: e.target.value } })}
@@ -812,7 +812,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">YouTube URL</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">YouTube URL</label>
             <TextInput 
               value={block.content.url || ""} 
               onChange={(e) => onChange({ content: { ...block.content, url: e.target.value } })}
@@ -856,7 +856,7 @@ function BlockInspector({
       {block.type === "card" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
             <TextInput 
               value={block.content.title || ""} 
               onChange={(e) => onChange({ content: { ...block.content, title: e.target.value } })}
@@ -866,14 +866,14 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Subtitle</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Subtitle</label>
             <TextInput 
               value={block.content.subtitle || ""} 
               onChange={(e) => onChange({ content: { ...block.content, subtitle: e.target.value } })}
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Description</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Description</label>
             <TextArea 
               value={block.content.description || block.content.text || ""} 
               onChange={(e) => onChange({ content: { ...block.content, description: e.target.value, text: e.target.value } })}
@@ -881,7 +881,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Image URL</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Image URL</label>
             <div className="flex gap-2">
               <TextInput 
                 value={block.content.imageUrl || ""} 
@@ -904,7 +904,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Image Alt Text</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Image Alt Text</label>
             <TextInput 
               value={block.content.imageAlt || ""} 
               onChange={(e) => onChange({ content: { ...block.content, imageAlt: e.target.value } })}
@@ -912,7 +912,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Button Label</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Button Label</label>
             <TextInput 
               value={block.content.buttonLabel || block.content.buttonText || ""} 
               onChange={(e) => onChange({ content: { ...block.content, buttonLabel: e.target.value, buttonText: e.target.value } })}
@@ -922,7 +922,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Button URL</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Button URL</label>
             <TextInput 
               value={block.content.buttonUrl || ""} 
               onChange={(e) => onChange({ content: { ...block.content, buttonUrl: e.target.value } })}
@@ -938,7 +938,7 @@ function BlockInspector({
       {block.type === "iconText" && (
         <>
           <div className="space-y-1.5">
-            <label htmlFor={`${block.id}-icon`} className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji)</label>
+            <label htmlFor={`${block.id}-icon`} className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji)</label>
             <TextInput 
               id={`${block.id}-icon`}
               value={block.content.icon || ""} 
@@ -948,7 +948,7 @@ function BlockInspector({
             <p className="text-xs text-slate-500">Paste an emoji (Windows: Win + . ; Mac: Ctrl + Cmd + Space). An icon image, if set, is shown instead.</p>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Image URL</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Image URL</label>
             <div className="flex gap-2">
               <TextInput 
                 value={block.content.iconUrl || ""} 
@@ -968,14 +968,14 @@ function BlockInspector({
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
             <TextInput 
               value={block.content.title || ""} 
               onChange={(e) => onChange({ content: { ...block.content, title: e.target.value } })}
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Description</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Description</label>
             <TextArea 
               value={block.content.description || block.content.text || ""} 
               onChange={(e) => onChange({ content: { ...block.content, description: e.target.value, text: e.target.value } })}
@@ -1001,7 +1001,7 @@ function BlockInspector({
           {block.content.variant === "image" ? (
             <>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Image</label>
+                <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Image</label>
                 <div className="flex gap-2">
                   <TextInput
                     value={block.content.iconUrl || ""}
@@ -1018,7 +1018,7 @@ function BlockInspector({
                 )}
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Alt Text</label>
+                <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Alt Text</label>
                 <TextInput
                   value={block.content.alt || ""}
                   onChange={(e) => onChange({ content: { ...block.content, alt: e.target.value } })}
@@ -1029,7 +1029,7 @@ function BlockInspector({
           ) : (
             <>
               <div className="space-y-1.5">
-                <label htmlFor={`${block.id}-icon`} className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji or a letter)</label>
+                <label htmlFor={`${block.id}-icon`} className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji or a letter)</label>
                 <TextInput
                   id={`${block.id}-icon`}
                   value={block.content.icon || ""}
@@ -1039,7 +1039,7 @@ function BlockInspector({
                 <p className="text-xs text-slate-500">Paste an emoji (Windows: Win + . ; Mac: Ctrl + Cmd + Space). An icon image, if set, is shown instead.</p>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Image (optional)</label>
+                <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Image (optional)</label>
                 <div className="flex gap-2">
                   <TextInput
                     value={block.content.iconUrl || ""}
@@ -1057,7 +1057,7 @@ function BlockInspector({
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
             <TextInput
               value={block.content.title || ""}
               onChange={(e) => onChange({ content: { ...block.content, title: e.target.value } })}
@@ -1078,7 +1078,7 @@ function BlockInspector({
             </SelectInput>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Description</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Description</label>
             <TextArea
               value={block.content.description || ""}
               onChange={(e) => onChange({ content: { ...block.content, description: e.target.value } })}
@@ -1086,7 +1086,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Alignment</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Alignment</label>
             <SelectInput
               value={block.content.alignment || "center"}
               onChange={(e) => onChange({ content: { ...block.content, alignment: optionValue<NonNullable<IconBoxContent["alignment"]>>(e) } })}
@@ -1097,7 +1097,7 @@ function BlockInspector({
             </SelectInput>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Link URL (optional)</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Link URL (optional)</label>
             <TextInput
               value={block.content.url || ""}
               onChange={(e) => onChange({ content: { ...block.content, url: e.target.value } })}
@@ -1112,7 +1112,7 @@ function BlockInspector({
                   type="checkbox"
                   checked={!!block.content.openInNewTab}
                   onChange={(e) => onChange({ content: { ...block.content, openInNewTab: e.target.checked } })}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                  className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
                 />
                 Open in new tab
               </label>
@@ -1124,7 +1124,7 @@ function BlockInspector({
 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Width</span>
+                <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Width</span>
                 <TextInput
                   value={block.content.imageWidth || ""}
                   onChange={(e) => onChange({ content: { ...block.content, imageWidth: e.target.value } })}
@@ -1132,7 +1132,7 @@ function BlockInspector({
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Height</span>
+                <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Height</span>
                 <TextInput
                   value={block.content.lockAspectRatio === true ? "auto" : (block.content.imageHeight || "")}
                   onChange={(e) => onChange({ content: { ...block.content, imageHeight: e.target.value } })}
@@ -1154,7 +1154,7 @@ function BlockInspector({
                     ...(e.target.checked ? { imageHeight: undefined } : {}),
                   },
                 })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Maintain aspect ratio (lock height to image's natural ratio)
             </label>
@@ -1198,14 +1198,14 @@ function BlockInspector({
                   type="checkbox"
                   checked={!!block.content.border}
                   onChange={(e) => onChange({ content: { ...block.content, border: e.target.checked } })}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                  className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
                 />
                 Show border
               </label>
               {block.content.border && (
                 <>
                   <div className="space-y-1.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Color</span>
+                    <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Color</span>
                     <div className="flex flex-wrap gap-2">
                       {[
                         { value: "#e7ab10", label: "Gold (Accent)" },
@@ -1232,7 +1232,7 @@ function BlockInspector({
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Width (px)</span>
+                    <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Width (px)</span>
                     <TextInput
                       type="number"
                       value={typeof block.content.borderWidth === "number" ? String(block.content.borderWidth) : ""}
@@ -1272,7 +1272,7 @@ function BlockInspector({
             </p>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Height (px)</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Height (px)</label>
             <TextInput
               type="number"
               value={typeof block.content.height === "number" ? String(block.content.height) : ""}
@@ -1286,7 +1286,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={!!block.content.fullWidth}
                 onChange={(e) => onChange({ content: { ...block.content, fullWidth: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Full width (break out of the centered content container)
             </label>
@@ -1304,11 +1304,11 @@ function BlockInspector({
         return (
           <>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Images ({images.length})</label>
+              <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Images ({images.length})</label>
               <div className="space-y-2">
                 {images.map((img, i) => (
                   <div key={i} className="flex gap-2 p-2 border border-slate-200 rounded-md bg-slate-50">
-                    <div className="w-12 h-12 shrink-0 bg-slate-200 rounded overflow-hidden flex items-center justify-center">
+                    <div className="w-12 h-12 shrink-0 bg-slate-200 rounded-sm overflow-hidden flex items-center justify-center">
                       {img.url ? (
                         <img src={img.url} alt={img.alt || ""} className="w-full h-full object-cover" />
                       ) : (
@@ -1344,7 +1344,7 @@ function BlockInspector({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Columns</label>
+              <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Columns</label>
               <SelectInput
                 value={String(block.content.columns || 3)}
                 onChange={(e) => onChange({ content: { ...block.content, columns: Number(e.target.value) } })}
@@ -1355,7 +1355,7 @@ function BlockInspector({
               </SelectInput>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Spacing (gutter)</label>
+              <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Spacing (gutter)</label>
               <SelectInput
                 value={block.content.gutter || "md"}
                 onChange={(e) => onChange({ content: { ...block.content, gutter: optionValue<NonNullable<GalleryContent["gutter"]>>(e) } })}
@@ -1370,7 +1370,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={block.content.rounded !== false}
                 onChange={(e) => onChange({ content: { ...block.content, rounded: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Rounded corners
             </label>
@@ -1379,7 +1379,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={!!block.content.lightbox}
                 onChange={(e) => onChange({ content: { ...block.content, lightbox: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Open full-size image in lightbox on click
             </label>
@@ -1396,11 +1396,11 @@ function BlockInspector({
         return (
           <>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Slides ({images.length})</label>
+              <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Slides ({images.length})</label>
               <div className="space-y-2">
                 {images.map((img, i) => (
                   <div key={i} className="flex gap-2 p-2 border border-slate-200 rounded-md bg-slate-50">
-                    <div className="w-12 h-12 shrink-0 bg-slate-200 rounded overflow-hidden">
+                    <div className="w-12 h-12 shrink-0 bg-slate-200 rounded-sm overflow-hidden">
                       {img.url ? (
                         <img src={img.url} alt={img.alt || ""} className="w-full h-full object-cover" />
                       ) : null}
@@ -1437,7 +1437,7 @@ function BlockInspector({
               </SelectInput>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Height (px)</label>
+              <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Height (px)</label>
               <TextInput
                 type="number"
                 value={typeof block.content.height === "number" ? String(block.content.height) : ""}
@@ -1450,13 +1450,13 @@ function BlockInspector({
                 type="checkbox"
                 checked={block.content.autoplay !== false}
                 onChange={(e) => onChange({ content: { ...block.content, autoplay: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Autoplay
             </label>
             {block.content.autoplay !== false && (
               <div className="space-y-1.5 ml-6">
-                <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Autoplay speed (ms)</label>
+                <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Autoplay speed (ms)</label>
                 <TextInput
                   type="number"
                   value={typeof block.content.autoplaySpeedMs === "number" ? String(block.content.autoplaySpeedMs) : ""}
@@ -1470,7 +1470,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={block.content.showArrows !== false}
                 onChange={(e) => onChange({ content: { ...block.content, showArrows: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Show navigation arrows
             </label>
@@ -1479,7 +1479,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={block.content.showDots !== false}
                 onChange={(e) => onChange({ content: { ...block.content, showDots: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Show pagination dots
             </label>
@@ -1488,7 +1488,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={block.content.rounded !== false}
                 onChange={(e) => onChange({ content: { ...block.content, rounded: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Rounded corners
             </label>
@@ -1497,7 +1497,7 @@ function BlockInspector({
                 type="checkbox"
                 checked={!!block.content.shadow}
                 onChange={(e) => onChange({ content: { ...block.content, shadow: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Drop shadow
             </label>
@@ -1508,7 +1508,7 @@ function BlockInspector({
       {block.type === "countdown" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Target date &amp; time</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Target date &amp; time</label>
             <TextInput
               type="datetime-local"
               value={(() => {
@@ -1524,7 +1524,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Label (optional)</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Label (optional)</label>
             <TextInput
               value={block.content.label || ""}
               onChange={(e) => onChange({ content: { ...block.content, label: e.target.value } })}
@@ -1532,7 +1532,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Style</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Style</label>
             <SelectInput
               value={block.content.style || "boxed"}
               onChange={(e) => onChange({ content: { ...block.content, style: optionValue<NonNullable<CountdownContent["style"]>>(e) } })}
@@ -1542,7 +1542,7 @@ function BlockInspector({
             </SelectInput>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Alignment</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Alignment</label>
             <SelectInput
               value={block.content.alignment || "center"}
               onChange={(e) => onChange({ content: { ...block.content, alignment: optionValue<NonNullable<CountdownContent["alignment"]>>(e) } })}
@@ -1553,7 +1553,7 @@ function BlockInspector({
             </SelectInput>
           </div>
           <div className="space-y-1.5">
-            <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Accent Color</span>
+            <span className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Accent Color</span>
             <div className="flex flex-wrap gap-2">
               {[
                 { value: "#e7ab10", label: "Gold (Accent)" },
@@ -1582,7 +1582,7 @@ function BlockInspector({
       {block.type === "cta" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Subheading (optional)</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Subheading (optional)</label>
             <TextInput
               value={block.content.subheading || ""}
               onChange={(e) => onChange({ content: { ...block.content, subheading: e.target.value } })}
@@ -1590,7 +1590,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Title</label>
             <TextInput
               value={block.content.title || ""}
               onChange={(e) => onChange({ content: { ...block.content, title: e.target.value } })}
@@ -1600,7 +1600,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Description Text</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Description Text</label>
             <TextArea
               value={block.content.text || ""}
               onChange={(e) => onChange({ content: { ...block.content, text: e.target.value } })}
@@ -1608,7 +1608,7 @@ function BlockInspector({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Button Label</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Button Label</label>
             <TextInput 
               value={block.content.buttonLabel || block.content.buttonText || ""} 
               onChange={(e) => onChange({ content: { ...block.content, buttonLabel: e.target.value, buttonText: e.target.value } })}
@@ -1618,7 +1618,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Button URL</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Button URL</label>
             <TextInput 
               value={block.content.buttonUrl || ""} 
               onChange={(e) => onChange({ content: { ...block.content, buttonUrl: e.target.value } })}
@@ -1660,7 +1660,7 @@ function BlockInspector({
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Padding</label>
+            <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Padding</label>
             <SelectInput
               value={block.content.padding || "medium"}
               onChange={(e) => onChange({ content: { ...block.content, padding: optionValue<NonNullable<CtaContent["padding"]>>(e) } })}
@@ -1686,7 +1686,7 @@ function BlockInspector({
                   type="button"
                   onClick={() => handleAddNestedColumn(sectionId, block.id)}
                   disabled={cols.length >= 4}
-                  className="px-2 py-1 text-xs font-semibold bg-stonehill-accent hover:bg-stonehill-accent/90 text-white rounded transition-colors disabled:opacity-50"
+                  className="px-2 py-1 text-xs font-semibold bg-stonehill-accent hover:bg-stonehill-accent/90 text-white rounded-sm transition-colors disabled:opacity-50"
                 >
                   + Add Column
                 </button>
@@ -1711,7 +1711,7 @@ function BlockInspector({
                         )}
                       </div>
                       <div className="space-y-1">
-                        <span className="text-[10px] uppercase font-bold text-slate-400">Width</span>
+                        <span className="block text-[10px] uppercase font-bold text-slate-400">Width</span>
                         <TextInput
                           value={col.width || ""}
                           onChange={(e) => {
@@ -1884,7 +1884,7 @@ function CornerRadiusControl({
 
   const cornerField = (key: "tl" | "tr" | "br" | "bl", labelText: string) => (
     <div className="space-y-1">
-      <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">{labelText}</span>
+      <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">{labelText}</span>
       <TextInput value={cornerVal(key)} onChange={(e) => setCorner(key, e.target.value)} placeholder="0" />
     </div>
   );
@@ -1897,7 +1897,7 @@ function CornerRadiusControl({
           type="checkbox"
           checked={linked}
           onChange={(e) => toggleLinked(e.target.checked)}
-          className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+          className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
         />
         Link all corners
       </label>
@@ -1992,7 +1992,7 @@ function ButtonPaddingControl({
 
   const paddingField = (key: "top" | "right" | "bottom" | "left", labelText: string) => (
     <div className="space-y-1">
-      <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">{labelText}</span>
+      <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">{labelText}</span>
       <TextInput
         value={pad[key] ?? ""}
         placeholder={defaultPadding[key]}
@@ -2014,7 +2014,7 @@ function ButtonPaddingControl({
           type="checkbox"
           checked={linked}
           onChange={(e) => toggleLinked(e.target.checked)}
-          className="h-3.5 w-3.5 rounded border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+          className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
         />
         Link padding
       </label>

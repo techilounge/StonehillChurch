@@ -139,7 +139,7 @@ export function FocalPointPicker({
           <div className="w-full h-44 border border-slate-200 bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden p-2">
             {display.cssAspectRatio ? (
               <div
-                className="relative h-full max-w-full overflow-hidden rounded shadow-sm bg-slate-200"
+                className="relative h-full max-w-full overflow-hidden rounded-sm shadow-xs bg-slate-200"
                 style={{ aspectRatio: display.cssAspectRatio }}
                 data-testid="crop-preview"
               >
@@ -158,7 +158,7 @@ export function FocalPointPicker({
                 src={imageUrl}
                 alt="Crop preview"
                 data-testid="crop-preview"
-                className="max-h-full max-w-full rounded shadow-sm object-contain"
+                className="max-h-full max-w-full rounded-sm shadow-xs object-contain"
               />
             )}
           </div>
@@ -172,7 +172,7 @@ export function FocalPointPicker({
 
       {/* Aspect Ratio Selector */}
       <div className="space-y-1.5 pt-2 border-t border-slate-100">
-        <label className="text-xs font-semibold text-slate-800">Aspect Ratio Override</label>
+        <label className="block text-xs font-semibold text-slate-800">Aspect Ratio Override</label>
         <SelectInput
           value={aspectRatio}
           onChange={(e) => onChange({ aspectRatio: e.target.value })}

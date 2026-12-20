@@ -206,8 +206,8 @@ export function BuilderCanvas() {
         <div className="space-y-4">
           {builderData.sections.map((section) => (
             <div key={section.id} className="bg-white border border-slate-200 rounded-xl p-6 animate-pulse">
-              <div className="h-4 bg-slate-100 rounded w-24 mb-4" />
-              <div className="h-24 bg-slate-50 rounded" />
+              <div className="h-4 bg-slate-100 rounded-sm w-24 mb-4" />
+              <div className="h-24 bg-slate-50 rounded-sm" />
             </div>
           ))}
         </div>

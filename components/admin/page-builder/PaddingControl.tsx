@@ -121,7 +121,7 @@ export function PaddingControl({
             onClick={resetAll}
             title="Reset padding"
             aria-label="Reset padding"
-            className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-200 text-slate-500 hover:border-slate-300"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-slate-200 text-slate-500 hover:border-slate-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

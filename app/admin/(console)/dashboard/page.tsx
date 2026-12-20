@@ -127,7 +127,7 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
 
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Quick Actions */}
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
           <h2 className="text-lg font-semibold text-slate-900">Quick Actions</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {quickActions.map((action) => (
@@ -146,7 +146,7 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
         </section>
 
         {/* Recent Activity */}
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
           <h2 className="text-lg font-semibold text-slate-900">Recent Activity</h2>
           <div className="mt-6 space-y-6">
             {recentActivity.length === 0 ? (
@@ -162,7 +162,7 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
                       <span className="font-normal text-slate-600">
                         {auditActionLabels[entry.action] ?? entry.action}
                       </span>{" "}
-                      <span className="break-words">{entry.targetName || entry.targetId || entry.targetType}</span>
+                      <span className="wrap-break-word">{entry.targetName || entry.targetId || entry.targetType}</span>
                     </p>
                     <p className="text-xs text-slate-500">
                       {new Date(entry.createdAt as string).toLocaleString("en-US", { timeZone: CHURCH_TIME_ZONE })} &middot; {entry.targetType}

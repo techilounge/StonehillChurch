@@ -44,7 +44,7 @@ export default async function OurBeliefsPage() {
         <section className="py-16 md:py-24 bg-white overflow-hidden">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           {pageContent ? (
-            <div className="bg-white rounded-3xl shadow-sm p-8 md:p-12 border border-slate-200">
+            <div className="bg-white rounded-3xl shadow-xs p-8 md:p-12 border border-slate-200">
               <div 
                 className="prose prose-lg max-w-none prose-headings:text-stonehill-primary prose-h2:text-3xl prose-p:text-slate-900/80 prose-a:text-stonehill-accent hover:prose-a:text-stonehill-accent/80 leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(formatPageContent(pageContent.content)) }}
@@ -71,7 +71,7 @@ export default async function OurBeliefsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 
                 {/* God */}
-                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-xs">
                   <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-6">
                     <Cross className="w-6 h-6" />
                   </div>
@@ -82,7 +82,7 @@ export default async function OurBeliefsPage() {
                 </div>
 
                 {/* The Bible */}
-                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-xs">
                   <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-6">
                     <Book className="w-6 h-6" />
                   </div>
@@ -93,7 +93,7 @@ export default async function OurBeliefsPage() {
                 </div>
 
                 {/* The Sabbath */}
-                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-xs">
                   <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-6">
                     <RefreshCcw className="w-6 h-6" />
                   </div>
@@ -104,7 +104,7 @@ export default async function OurBeliefsPage() {
                 </div>
 
                 {/* The Church & Living */}
-                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-xs">
                   <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-6">
                     <HeartHandshake className="w-6 h-6" />
                   </div>

@@ -350,7 +350,7 @@ export function DynamicPopup({ popup }: Props) {
         <button
           type="button"
           onClick={open}
-          className="group inline-flex max-w-full overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+          className="group inline-flex max-w-full overflow-hidden rounded-lg focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
           aria-label={triggerLabel}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -368,7 +368,7 @@ export function DynamicPopup({ popup }: Props) {
         <button
           type="button"
           onClick={open}
-          className="font-sans text-sm font-medium text-stonehill-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+          className="font-sans text-sm font-medium text-stonehill-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
         >
           {triggerLabel}
         </button>
@@ -378,7 +378,7 @@ export function DynamicPopup({ popup }: Props) {
       <button
         type="button"
         onClick={open}
-        className="inline-flex items-center justify-center rounded-full bg-stonehill-primary px-5 py-2.5 font-sans text-sm font-semibold text-white shadow-md motion-safe:transition hover:bg-stonehill-primary/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+        className="inline-flex items-center justify-center rounded-full bg-stonehill-primary px-5 py-2.5 font-sans text-sm font-semibold text-white shadow-md motion-safe:transition hover:bg-stonehill-primary/90 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
       >
         {triggerLabel}
       </button>
@@ -455,7 +455,7 @@ export function DynamicPopup({ popup }: Props) {
                 type="button"
                 onClick={close}
                 aria-label="Close popup"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 motion-safe:transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 motion-safe:transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

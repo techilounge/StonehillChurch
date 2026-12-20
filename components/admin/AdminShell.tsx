@@ -24,7 +24,7 @@ export function AdminShell({
             header that repeat on every admin page. */}
         <a
           href="#admin-main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-stonehill-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-md focus:bg-stonehill-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-hidden focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2"
         >
           Skip to main content
         </a>
@@ -37,7 +37,7 @@ export function AdminShell({
 
         <div className="flex min-h-screen flex-col md:pl-72">
           <AdminHeader onMenuClick={() => setSidebarOpen(true)} />
-          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 py-8 focus:outline-none sm:px-6 lg:px-8">
+          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 py-8 focus:outline-hidden sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl">{children}</div>
           </main>
         </div>

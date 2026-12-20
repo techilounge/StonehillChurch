@@ -11,7 +11,7 @@ type PublicFooterProps = {
 };
 
 const footerLinkClassName =
-  "rounded-sm transition-colors hover:text-stonehill-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
+  "rounded-xs transition-colors hover:text-stonehill-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
 
 function settingString(settings: Record<string, unknown> | undefined, key: string): string {
   const value = settings?.[key];
@@ -102,7 +102,7 @@ export function PublicFooter({ settings, footerMenu }: PublicFooterProps) {
                     key={item.label}
                     href={item.href}
                     aria-label={item.label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-900 transition-colors hover:bg-stonehill-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-900 transition-colors hover:bg-stonehill-accent hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                     {...externalLinkProps(item.href)}
                   >
                     <item.icon className="h-5 w-5" aria-hidden="true" />

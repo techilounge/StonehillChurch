@@ -275,7 +275,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                     onError={() => media.markLoaded(index)}
                   />
                 ) : slide.imageUrl ? null : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-stonehill-primary via-stonehill-primary to-slate-900" />
+                  <div className="absolute inset-0 bg-linear-to-br from-stonehill-primary via-stonehill-primary to-slate-900" />
                 )}
               <div 
                 className="absolute inset-0 z-10" 
@@ -304,7 +304,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                           )}
                         >
                           {isLiveBtn && (
-                            <span className="mr-1.5 inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <span className="mr-1.5 inline-flex items-center gap-1 rounded-sm bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                               <span className="relative flex h-1.5 w-1.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
@@ -326,11 +326,11 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                             buttonVariants({ variant: "outline", size: "lg" }),
                             isLiveBtn
                               ? "bg-red-600 text-white border-red-600 hover:bg-red-700 hover:text-white transition-colors motion-safe:animate-pulse-glow"
-                              : "bg-white/10 text-white border-white/30 backdrop-blur-sm hover:bg-white/20"
+                              : "bg-white/10 text-white border-white/30 backdrop-blur-xs hover:bg-white/20"
                           )}
                         >
                           {isLiveBtn && (
-                            <span className="mr-1.5 inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <span className="mr-1.5 inline-flex items-center gap-1 rounded-sm bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                               <span className="relative flex h-1.5 w-1.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
@@ -355,14 +355,14 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
         <>
           <button
             onClick={scrollPrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 text-white backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/40 disabled:opacity-0"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 text-white backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/40 disabled:opacity-0"
             aria-label="Previous slide"
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
           <button
             onClick={scrollNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 text-white backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/40 disabled:opacity-0"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 text-white backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/40 disabled:opacity-0"
             aria-label="Next slide"
           >
             <ChevronRight className="w-8 h-8" />

@@ -31,7 +31,7 @@ export default function VolunteerPage() {
             </p>
           </div>
           
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+          <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200">
             <VolunteerForm />
           </div>
         </div>

@@ -26,7 +26,7 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
             e.stopPropagation();
             setIsOpen(true);
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-white border border-slate-200 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent transition-colors shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-white border border-slate-200 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent transition-colors shadow-xs"
         >
           <Plus className="h-3 w-3" />
           Add Block
@@ -37,7 +37,7 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
 
   return (
     <div className="mt-4 pt-4 border-t border-slate-200/50 border-dashed animate-in fade-in slide-in-from-top-2 duration-200" onClick={(e) => e.stopPropagation()}>
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-4">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-xs p-4">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Add New Block</span>
           <button 
@@ -141,7 +141,7 @@ function NestedDroppableColumn({
         e.stopPropagation();
         setSelectedElementId(col.id);
       }}
-      className={`relative flex-grow flex flex-col min-h-[100px] border border-dashed rounded p-3 transition-colors pointer-events-auto cursor-pointer md:w-auto ${
+      className={`relative grow flex flex-col min-h-[100px] border border-dashed rounded p-3 transition-colors pointer-events-auto cursor-pointer md:w-auto ${
         isMobileStacked ? "w-full md:flex-none" : "flex-none"
       } ${
         isColSelected
@@ -173,7 +173,7 @@ function NestedDroppableColumn({
         )}
       </div>
 
-      <div className="space-y-3 flex-grow mb-3">
+      <div className="space-y-3 grow mb-3">
         {col.blocks && col.blocks.length > 0 ? (
           col.blocks.map((nestedBlock, nestedIdx) => (
             <React.Fragment key={nestedBlock.id}>
@@ -181,7 +181,7 @@ function NestedDroppableColumn({
             </React.Fragment>
           ))
         ) : (
-          <div className="flex items-center justify-center text-slate-400/60 py-6 border border-dashed border-slate-200/60 rounded bg-white/50">
+          <div className="flex items-center justify-center text-slate-400/60 py-6 border border-dashed border-slate-200/60 rounded-sm bg-white/50">
             <span className="text-[10px]">Empty Column</span>
           </div>
         )}
@@ -239,7 +239,7 @@ function CountdownPreview({ content }: { content: CountdownContent }) {
       {isBoxed ? (
         <div className="flex gap-2 flex-wrap">
           {cells.map((c) => (
-            <div key={c.label} className="bg-white border border-slate-200 rounded-lg px-3 py-2 min-w-[64px] text-center shadow-sm">
+            <div key={c.label} className="bg-white border border-slate-200 rounded-lg px-3 py-2 min-w-[64px] text-center shadow-xs">
               <div className="text-2xl font-bold tabular-nums" style={{ color: accent }}>{pad(c.value)}</div>
               <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">{c.label}</div>
             </div>
@@ -251,7 +251,7 @@ function CountdownPreview({ content }: { content: CountdownContent }) {
         </div>
       )}
       {!isValid && (
-        <div className="bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+        <div className="bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
           ⚠️ Set a valid target date in the Inspector
         </div>
       )}
@@ -297,7 +297,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
         isResizable ? "transition-colors max-w-full" : "transition-all"
       } ${
         isSelected
-          ? "border-stonehill-accent bg-stonehill-accent/5 ring-1 ring-stonehill-accent ring-opacity-50"
+          ? "border-stonehill-accent bg-stonehill-accent/5 ring-1 ring-stonehill-accent/50"
           : "border-slate-300 hover:border-slate-400"
       }`}
       style={containerStyle}
@@ -312,7 +312,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
         <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-10 flex gap-2">
           <button 
             onClick={(e) => { e.stopPropagation(); handleReorderBlocks(sectionId, index, index - 1, columnId); }}
-            className="h-6 w-6 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-sm transition-colors disabled:opacity-30"
+            className="h-6 w-6 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-xs transition-colors disabled:opacity-30"
             title="Move block up"
             aria-label="Move block up"
             disabled={index === 0}
@@ -321,19 +321,19 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           </button>
           <button 
             onClick={(e) => { e.stopPropagation(); handleReorderBlocks(sectionId, index, index + 1, columnId); }}
-            className="h-6 w-6 flex items-center justify-center rounded bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-sm transition-colors disabled:opacity-30"
+            className="h-6 w-6 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 shadow-xs transition-colors disabled:opacity-30"
             title="Move block down"
             aria-label="Move block down"
             disabled={index === totalBlocks - 1}
           >
             <ChevronDown className="h-3 w-3" />
           </button>
-          <span className="text-[10px] bg-slate-800 text-white px-2 py-1 rounded shadow-sm opacity-80 uppercase tracking-wider font-mono flex items-center">
+          <span className="text-[10px] bg-slate-800 text-white px-2 py-1 rounded-sm shadow-xs opacity-80 uppercase tracking-wider font-mono flex items-center">
             {block.type}
           </span>
           <button 
             onClick={(e) => { e.stopPropagation(); onRemove(e); }}
-            className="text-[10px] bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 shadow-sm transition-colors font-medium"
+            className="text-[10px] bg-red-100 text-red-700 px-2 py-1 rounded-sm hover:bg-red-200 shadow-xs transition-colors font-medium"
             title="Remove block"
             aria-label="Remove block"
           >
@@ -364,7 +364,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                 content.text || "Heading Text"
               )}
               {(!content.text || content.text.trim() === "") && (
-                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Empty heading text
                 </div>
               )}
@@ -389,7 +389,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                 </p>
               )}
               {!hasText && (
-                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Paragraph is empty
                 </div>
               )}
@@ -407,7 +407,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.html) }}
                 />
               ) : (
-                <div className="bg-slate-50 border border-slate-200 p-4 rounded text-slate-400 text-xs font-mono text-center">
+                <div className="bg-slate-50 border border-slate-200 p-4 rounded-sm text-slate-400 text-xs font-mono text-center">
                   &lt;Custom HTML Block (Empty)&gt;
                 </div>
               )}
@@ -437,7 +437,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                   
                   return (
                     <div
-                      className={`relative rounded overflow-hidden border border-slate-200 ${fixedHeight ? "flex-1 min-h-0" : ""}`}
+                      className={`relative rounded-sm overflow-hidden border border-slate-200 ${fixedHeight ? "flex-1 min-h-0" : ""}`}
                       style={{
                         ...(cornerCss ? { borderRadius: cornerCss } : {}),
                         aspectRatio: ratioVal,
@@ -457,7 +457,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                         }}
                       />
                       {(!content.alt || content.alt.trim() === "") && (
-                        <div className="absolute top-2 left-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded shadow border border-yellow-300 font-medium">
+                        <div className="absolute top-2 left-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-sm shadow-sm border border-yellow-300 font-medium">
                           ⚠️ Missing alt text
                         </div>
                       )}
@@ -471,19 +471,19 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                 )}
               </>
             ) : (
-              <div className="bg-slate-100 border border-slate-200 h-48 rounded flex flex-col items-center justify-center text-slate-400">
+              <div className="bg-slate-100 border border-slate-200 h-48 rounded-sm flex flex-col items-center justify-center text-slate-400">
                 <svg className="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 <span className="text-sm">Image Placeholder</span>
               </div>
             )}
             
             {content.url && !isValidSafeUrl(content.url) && (
-              <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+              <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                 ⚠️ Unsafe Image URL: "{content.url}"
               </div>
             )}
             {!content.url && (
-              <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+              <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                 ⚠️ Missing image URL
               </div>
             )}
@@ -515,12 +515,12 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                 </span>
               </div>
               {(!content.label && !content.text) && (
-                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Button label is empty
                 </div>
               )}
               {content.url && !isValidSafeUrl(content.url) && (
-                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Unsafe URL: "{content.url}"
                 </div>
               )}
@@ -529,7 +529,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
         })()}
 
         {type === "spacer" && (
-          <div className="flex items-center justify-center border border-dashed border-slate-200 bg-slate-50 opacity-50 rounded" style={{ height: content.height || "2rem" }}>
+          <div className="flex items-center justify-center border border-dashed border-slate-200 bg-slate-50 opacity-50 rounded-sm" style={{ height: content.height || "2rem" }}>
             <span className="text-xs text-slate-400">{content.height || "2rem"} Spacer</span>
           </div>
         )}
@@ -546,7 +546,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           return (
             <div className={fixedHeight ? "flex flex-col flex-1 min-h-0" : ""}>
               <div
-                className={`bg-slate-900 border border-slate-800 rounded-lg ${fixedHeight ? "flex-1 min-h-0" : "aspect-video"} flex flex-col items-center justify-center text-slate-300 relative overflow-hidden shadow-sm`}
+                className={`bg-slate-900 border border-slate-800 rounded-lg ${fixedHeight ? "flex-1 min-h-0" : "aspect-video"} flex flex-col items-center justify-center text-slate-300 relative overflow-hidden shadow-xs`}
                 style={cornerCss ? { borderRadius: cornerCss } : undefined}
               >
                 {thumbUrl ? (
@@ -554,9 +554,9 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={thumbUrl} alt={content.title || "Video thumbnail"} className="absolute inset-0 w-full h-full object-cover opacity-50" />
                     <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center p-4">
-                      <svg className="w-12 h-12 text-stonehill-accent drop-shadow mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                      <span className="text-sm font-semibold tracking-wide text-white drop-shadow text-center">{content.title || "YouTube Video"}</span>
-                      <span className="text-xs text-white/80 mt-1 font-mono bg-black/45 px-2 py-0.5 rounded border border-white/10 drop-shadow">{ytId}</span>
+                      <svg className="w-12 h-12 text-stonehill-accent drop-shadow-sm mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                      <span className="text-sm font-semibold tracking-wide text-white drop-shadow-sm text-center">{content.title || "YouTube Video"}</span>
+                      <span className="text-xs text-white/80 mt-1 font-mono bg-black/45 px-2 py-0.5 rounded-sm border border-white/10 drop-shadow-sm">{ytId}</span>
                     </div>
                   </>
                 ) : (
@@ -570,15 +570,15 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
               </div>
 
               {!content.url ? (
-                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                   ⚠️ YouTube URL is required
                 </div>
               ) : !ytId ? (
-                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Invalid YouTube URL
                 </div>
               ) : !isValidSafeUrl(content.url) ? (
-                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Unsafe URL: "{content.url}"
                 </div>
               ) : null}
@@ -603,17 +603,17 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             )}
 
             {content.imageUrl && !isValidSafeUrl(content.imageUrl) && (
-              <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+              <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                 ⚠️ Unsafe card image URL
               </div>
             )}
             {content.buttonUrl && !isValidSafeUrl(content.buttonUrl) && (
-              <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+              <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                 ⚠️ Unsafe card button URL
               </div>
             )}
             {content.buttonUrl && !content.buttonLabel && !content.buttonText && (
-              <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+              <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                 ⚠️ Card button label is required for link
               </div>
             )}
@@ -625,7 +625,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             content.alignment === "center" ? "flex-col items-center text-center" : 
             content.alignment === "right" ? "flex-row-reverse text-right" : "flex-row text-left"
           }`}>
-            <div className="h-12 w-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="h-12 w-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center shrink-0">
               {content.iconUrl ? (
                 <img src={content.iconUrl} alt="icon" className="w-6 h-6 object-contain" />
               ) : content.icon ? (
@@ -662,7 +662,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           const fitVal = content.objectFit || "cover";
           const cornerCss = sanitizeCornerRadius(content.cornerRadius);
           const shadowClass =
-            content.shadowSize === "sm" ? "shadow-sm" :
+            content.shadowSize === "sm" ? "shadow-xs" :
             content.shadowSize === "md" ? "shadow-md" :
             content.shadowSize === "lg" ? "shadow-lg" : "";
           const wrapperStyle: React.CSSProperties = {
@@ -683,7 +683,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           return (
             <div className={`flex flex-col gap-3 ${itemsClass}`}>
               <div
-                className={`flex-shrink-0 ${defaultSizeClass} ${!isImage ? "bg-stonehill-primary/10 text-stonehill-primary" : ""} ${shadowClass} ${radiusClass} flex items-center justify-center overflow-hidden`}
+                className={`shrink-0 ${defaultSizeClass} ${!isImage ? "bg-stonehill-primary/10 text-stonehill-primary" : ""} ${shadowClass} ${radiusClass} flex items-center justify-center overflow-hidden`}
                 style={wrapperStyle}
               >
                 {isImage && content.iconUrl ? (
@@ -708,7 +708,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
               </Heading>
               <p className="text-slate-600 text-sm max-w-md font-sans leading-relaxed">{content.description || "Short supporting description."}</p>
               {content.url && !isValidSafeUrl(content.url) && (
-                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Unsafe URL: "{content.url}"
                 </div>
               )}
@@ -774,7 +774,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                 Carousel • {images.length} image{images.length === 1 ? "" : "s"}
               </div>
               {content.autoplay && (
-                <div className="absolute top-3 right-3 bg-stonehill-accent text-white text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded">Autoplay</div>
+                <div className="absolute top-3 right-3 bg-stonehill-accent text-white text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-sm">Autoplay</div>
               )}
             </div>
           );
@@ -804,11 +804,11 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                 )}
               </div>
               {!content.embedUrl ? (
-                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Embed URL is required
                 </div>
               ) : !validEmbed ? (
-                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="mt-2 bg-red-50 text-red-800 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Not a Google Maps embed URL
                 </div>
               ) : null}
@@ -848,7 +848,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                   {content.text || "Compelling description to encourage users to click the button below."}
                 </p>
               </div>
-              <div className="relative flex-shrink-0">
+              <div className="relative shrink-0">
                 <span className={`inline-block px-8 py-3 rounded-full font-sans font-medium transition-colors shadow-md ${
                   safeBgImg || !isLight ? "bg-white text-stonehill-dark" : "bg-stonehill-primary text-white"
                 }`}>
@@ -857,17 +857,17 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
               </div>
 
               {content.buttonUrl && !isValidSafeUrl(content.buttonUrl) && (
-                <div className="absolute bottom-2 left-2 bg-red-100 text-red-850 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="absolute bottom-2 left-2 bg-red-100 text-red-850 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Unsafe CTA button URL
                 </div>
               )}
               {content.backgroundImage && !isValidSafeUrl(content.backgroundImage) && (
-                <div className="absolute bottom-2 left-2 bg-red-100 text-red-850 text-xs px-2.5 py-1 rounded border border-red-200 font-medium inline-flex items-center gap-1">
+                <div className="absolute bottom-2 left-2 bg-red-100 text-red-850 text-xs px-2.5 py-1 rounded-sm border border-red-200 font-medium inline-flex items-center gap-1">
                   ⚠️ Unsafe background image URL
                 </div>
               )}
               {content.buttonUrl && !content.buttonLabel && !content.buttonText && (
-                <div className="absolute bottom-2 left-2 bg-yellow-100 text-yellow-850 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+                <div className="absolute bottom-2 left-2 bg-yellow-100 text-yellow-850 text-xs px-2.5 py-1 rounded-sm border border-yellow-200 font-medium inline-flex items-center gap-1">
                   ⚠️ CTA button label is required for link
                 </div>
               )}
@@ -900,7 +900,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                         handleAddNestedColumn(sectionId, block.id);
                       }}
                       disabled={cols.length >= 4}
-                      className="px-2 py-1 text-[10px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors disabled:opacity-50"
+                      className="px-2 py-1 text-[10px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-sm transition-colors disabled:opacity-50"
                     >
                       + Add Col
                     </button>

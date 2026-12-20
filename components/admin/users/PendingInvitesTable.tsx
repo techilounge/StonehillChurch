@@ -188,7 +188,7 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-slate-900">Invitations</h2>
         {loading && <span className="text-xs text-slate-500">Refreshing…</span>}
@@ -222,7 +222,7 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
       )}
       <>
         {/* Desktop Table View */}
-        <div className="hidden md:block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div className="hidden md:block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50/40">
               <tr>
@@ -291,12 +291,12 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
         {/* Mobile Card View */}
         <div className="md:hidden space-y-4">
           {invites.length === 0 ? (
-            <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
+            <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
               No invitations yet.
             </div>
           ) : (
             invites.map((row) => (
-              <div key={row.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div key={row.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
                 <div className="flex justify-between items-start gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium text-slate-900 truncate">{row.email}</div>

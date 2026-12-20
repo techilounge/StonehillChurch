@@ -19,9 +19,9 @@ export interface DesktopNavProps {
 }
 
 const topLinkClass =
-  "rounded-sm px-1 py-2 transition-colors hover:text-stonehill-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
+  "rounded-xs px-1 py-2 transition-colors hover:text-stonehill-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
 const subLinkClass =
-  "block px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:bg-slate-50 focus-visible:text-stonehill-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stonehill-accent";
+  "block px-4 py-2 text-sm transition-colors focus-visible:outline-hidden focus-visible:bg-slate-50 focus-visible:text-stonehill-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stonehill-accent";
 
 function NavLink({
   item,
@@ -153,7 +153,7 @@ export function DesktopNav({ items, className }: DesktopNavProps) {
                 aria-label={`${item.label} pages`}
                 onClick={() => (isOpen ? closeMenu(index, false) : openMenu(index))}
                 onKeyDown={onButtonKeyDown(index)}
-                className="ml-0.5 rounded-sm p-1 text-slate-500 transition-colors hover:text-stonehill-dark group-hover:text-stonehill-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="ml-0.5 rounded-xs p-1 text-slate-500 transition-colors hover:text-stonehill-dark group-hover:text-stonehill-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
               >
                 <ChevronDown
                   className={cn("h-4 w-4 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")}

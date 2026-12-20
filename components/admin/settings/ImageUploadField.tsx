@@ -107,7 +107,7 @@ export function ImageUploadField({
             type="button"
             onClick={() => onChange("")}
             disabled={disabled || isUploading}
-            className="absolute -top-2 -right-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-stonehill-accent"
+            className="absolute -top-2 -right-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-xs focus:outline-hidden focus:ring-2 focus:ring-stonehill-accent"
             title="Remove Image"
           >
             <XCircle className="h-6 w-6" />

@@ -123,7 +123,7 @@ export function AdminLoginForm({
     <>
       <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div role="alert" className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm transition-all animate-in fade-in slide-in-from-top-2">
+        <div role="alert" className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-xs transition-all animate-in fade-in slide-in-from-top-2">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
           <div className="font-medium leading-relaxed">
             <p>{error.message}</p>
@@ -137,7 +137,7 @@ export function AdminLoginForm({
       )}
 
       {resetMessage && (
-        <div className="flex items-start gap-3 rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-700 shadow-sm transition-all animate-in fade-in slide-in-from-top-2">
+        <div className="flex items-start gap-3 rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-700 shadow-xs transition-all animate-in fade-in slide-in-from-top-2">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" aria-hidden="true" />
           <p className="font-medium leading-relaxed">{resetMessage}</p>
         </div>
@@ -186,7 +186,7 @@ export function AdminLoginForm({
       <Button 
         type="submit" 
         disabled={loading} 
-        className="w-full justify-center h-11 text-base font-semibold shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 active:translate-y-0"
+        className="w-full justify-center h-11 text-base font-semibold shadow-xs transition-all hover:shadow-md hover:-translate-y-0.5 active:translate-y-0"
       >
         {loading ? (
           <>
@@ -231,7 +231,7 @@ export function AdminLoginForm({
                 type="button"
                 onClick={() => setResetOpen(false)}
                 disabled={resetLoading}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent disabled:opacity-50"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent disabled:opacity-50"
                 aria-label="Close password reset dialog"
               >
                 <X className="h-5 w-5" aria-hidden="true" />

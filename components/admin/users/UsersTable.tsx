@@ -93,7 +93,7 @@ export function UsersTable({ users, currentUid }: UsersTableProps) {
 
   if (users.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
         No users found.
       </div>
     );
@@ -101,7 +101,7 @@ export function UsersTable({ users, currentUid }: UsersTableProps) {
 
   return (
     <>
-      <div className="hidden md:block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+      <div className="hidden md:block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
         <table className="min-w-full divide-y divide-slate-200">
           <thead className="bg-slate-50/40">
             <tr>
@@ -129,7 +129,7 @@ export function UsersTable({ users, currentUid }: UsersTableProps) {
                   <td className="px-4 py-3 text-sm text-slate-900/80">{user.email}</td>
                   <td className="px-4 py-3 text-sm">
                     <select
-                      className="min-h-[44px] rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
+                      className="min-h-[44px] rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
                       value={row.role}
                       disabled={isSelf || row.saving}
                       onChange={(event) => {
@@ -207,7 +207,7 @@ export function UsersTable({ users, currentUid }: UsersTableProps) {
           const status = statusLabel(row.approved, row.disabled);
 
           return (
-            <div key={user.uid} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div key={user.uid} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div className="flex justify-between items-start gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="font-medium text-slate-900 truncate">
@@ -222,7 +222,7 @@ export function UsersTable({ users, currentUid }: UsersTableProps) {
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-medium text-slate-900/70">Role</label>
                 <select
-                  className="w-full min-h-[44px] rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
+                  className="w-full min-h-[44px] rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
                   value={row.role}
                   disabled={isSelf || row.saving}
                   onChange={(event) => {

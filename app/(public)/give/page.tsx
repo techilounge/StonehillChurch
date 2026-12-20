@@ -39,19 +39,19 @@ export default async function GivePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Online Giving */}
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+            <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
               <div className="bg-stonehill-primary/10 w-20 h-20 rounded-full flex items-center justify-center mb-6 text-stonehill-primary ring-1 ring-slate-200">
                 <CreditCard className="w-10 h-10" />
               </div>
               <h3 className="text-2xl font-bold tracking-tight text-slate-900 mb-4">Give Online</h3>
-              <p className="text-slate-900/80 mb-8 flex-grow">
+              <p className="text-slate-900/80 mb-8 grow">
                 Make a secure one-time or recurring donation using your credit card, debit card, or bank account.
               </p>
               <a
                 href={givingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stonehill-accent px-6 py-3.5 font-semibold text-slate-900 shadow-sm transition-colors hover:bg-stonehill-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stonehill-accent px-6 py-3.5 font-semibold text-slate-900 shadow-xs transition-colors hover:bg-stonehill-accent/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
               >
                 AdventistGiving
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -59,23 +59,23 @@ export default async function GivePage() {
             </div>
 
             {/* In Person */}
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+            <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
               <div className="bg-stonehill-primary/10 w-20 h-20 rounded-full flex items-center justify-center mb-6 text-stonehill-primary ring-1 ring-slate-200">
                 <Landmark className="w-10 h-10" />
               </div>
               <h3 className="text-2xl font-bold tracking-tight text-slate-900 mb-4">Give in Person</h3>
-              <p className="text-slate-900/80 mb-8 flex-grow">
+              <p className="text-slate-900/80 mb-8 grow">
                 You can give during our weekly worship services. Offering envelopes are available in the pews.
               </p>
             </div>
 
             {/* Mobile / Text */}
-            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+            <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200 flex flex-col items-center text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
               <div className="bg-stonehill-primary/10 w-20 h-20 rounded-full flex items-center justify-center mb-6 text-stonehill-primary ring-1 ring-slate-200">
                 <Smartphone className="w-10 h-10" />
               </div>
               <h3 className="text-2xl font-bold tracking-tight text-slate-900 mb-4">Give by App</h3>
-              <p className="text-slate-900/80 mb-8 flex-grow">
+              <p className="text-slate-900/80 mb-8 grow">
                 Download the AdventistGiving app on iOS or Android to give conveniently from your mobile device.
               </p>
             </div>

@@ -34,9 +34,9 @@ export default async function ChurchCalendarPage() {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 max-w-4xl mx-auto overflow-hidden">
-              <div className="aspect-[4/3] md:aspect-[21/9] w-full bg-slate-50 flex flex-col items-center justify-center p-8 text-center border-b border-slate-200">
-                <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-200">
+            <div className="bg-white rounded-3xl shadow-xs border border-slate-200 max-w-4xl mx-auto overflow-hidden">
+              <div className="aspect-4/3 md:aspect-21/9 w-full bg-slate-50 flex flex-col items-center justify-center p-8 text-center border-b border-slate-200">
+                <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-xs border border-slate-200">
                   <Calendar className="w-10 h-10 text-stonehill-primary" />
                 </div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-3">No Upcoming Events Listed</h2>

@@ -96,7 +96,7 @@ export default function DesignShowcase() {
         <div>
           <SectionHeader title="Heroes" subtitle="Page and Carousel Heroes" />
           <div className="mt-8 space-y-8">
-            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-xs">
               <PageHero 
                 title="Page Hero Example" 
                 subtitle="With guaranteed text contrast overlay"
@@ -104,7 +104,7 @@ export default function DesignShowcase() {
                 imageAlt="Sample background"
               />
             </div>
-            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-xs">
               <HeroCarousel 
                 isLive={true}
                 slides={[

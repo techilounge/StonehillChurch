@@ -22,7 +22,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer rounded-2xl focus:outline-none z-0"
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer rounded-2xl focus:outline-hidden z-0"
           aria-label={`View details for ${leader.name}`}
         />
         
@@ -59,7 +59,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
             <a
               href={`mailto:${leader.email}`}
               onClick={(e) => e.stopPropagation()}
-              className="relative z-10 mt-auto inline-flex items-center justify-center w-full gap-2 px-4 py-2 bg-slate-50 hover:bg-stonehill-accent/20 text-slate-900 rounded-lg transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+              className="relative z-10 mt-auto inline-flex items-center justify-center w-full gap-2 px-4 py-2 bg-slate-50 hover:bg-stonehill-accent/20 text-slate-900 rounded-lg transition-colors text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
             >
               <Mail className="w-4 h-4" />
               Contact
@@ -80,7 +80,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm transition-opacity" />
+            <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs transition-opacity" />
           </Transition.Child>
 
           <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -99,7 +99,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="absolute right-4 top-4 rounded-md text-slate-400 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2 transition-colors p-1"
+                    className="absolute right-4 top-4 rounded-md text-slate-400 hover:text-slate-600 focus:outline-hidden focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2 transition-colors p-1"
                     aria-label="Close modal"
                   >
                     <X className="h-6 w-6" />
@@ -127,7 +127,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
                         <a
                           href={`mailto:${leader.email}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-50 hover:bg-stonehill-accent/20 text-slate-900 rounded-lg transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 w-full max-w-[200px]"
+                          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-50 hover:bg-stonehill-accent/20 text-slate-900 rounded-lg transition-colors text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 w-full max-w-[200px]"
                         >
                           <Mail className="w-4 h-4" />
                           Email Leader

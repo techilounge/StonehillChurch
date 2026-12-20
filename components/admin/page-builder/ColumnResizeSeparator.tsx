@@ -141,7 +141,7 @@ export function ColumnResizeSeparator({
       <div 
         className={`w-1 h-full rounded transition-all duration-200 ${
           isDragging 
-            ? "bg-stonehill-accent w-1.5 shadow-sm" 
+            ? "bg-stonehill-accent w-1.5 shadow-xs" 
             : "bg-slate-200 group-hover:bg-stonehill-accent hover:w-1.5"
         }`} 
         style={{ minHeight: "100px" }}

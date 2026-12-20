@@ -4,6 +4,9 @@ All notable changes to the Stonehill Church website will be documented in this f
 
 ## [Unreleased]
 
+### Changed
+- Upgraded the styling framework to Tailwind CSS 4 (with tailwind-merge 3). Pages look the same, except where Tailwind 3 had silently skipped a style that the code asked for: soft brand-coloured circles behind icons (Contact, Give, home quick links, admin dashboard), the highlighted current page in the admin sidebar, and a brand-coloured ring instead of a stray blue one on the admin login. The home page welcome heading uses its intended line spacing, and the public forms lost a stray 32px gap above their first section.
+
 ### Fixed
 - The browser tab icon is a small copy of the church logo (it downloaded the full 85 KB logo), phones show the logo when the site is added to the home screen, and the fallback icon is the church logo instead of a generic globe.
 - Images on page-builder pages are now resized for the visitor's screen instead of downloading the original upload: the About page loads about half the image data on phones (377 KB → 181 KB).
