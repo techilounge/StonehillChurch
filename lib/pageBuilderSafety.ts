@@ -30,6 +30,12 @@ export const APPROVED_TEXT_COLORS = [
 ];
 
 export const APPROVED_PADDING = [
+  // Responsive section paddings used by the built-in patterns (CMS-002).
+  // Section padding is a class name, so these must stay literal here for
+  // Tailwind to generate them.
+  "py-12 md:py-16",
+  "py-16 md:py-20",
+  "py-16 md:py-24",
   "py-0",
   "py-4",
   "py-6",
@@ -59,6 +65,11 @@ export const APPROVED_MARGIN = [
 ];
 
 export const APPROVED_FONT_FAMILIES = ["heading", "handwritten", "sans"] as const;
+const FONT_FAMILY_ALIASES: Record<string, string> = {
+  "var(--font-display)": "heading",
+  "var(--font-handwritten)": "handwritten",
+  "var(--font-sans)": "sans",
+};
 
 export const APPROVED_FONT_SIZES = [
   "text-xs",
@@ -318,7 +329,9 @@ export function sanitizeStyle(style: unknown, isBlock = false): CleanStyle | und
   if (isBlock) {
     if (s.fontSize && oneOf(s.fontSize, APPROVED_FONT_SIZES)) clean.fontSize = s.fontSize;
     if (s.fontWeight && oneOf(s.fontWeight, APPROVED_FONT_WEIGHTS)) clean.fontWeight = s.fontWeight;
-    if (s.fontFamily && oneOf(s.fontFamily, APPROVED_FONT_FAMILIES)) clean.fontFamily = s.fontFamily;
+    // Patterns stored the CSS variable instead of the preset name.
+    const family = typeof s.fontFamily === "string" ? (FONT_FAMILY_ALIASES[s.fontFamily] ?? s.fontFamily) : undefined;
+    if (family && oneOf(family, APPROVED_FONT_FAMILIES)) clean.fontFamily = family;
     return clean;
   }
 

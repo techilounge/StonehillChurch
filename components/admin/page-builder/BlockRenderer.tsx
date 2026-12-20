@@ -9,6 +9,8 @@ import { extractYouTubeVideoId, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { BlockResizer } from "./BlockResizer";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { useNow } from "@/lib/hooks/useNow";
+import { buttonVariants } from "@/lib/buttonVariants";
+import { displayIcon } from "@/lib/pageBuilderIcons";
 
 function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -502,11 +504,11 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             <div>
               <div className={`flex ${alignClass}`}>
                 <span 
-                  className={`inline-block rounded-full font-sans font-medium transition-colors shadow-sm ${
-                    content.variant === "outline" ? "border-2 border-stonehill-primary text-stonehill-primary bg-transparent" :
-                    content.variant === "secondary" ? "bg-stonehill-secondary text-stonehill-dark" :
-                    "bg-stonehill-primary text-white"
-                  }`}
+                  // Same classes as the published button (PageBuilderRenderer).
+                  className={buttonVariants({
+                    variant: content.variant === "secondary" ? "secondary" : content.variant === "outline" ? "outline" : "default",
+                    size: !content.size || content.size === "md" ? "default" : content.size,
+                  })}
                   style={paddingStyle}
                 >
                   {content.label || content.text || "Button label"}
@@ -627,7 +629,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
               {content.iconUrl ? (
                 <img src={content.iconUrl} alt="icon" className="w-6 h-6 object-contain" />
               ) : content.icon ? (
-                <span className="text-xl">{content.icon}</span>
+                <span className="text-xl">{displayIcon(content.icon)}</span>
               ) : (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
               )}
@@ -696,7 +698,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={content.iconUrl} alt="icon" className="w-8 h-8 object-contain" />
                 ) : content.icon ? (
-                  <span className="text-2xl">{content.icon}</span>
+                  <span className="text-2xl">{displayIcon(content.icon)}</span>
                 ) : (
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 )}

@@ -21,6 +21,7 @@ import {
   makeEmptyRow,
 } from "@/lib/page-builder-rows";
 import { migratePageBuilderDocument } from "@/lib/pageBuilderDocument";
+import { DEFAULT_BLOCK_ICON } from "@/lib/pageBuilderIcons";
 
 export interface PageBuilderContextType {
   formData: Partial<PageContent & Ministry>;
@@ -820,7 +821,7 @@ export function PageBuilderProvider({
 }
 
 /** A new block of the given type with the editor's starting content. */
-function createBlock(type: BlockType, id: string = genId("blk")): PageBlock {
+export function createBlock(type: BlockType, id: string = genId("blk")): PageBlock {
   switch (type) {
     case "heading":
       return { id, type, content: { text: "Heading Text", level: "h2", alignment: "left", variant: "default" } };
@@ -854,14 +855,14 @@ function createBlock(type: BlockType, id: string = genId("blk")): PageBlock {
         content: { title: "Card Title", description: "Card description", imageUrl: "", buttonLabel: "", buttonUrl: "" },
       };
     case "iconText":
-      return { id, type, content: { icon: "star", title: "Feature", description: "Details here" } };
+      return { id, type, content: { icon: DEFAULT_BLOCK_ICON, title: "Feature", description: "Details here" } };
     case "iconBox":
       return {
         id,
         type,
         content: {
           variant: "icon",
-          icon: "star",
+          icon: DEFAULT_BLOCK_ICON,
           iconUrl: "",
           alt: "",
           title: "Feature title",

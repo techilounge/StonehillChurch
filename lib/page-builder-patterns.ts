@@ -33,8 +33,8 @@ export const patternsCatalog: PatternTemplate[] = [
                 },
                 style: {
                   textColor: "#e7ab10",
-                  fontFamily: "var(--font-handwritten)",
-                  fontSize: "text-2xl md:text-3xl"
+                  fontFamily: "handwritten",
+                  fontSize: "text-3xl"
                 }
               },
               {
@@ -131,7 +131,7 @@ export const patternsCatalog: PatternTemplate[] = [
             },
             style: {
               textColor: "#e7ab10",
-              fontFamily: "var(--font-handwritten)"
+              fontFamily: "handwritten"
             }
           },
           {
@@ -221,7 +221,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 },
                 style: {
                   textColor: "#e7ab10",
-                  fontFamily: "var(--font-handwritten)"
+                  fontFamily: "handwritten"
                 }
               },
               {
@@ -409,7 +409,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 },
                 style: {
                   textColor: "#e7ab10",
-                  fontFamily: "var(--font-handwritten)"
+                  fontFamily: "handwritten"
                 }
               },
               {
@@ -514,7 +514,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 },
                 style: {
                   textColor: "#e7ab10",
-                  fontFamily: "var(--font-handwritten)"
+                  fontFamily: "handwritten"
                 }
               },
               {
@@ -607,7 +607,7 @@ export const patternsCatalog: PatternTemplate[] = [
             },
             style: {
               textColor: "#e7ab10",
-              fontFamily: "var(--font-handwritten)"
+              fontFamily: "handwritten"
             }
           },
           {
@@ -682,7 +682,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 },
                 style: {
                   textColor: "#e7ab10",
-                  fontFamily: "var(--font-handwritten)"
+                  fontFamily: "handwritten"
                 }
               },
               {
@@ -879,7 +879,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 },
                 style: {
                   textColor: "#e7ab10",
-                  fontFamily: "var(--font-handwritten)"
+                  fontFamily: "handwritten"
                 }
               },
               {
@@ -972,7 +972,7 @@ export const patternsCatalog: PatternTemplate[] = [
             },
             style: {
               textColor: "#e7ab10",
-              fontFamily: "var(--font-handwritten)"
+              fontFamily: "handwritten"
             }
           },
           {

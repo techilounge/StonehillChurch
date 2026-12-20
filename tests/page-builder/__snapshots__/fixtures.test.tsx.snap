@@ -19,7 +19,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div data-pb-id="row_text" class="relative overflow-hidden  " style="background-image:linear-gradient(135deg, #1e3f66, #1c6b8d)">
 <div class="relative w-full flex flex-col md:flex-row gap-6 md:items-stretch ">
 <div data-pb-id="col_text_1" class="responsive-col flex flex-col gap-4   " style="--col-width:50%">
-<h2 style="color:#e7ab10;font-size:text-4xl;font-weight:font-bold" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Heading Text</h2>
+<h2 style="font-size:2.25rem;line-height:2.5rem;font-weight:700;color:#e7ab10" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Heading Text</h2>
 <h6 class="font-display text-base md:text-lg font-bold text-stonehill-dark  mb-2">Small</h6>
 <div class="text-center leading-relaxed paragraph-content">
 <p>Add your text here...</p>
@@ -32,7 +32,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 </div>
 </div>
 <div class="w-full flex justify-center">
-<a href="/contact" target="_blank" rel="noopener noreferrer" style="padding-top:12px;padding-right:24px;padding-bottom:12px;padding-left:24px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-secondary text-white hover:bg-[#15536e]">Click Here</a>
+<a href="/contact" target="_blank" rel="noopener noreferrer" style="padding-top:12px;padding-right:24px;padding-bottom:12px;padding-left:24px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-secondary text-white hover:bg-[#15536e] min-h-[44px] px-4 py-2">Click Here</a>
 </div>
 <div class="w-full flex justify-start">
 <a href="#" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-200 bg-transparent hover:bg-slate-50 text-stonehill-primary min-h-[48px] rounded-md px-8 text-base">Unsafe</a>
@@ -55,7 +55,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 </div>
 <div class="flex items-start gap-4 ">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<img src="https://example.org/icon.svg" alt="Icon" class="w-6 h-6 object-contain"/>
+<img src="https://example.org/icon.svg" alt="" class="w-6 h-6 object-contain"/>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Feature</h4>
@@ -65,7 +65,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div class="flex flex-col gap-3 items-start text-left">
 <a href="/give" target="_blank" rel="noopener noreferrer" class="flex flex-col gap-3 items-start text-left no-underline hover:opacity-90 transition-opacity">
 <div class="shrink-0 w-16 h-16 bg-stonehill-primary/10 text-stonehill-primary  rounded-full flex items-center justify-center overflow-hidden">
-<span class="text-2xl">♥</span>
+<span class="text-2xl" aria-hidden="true">♥</span>
 </div>
 <h4 class="font-display font-bold text-stonehill-dark text-xl md:text-2xl">Icon box</h4>
 <p class="text-slate-600 leading-relaxed max-w-md">Short supporting description.</p>
@@ -315,7 +315,7 @@ exports[`page-builder fixtures render as recorded > legacy-blocks 1`] = `
 <p>New paragraph &lt;b&gt;stays text&lt;/b&gt;</p>
 </div>
 <div class="w-full flex justify-start">
-<a href="/visit" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Old label field</a>
+<a href="/visit" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Old label field</a>
 </div>
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
 <div class="p-6 flex flex-col flex-1 ">
@@ -339,7 +339,7 @@ exports[`page-builder fixtures render as recorded > legacy-blocks 1`] = `
 </div>
 <div class="flex items-start gap-4 ">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">★</span>
+<span class="text-xl" aria-hidden="true">★</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Feature</h4>
@@ -416,13 +416,13 @@ exports[`page-builder fixtures render as recorded > nested-row 1`] = `
 <div data-pb-id="row_outer" class="relative overflow-hidden  ">
 <div class="relative w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_outer" class="flex-1 flex flex-col gap-4   ">
-<div style="padding:p-4" class="w-full">
+<div style="padding:1rem" class="w-full">
 <div class="flex gap-4 w-full items-center flex-col md:flex-row">
 <div data-pb-id="ncol_1" style="color:#1e3f66;background-color:#fbfaf6;text-align:right;padding:p-2;--col-width:30%" class="flex-grow flex flex-col md:w-auto responsive-col w-full md:flex-none">
 <div class="space-y-3 flex-grow">
 <h3 class="font-display text-2xl md:text-3xl font-bold text-stonehill-dark  mb-2">Nested</h3>
 <div class="w-full flex justify-start">
-<a href="/go" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Go</a>
+<a href="/go" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Go</a>
 </div>
 </div>
 </div>
@@ -483,10 +483,10 @@ exports[`page-builder fixtures render as recorded > nested-row 1`] = `
 
 exports[`page-builder fixtures render as recorded > pattern pat_about_mission 1`] = `
 "<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_about_mission_sec1" class="relative overflow-hidden py-12 " style="background-color:#ffffff">
+<section data-pb-id="pat_about_mission_sec1" class="relative overflow-hidden py-16 md:py-20 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="flex flex-col gap-6">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-center mb-2">Rooted in scripture, reaching our neighbors</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-center mb-2">Rooted in scripture, reaching our neighbors</h4>
 <h2 style="color:#1e3f66" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-center mb-2">Our Vision &amp; Mission</h2>
 <div class="text-center leading-relaxed paragraph-content">
 <p>At Stonehill, our mission is simple: to reflect Christ&#39;s active love, share the everlasting gospel, and build a supportive community that prepares hearts for His soon return. We achieve this through scripture-centered study, sincere fellowship, and practical service to Spring Hill and our surrounding neighborhoods.</p>
@@ -510,7 +510,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_about_mission 1`
 exports[`page-builder fixtures render as recorded > pattern pat_about_pastor 1`] = `
 "<link rel="preload" as="image" href="/images/pastor-greg.jpg"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_about_pastor_sec1" class="relative overflow-hidden py-12 " style="background-color:#fbfaf6">
+<section data-pb-id="pat_about_pastor_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_pastor_img" class="w-full md:w-1/3 flex flex-col gap-4   ">
@@ -521,7 +521,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_about_pastor 1`]
 </div>
 </div>
 <div data-pb-id="col_pastor_text" class="w-full md:w-2/3 flex flex-col gap-4   ">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">A warm greeting to you</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">A warm greeting to you</h4>
 <h2 style="color:#1e3f66" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Welcome to our family!</h2>
 <div class="text-left leading-relaxed paragraph-content">
 <p>Whether you are just passing through, seeking answers to life&#39;s big questions, or looking for a home church to put down roots, I want to personally welcome you to Stonehill. We are a multicultural community bound together by God&#39;s radical grace. In our church, your past is accepted, your present is loved, and your future in Christ is celebrated. I&#39;d love to grab a cup of tea and hear your story.</p>
@@ -532,7 +532,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_about_pastor 1`]
 <div style="height:1rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-start">
-<a href="/prayer-request" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Connect with Pastor Greg</a>
+<a href="/prayer-request" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Connect with Pastor Greg</a>
 </div>
 </div>
 </div>
@@ -543,10 +543,10 @@ exports[`page-builder fixtures render as recorded > pattern pat_about_pastor 1`]
 
 exports[`page-builder fixtures render as recorded > pattern pat_cta_giving 1`] = `
 "<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_cta_giving_sec1" class="relative overflow-hidden py-12 " style="background-color:#1c6b8d;color:#ffffff">
+<section data-pb-id="pat_cta_giving_sec1" class="relative overflow-hidden py-16 md:py-20 " style="background-color:#1c6b8d;color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="flex flex-col gap-6">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-center mb-2">Partner with us in ministry</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-center mb-2">Partner with us in ministry</h4>
 <h2 style="color:#ffffff" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-center mb-2">Faithful Stewards, Generous Hearts</h2>
 <div class="text-center leading-relaxed paragraph-content">
 <p>Your faithful tithes and offerings directly support our local outreach programs, children&#39;s ministries, weekly community food pantry, and worldwide evangelism effort. We invite you to partner with us as we serve our community and spread hope. Giving is secure, simple, and makes an eternal impact.</p>
@@ -554,7 +554,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_cta_giving 1`] =
 <div style="height:1.5rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-center">
-<a href="/giving" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-secondary text-white hover:bg-[#15536e]">Give Securely Online</a>
+<a href="/giving" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-secondary text-white hover:bg-[#15536e] min-h-[44px] px-4 py-2">Give Securely Online</a>
 </div>
 </div>
 </div>
@@ -564,10 +564,10 @@ exports[`page-builder fixtures render as recorded > pattern pat_cta_giving 1`] =
 
 exports[`page-builder fixtures render as recorded > pattern pat_cta_prayer 1`] = `
 "<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_cta_prayer_sec1" class="relative overflow-hidden py-12 " style="background-color:#1e3f66;color:#ffffff">
+<section data-pb-id="pat_cta_prayer_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#1e3f66;color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="flex flex-col gap-6">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-center mb-2">You do not have to carry it alone</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-center mb-2">You do not have to carry it alone</h4>
 <h2 style="color:#ffffff" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-center mb-2">How Can We Pray For You?</h2>
 <div class="text-center leading-relaxed paragraph-content">
 <p>We believe in a God who hears, cares, and answers our prayers. Whether you are facing a medical crisis, a family struggle, a financial challenge, or want to share a note of praise—our pastoral team and local prayer circle are committed to praying over your request.</p>
@@ -575,7 +575,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_cta_prayer 1`] =
 <div style="height:1.5rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-center">
-<a href="/prayer-request" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-secondary text-white hover:bg-[#15536e]">Submit a Prayer Request</a>
+<a href="/prayer-request" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-secondary text-white hover:bg-[#15536e] min-h-[44px] px-4 py-2">Submit a Prayer Request</a>
 </div>
 </div>
 </div>
@@ -585,7 +585,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_cta_prayer 1`] =
 
 exports[`page-builder fixtures render as recorded > pattern pat_cta_visit 1`] = `
 "<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_cta_visit_sec1" class="relative overflow-hidden py-12 " style="background-color:#ffffff">
+<section data-pb-id="pat_cta_visit_sec1" class="relative overflow-hidden py-12 md:py-16 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="flex flex-col gap-6">
 <div class="relative w-full p-8 md:p-12 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden bg-stonehill-primary text-white">
@@ -617,14 +617,14 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_event 1`] =
 </div>
 </div>
 <div data-pb-id="col_event_text" class="w-full md:w-1/2 flex flex-col gap-4   ">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">Join our next fellowship lunch</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">Join our next fellowship lunch</h4>
 <h2 style="color:#1e3f66" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Annual Harvest Fellowship Feast</h2>
 <div class="text-left leading-relaxed paragraph-content">
 <p>We invite you and your family to join us immediately following our morning worship service for a completely free Thanksgiving-style feast. Bring your favorite vegetarian dish to share, or just bring yourself! Come and share food, laughter, and encouragement with friends new and old.</p>
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">📅</span>
+<span class="text-xl" aria-hidden="true">📅</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Date &amp; Time</h4>
@@ -633,7 +633,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_event 1`] =
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">📍</span>
+<span class="text-xl" aria-hidden="true">📍</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Location</h4>
@@ -643,7 +643,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_event 1`] =
 <div style="height:1rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-start">
-<a href="/events" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">RSVP &amp; Save a Seat</a>
+<a href="/events" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">RSVP &amp; Save a Seat</a>
 </div>
 </div>
 </div>
@@ -657,7 +657,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_ministries 
 <link rel="preload" as="image" href="/images/ministries-youth.jpg"/>
 <link rel="preload" as="image" href="/images/ministries-community.jpg"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_feat_ministries_sec1" class="relative overflow-hidden py-12 " style="background-color:#ffffff">
+<section data-pb-id="pat_feat_ministries_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_min_kids" class="w-full md:w-1/3 flex flex-col gap-4   ">
@@ -715,7 +715,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_sermon 1`] 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_sermon_desc" class="w-full md:w-1/2 flex flex-col gap-4   ">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">Worship, learn, and meditate online</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">Worship, learn, and meditate online</h4>
 <h2 style="color:#1e3f66" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Current Sermon Series</h2>
 <div class="text-left leading-relaxed paragraph-content">
 <p>Missed this Sabbath&#39;s sermon or want to re-watch a specific message? Browse through our weekly theological studies. Every message is designed to guide your heart into a deeper relationship with God through sound, scripture-based teaching.</p>
@@ -723,7 +723,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_sermon 1`] 
 <div style="height:1rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-start">
-<a href="/sermons" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Explore Sermon Archive</a>
+<a href="/sermons" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Explore Sermon Archive</a>
 </div>
 </div>
 <div data-pb-id="col_sermon_video" class="w-full md:w-1/2 flex flex-col gap-4   ">
@@ -757,7 +757,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_beliefs 1`] 
 <link rel="preload" as="image" href="/images/beliefs-bible.jpg"/>
 <link rel="preload" as="image" href="/images/beliefs-sabbath.jpg"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_gen_beliefs_sec1" class="relative overflow-hidden py-12 " style="background-color:#fbfaf6">
+<section data-pb-id="pat_gen_beliefs_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_belief_grace" class="w-full md:w-1/3 flex flex-col gap-4   ">
@@ -815,7 +815,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_contact_info" class="w-full md:w-1/2 flex flex-col gap-4   ">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">We would love to hear from you</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">We would love to hear from you</h4>
 <h2 style="color:#1e3f66" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Get In Touch</h2>
 <div class="text-left leading-relaxed paragraph-content">
 <p>Have a question about our weekly services, a theological question, or want to coordinate a meeting? Our administrative team is happy to assist. Call, write, or drop by during the week.</p>
@@ -824,7 +824,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">📍</span>
+<span class="text-xl" aria-hidden="true">📍</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Where to Find Us</h4>
@@ -833,7 +833,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">✉️</span>
+<span class="text-xl" aria-hidden="true">✉️</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Email Us</h4>
@@ -842,7 +842,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">📞</span>
+<span class="text-xl" aria-hidden="true">📞</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Call Us</h4>
@@ -866,7 +866,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = `
 "<link rel="preload" as="image" href="/images/youth-campfire.jpg"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_gen_youth_sec1" class="relative overflow-hidden py-12 " style="background-color:#ffffff">
+<section data-pb-id="pat_gen_youth_sec1" class="relative overflow-hidden py-16 md:py-20 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_youth_img" class="w-full md:w-1/2 flex flex-col gap-4   ">
@@ -877,14 +877,14 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = 
 </div>
 </div>
 <div data-pb-id="col_youth_details" class="w-full md:w-1/2 flex flex-col gap-4   ">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">For our kids &amp; teenagers</h4>
+<h4 style="color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">For our kids &amp; teenagers</h4>
 <h2 style="color:#1e3f66" class="font-display text-3xl md:text-4xl font-bold text-stonehill-dark text-left mb-2">Safe, Fun, &amp; Christ-Centered</h2>
 <div class="text-left leading-relaxed paragraph-content">
 <p>At Stonehill, children and youth are not just the future of our church—they are an active part of our church family today! We offer age-specific classes led by fully background-checked volunteers, active Pathfinder outdoor clubs, and youth worship nights designed to build lasting faith and deep friendships.</p>
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">🦁</span>
+<span class="text-xl" aria-hidden="true">🦁</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Interactive Sabbath School</h4>
@@ -893,7 +893,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = 
 </div>
 <div class="flex items-start gap-4 text-left">
 <div class="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-<span class="text-xl">⛺</span>
+<span class="text-xl" aria-hidden="true">⛺</span>
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Pathfinder &amp; Adventurer Clubs</h4>
@@ -903,7 +903,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = 
 <div style="height:1rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-start">
-<a href="/volunteer" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Register for Pathfinders</a>
+<a href="/volunteer" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Register for Pathfinders</a>
 </div>
 </div>
 </div>
@@ -915,11 +915,11 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = 
 exports[`page-builder fixtures render as recorded > pattern pat_hero_home 1`] = `
 "<link rel="preload" as="image" href="/images/hero-welcome.jpg"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
-<section data-pb-id="pat_hero_home_sec1" class="relative overflow-hidden py-12 " style="background-color:#fbfaf6">
+<section data-pb-id="pat_hero_home_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-8 md:items-start ">
 <div data-pb-id="col_hero_1" class="w-full md:w-1/2 flex flex-col gap-4   ">
-<h4 style="color:#e7ab10" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">A place to belong, grow, and serve</h4>
+<h4 style="font-size:1.875rem;line-height:2.25rem;color:#e7ab10;font-family:var(--font-handwritten)" class="font-display text-xl md:text-2xl font-bold text-stonehill-dark text-left mb-2">A place to belong, grow, and serve</h4>
 <h1 style="color:#1e3f66" class="font-display text-4xl md:text-5xl font-bold text-stonehill-dark text-left mb-2">Welcome Home to Stonehill Church</h1>
 <div class="text-left leading-relaxed paragraph-content">
 <p>Stonehill Seventh-day Adventist Church is a vibrant, multicultural family united in Christ. Join us this Saturday as we worship, learn, and grow together. Our hearts are open, and there is a place reserved just for you.</p>
@@ -927,10 +927,10 @@ exports[`page-builder fixtures render as recorded > pattern pat_hero_home 1`] = 
 <div style="height:1.5rem" aria-hidden="true">
 </div>
 <div class="w-full flex justify-start">
-<a href="/plan-your-visit" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Plan Your Visit</a>
+<a href="/plan-your-visit" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Plan Your Visit</a>
 </div>
 <div class="w-full flex justify-start">
-<a href="/sermons" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-200 bg-transparent hover:bg-slate-50 text-stonehill-primary">Watch Online</a>
+<a href="/sermons" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-slate-200 bg-transparent hover:bg-slate-50 text-stonehill-primary min-h-[44px] px-4 py-2">Watch Online</a>
 </div>
 </div>
 <div data-pb-id="col_hero_2" class="w-full md:w-1/2 flex flex-col gap-4   ">
@@ -993,7 +993,7 @@ exports[`page-builder fixtures render as recorded > production-about 1`] = `
 <p>Adventists believe that God is concerned with the quality of human life, and that everything—the way we live, eat, speak, think, treat each other, and care for the world around us—is part of His plan. Our families, our children, our jobs, our talents, our money, and our time are all important to Him.</p>
 </div>
 <div class="w-full flex justify-start">
-<a href="https://adventist.org/beliefs" target="_blank" rel="noopener noreferrer" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark">Learn More</a>
+<a href="https://adventist.org/beliefs" target="_blank" rel="noopener noreferrer" style="padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-stonehill-primary text-white hover:bg-stonehill-dark min-h-[44px] px-4 py-2">Learn More</a>
 </div>
 </div>
 </div>

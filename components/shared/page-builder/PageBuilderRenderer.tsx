@@ -32,7 +32,8 @@ import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { normalizePageBuilderDocument } from "@/lib/pageBuilderDocument";
 import { useNow } from "@/lib/hooks/useNow";
 import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
-import { effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
+import { displayIcon } from "@/lib/pageBuilderIcons";
+import { blockPresetStyles, effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
 
 interface PageBuilderRendererProps {
   document: PageBuilderDocument;
@@ -443,12 +444,9 @@ function BlockRenderer({ block }: { block: PageBlock }) {
   const cleanStyle = sanitizeStyle(style, true) || {};
 
   const inlineStyles: React.CSSProperties = {
-    padding: cleanStyle.padding,
-    margin: cleanStyle.margin,
+    ...blockPresetStyles(cleanStyle),
     color: cleanStyle.textColor,
     backgroundColor: cleanStyle.backgroundColor,
-    fontSize: cleanStyle.fontSize,
-    fontWeight: cleanStyle.fontWeight,
     fontFamily: getFontFamilyVar(cleanStyle.fontFamily),
   };
 
@@ -639,8 +637,9 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               content?.variant === "outline" ? "outline" : 
               "default"
             } 
-            // null renders no size class, matching the long-standing "md" default.
-            size={!content.size || content.size === "md" ? null : content.size}
+            // "md" (the old default) and unset use the standard size: at least
+            // 44px tall, a comfortable touch target (A11Y-002).
+            size={!content.size || content.size === "md" ? "default" : content.size}
             style={paddingStyle}
             asChild
           >
@@ -810,9 +809,9 @@ function BlockRenderer({ block }: { block: PageBlock }) {
           {(safeIconUrl || content?.icon) && (
             <div className="shrink-0 w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
               {safeIconUrl ? (
-                <img src={safeIconUrl} alt="Icon" className="w-6 h-6 object-contain" />
+                <img src={safeIconUrl} alt="" className="w-6 h-6 object-contain" />
               ) : (
-                <span className="text-xl">{content.icon}</span>
+                <span className="text-xl" aria-hidden="true">{displayIcon(content.icon)}</span>
               )}
             </div>
           )}
@@ -882,7 +881,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               ) : safeIconUrl ? (
                 <img src={safeIconUrl} alt="" className="w-8 h-8 object-contain" />
               ) : (
-                <span className="text-2xl">{content?.icon}</span>
+                <span className="text-2xl" aria-hidden="true">{displayIcon(content?.icon)}</span>
               )}
             </div>
           )}

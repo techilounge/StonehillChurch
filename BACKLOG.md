@@ -46,10 +46,10 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
 - [x] **UI-002:** Improve admin empty and filtered-no-results states.
 - [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
-- [ ] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
-- [ ] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
+- [x] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
+- [x] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
 - [ ] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
-- [ ] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
+- [x] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 
 ### Optional maintenance
 
@@ -195,19 +195,19 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### CMS-002 — Block style presets do nothing on the public page
 
-- **Status:** Open (found during QA-004)
+- **Status:** Done 2026-12-20. Approved block presets are translated to real CSS (`blockPresetStyles` in `lib/pageBuilderStyle.ts`) and stay inline, so they still override a block's own classes. Found two more pattern bugs on the way: nine patterns stored `fontFamily: "var(--font-handwritten)"`, which the sanitizer dropped (now accepted as an alias, and the patterns use `handwritten`), and their responsive section paddings (`py-16 md:py-24` and two others) were dropped, so pattern sections had the default `py-12` (now approved). No published page uses any of these, so live pages are unchanged (their snapshots did not move); pages built from patterns now look as designed. Known gap: the editor preview still ignores block colour and typography styles (the inspector has no controls for them).
 - **Evidence:** `PageBuilderRenderer` puts block `style.padding`, `margin`, `fontSize` and `fontWeight` (Tailwind class names such as `text-4xl`) into inline CSS, e.g. `font-size:text-4xl`, which browsers ignore. The inspector does not offer these settings; only pattern templates set them, so no published page uses them today.
 - **Resolution:** Apply them as class names (they pass the approved-preset list), or drop them from the patterns. Either changes how pattern-based pages look, so compare before and after.
 
 ### A11Y-002 — Page-builder buttons below touch-target size
 
-- **Status:** Open (found during QA-004)
+- **Status:** Done 2026-12-20. Button blocks use the standard size (`min-h-[44px]`); the /about "Learn More" button went from 36px to 44px. The editor preview now uses the same button classes as the published page (it was a rounded pill with different colours). (The button is on /about, not pastors-corner.)
 - **Evidence:** Button blocks pass `size="md"`, which is not a Button size, so no size class (and no `min-h-[44px]`) is applied. Buttons are about 36px tall. The renderer now passes `null` to keep today's look.
 - **Resolution:** Use the default size so buttons are at least 44px tall; check the pastors-corner page, which has a button.
 
 ### UI-003 — Default icon shows the word "star"
 
-- **Status:** Open (found during QA-004)
+- **Status:** Done 2026-12-20. New icon blocks start with ⭐; the inspector field says it takes an emoji (it suggested typing names like "user") and is labelled; known names stored by older blocks ("star", "user", "calendar", …) show as their emoji (`lib/pageBuilderIcons.ts`). Decorative icons are hidden from screen readers (one had alt text "Icon"). The two live icon boxes on pastors-corner use images and are unchanged.
 - **Evidence:** New icon-text and icon-box blocks start with `icon: "star"`, and the icon field is rendered as text, so the page shows "star".
 - **Resolution:** Default to an emoji or leave it empty, and say in the inspector that the field takes an emoji.
 
@@ -215,6 +215,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| CMS-002, A11Y-002, UI-003 page-builder style presets, 44px buttons, emoji icons | 2026-12-20 | branch `fix/page-builder-buttons-icons` | `tests/page-builder/style-presets.test.ts`, `buttons-icons.test.tsx`; snapshot changes reviewed line by line (production page snapshots unchanged apart from the button size class); built CSS contains the new responsive classes; browser check 10/10 (/about button 44px at desktop and mobile, was 36px in production; pastors-corner icons unchanged); admin check 30/30, smoke 12/12 |
 | UI-002 admin empty and no-results states | 2026-12-20 | branch `ui/admin-empty-states` | `tests/admin-ui/empty-states.test.tsx` (empty with/without create permission, no-match, Clear search, Escape, count announcement); signed-in check on a production build 48/48 (no-match, count, Clear search and focus on all 10 CMS lists against live data; forms filter message, label, Clear filters; media); admin check 30/30, smoke 12/12 |
 | PERF-001 carousel media loads current slide, then the next | 2026-12-20 | branch `perf/carousel-lazy-media` | `tests/perf/slide-media.test.tsx`; fixture snapshots show later slides deferred; browser check on a production build 17/17 (hero: 2 of 4 images at load, every slide loaded before it fades in through a full autoplay loop, hover fetches the previous slide, no layout shift; /about: one preload, Next always shows a loaded image; reduced motion: no transitions, hero still works); production baseline failed 5 of these; admin check 30/30, smoke 12/12 |
 | A11Y-001 admin skip link and keyboard-operable header submenus | 2026-12-19 | branch `a11y/skip-nav-about-menu` | `tests/a11y/desktop-nav.test.tsx` (markup); keyboard check on a production build 30/30 (About menu: Tab order, Enter, arrows with wrap, Home/End, Escape returns focus, Tab-away closes, hover and click; admin: skip link first, visible, moves focus to main, `aria-current`); admin check 30/30, smoke 12/12 |
