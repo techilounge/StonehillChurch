@@ -6,6 +6,7 @@ import {
   createCmsDocument,
   updateCmsDocument,
   publishCmsDocument,
+  unpublishCmsDocument,
   archiveCmsDocument,
   deleteCmsDocument,
   reorderCmsDocuments,
@@ -175,6 +176,24 @@ export async function publishDocumentAction(
     }
 
     const result = await publishCmsDocument(module, id, auth.session);
+    revalidateCmsModule(module, result as unknown as Record<string, unknown>);
+    return { ok: true, data: result };
+  } catch (error) {
+    return handleCmsError(error);
+  }
+}
+
+export async function unpublishDocumentAction(
+  module: CmsModule,
+  id: string
+): Promise<CmsActionResponse> {
+  try {
+    const auth = await getCurrentAdminSession();
+    if (!auth.ok) {
+      return { ok: false, error: { message: auth.message } };
+    }
+
+    const result = await unpublishCmsDocument(module, id, auth.session);
     revalidateCmsModule(module, result as unknown as Record<string, unknown>);
     return { ok: true, data: result };
   } catch (error) {

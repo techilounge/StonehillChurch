@@ -13,6 +13,7 @@ import {
   Heart,
   CheckCircle2,
   CircleOff,
+  EyeOff,
 } from "lucide-react";
 import {
   DndContext,
@@ -44,11 +45,28 @@ import {
   archiveDocumentAction,
   deleteDocumentAction,
   publishDocumentAction,
+  unpublishDocumentAction,
   reorderDocumentsAction,
   updateDocumentAction,
 } from "@/app/admin/cms/actions";
 import { PUBLISHED } from "@/types/shared";
 import { CHURCH_TIME_ZONE } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
+import { getAnnouncementWindow } from "@/lib/announcements";
+
+/**
+ * Why a published announcement is not on the website right now, or null when
+ * it is showing. Editors otherwise see "published" and a public 404.
+ */
+function announcementHiddenReason(doc: CmsDocument, now = new Date()): string | null {
+  if (doc.status !== PUBLISHED) return null;
+  if (doc.publishToWebsite === false) return "Hidden: Publish to Website is off";
+  const { start, end } = getAnnouncementWindow({ startDate: doc.startDate, endDate: doc.endDate });
+  const day = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: CHURCH_TIME_ZONE });
+  if (start && start > now) return `Scheduled: shows from ${day(start)}`;
+  if (end && end < now) return `Ended ${day(end)}: no longer shown`;
+  return null;
+}
 
 // Fixed locale and time zone: this list renders on the server (UTC) and then
 // hydrates in the browser, and the two must produce the same text.
@@ -76,6 +94,7 @@ export function CmsModuleList({
   const config = CMS_CONFIG[module];
   const [searchQuery, setSearchQuery] = React.useState("");
   const [isMutating, setIsMutating] = React.useState(false);
+  const [statusConfirm, setStatusConfirm] = React.useState<{ id: string; name: string; action: "publish" | "unpublish" } | null>(null);
   const [confirmDialog, setConfirmDialog] = React.useState<{isOpen: boolean, id: string, name: string, isFeatured: boolean} | null>(null);
 
   /* ─── Sortable state ──────────────────────────────────────────── */
@@ -159,7 +178,7 @@ export function CmsModuleList({
   }, [data, items, searchQuery, config.fields, isSortable]);
 
   const handleAction = async (
-    action: "publish" | "archive" | "delete",
+    action: "publish" | "unpublish" | "archive" | "delete",
     id: string,
     confirmMessage?: string
   ) => {
@@ -172,6 +191,8 @@ export function CmsModuleList({
       let result;
       if (action === "publish") {
         result = await publishDocumentAction(module, id);
+      } else if (action === "unpublish") {
+        result = await unpublishDocumentAction(module, id);
       } else if (action === "archive") {
         result = await archiveDocumentAction(module, id);
       } else if (action === "delete") {
@@ -266,11 +287,24 @@ export function CmsModuleList({
           size="sm"
           className="h-8 px-2 text-stonehill-primary hover:text-stonehill-primary hover:border-stonehill-primary"
           disabled={isMutating}
-          onClick={() => handleAction("publish", doc.id)}
+          onClick={() => setStatusConfirm({ id: doc.id, name: primaryValue, action: "publish" })}
           title="Publish"
         >
           <Globe className="h-4 w-4" />
           <span className="sr-only">Publish {primaryValue}</span>
+        </Button>
+      )}
+      {canPublish && status === PUBLISHED && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 px-2"
+          disabled={isMutating}
+          onClick={() => setStatusConfirm({ id: doc.id, name: primaryValue, action: "unpublish" })}
+          title="Unpublish"
+        >
+          <EyeOff className="h-4 w-4" />
+          <span className="sr-only">Unpublish {primaryValue}</span>
         </Button>
       )}
       {canDelete && status !== "archived" && status !== "inactive" && (
@@ -329,6 +363,9 @@ export function CmsModuleList({
           }`}>
             {status}
           </span>
+          {isAnnouncementModule && announcementHiddenReason(doc) && (
+            <p className="mt-1 text-xs text-amber-700">{announcementHiddenReason(doc)}</p>
+          )}
         </td>
         {isAnnouncementModule && (
           <>
@@ -502,6 +539,9 @@ export function CmsModuleList({
                               }`}>
                                 Status: {status}
                               </span>
+                              {announcementHiddenReason(doc) && (
+                                <span className="text-xs text-amber-700">{announcementHiddenReason(doc)}</span>
+                              )}
                               <span className="inline-flex rounded-full bg-stonehill-primary/10 px-2.5 py-1 text-xs font-medium capitalize text-stonehill-primary">
                                 Category: {String(doc.category || "general")}
                               </span>
@@ -587,6 +627,20 @@ export function CmsModuleList({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={statusConfirm !== null}
+        onClose={() => setStatusConfirm(null)}
+        onConfirm={() => statusConfirm && handleAction(statusConfirm.action, statusConfirm.id)}
+        title={statusConfirm?.action === "unpublish" ? `Unpublish "${statusConfirm?.name}"?` : `Publish "${statusConfirm?.name}"?`}
+        description={
+          statusConfirm?.action === "unpublish"
+            ? "It will be removed from the website and kept as a draft."
+            : "It will be visible on the public website."
+        }
+        confirmLabel={statusConfirm?.action === "unpublish" ? "Unpublish" : "Publish"}
+        destructive={statusConfirm?.action === "unpublish"}
+      />
 
       {/* Premium Confirmation Dialog for Featuring Items */}
       {confirmDialog && confirmDialog.isOpen && (

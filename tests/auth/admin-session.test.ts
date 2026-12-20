@@ -134,7 +134,7 @@ describe("token verification outcomes", () => {
   it("403 FORBIDDEN when the role lacks the requested permission", async () => {
     tokens.set("t", decoded("u1"));
     users.set("u1", { role: "EDITOR", approved: true });
-    expect(await getAdminSessionFromIdToken("t", "content:publish")).toMatchObject({
+    expect(await getAdminSessionFromIdToken("t", "content:delete")).toMatchObject({
       ok: false,
       reason: "FORBIDDEN",
       status: 403,

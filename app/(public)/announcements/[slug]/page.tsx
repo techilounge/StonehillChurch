@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, ExternalLink, Info } from "lucide-react";
 import { PageHero } from "@/components/public/PageHero";
+import { ContentImage } from "@/components/public/ContentImage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   AnnouncementPriorityBadge,
@@ -81,12 +82,8 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
           siteUrl,
         )}
       />
-      <PageHero
-        title={announcement.title}
-        imageUrl={announcement.imageUrl}
-        imageAlt={announcement.imageAlt}
-        hasOverlap
-      />
+      {/* The image is shown in full below (flyers carry text), not as a darkened banner. */}
+      <PageHero title={announcement.title} hasOverlap />
 
       <section className="relative z-20 -mt-16 overflow-hidden py-16 md:-mt-24 md:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
@@ -119,6 +116,19 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 This announcement is no longer current and is kept here for reference.
               </p>
+            )}
+
+            {announcement.imageUrl && (
+              <ContentImage
+                imageUrl={announcement.imageUrl}
+                alt={announcement.imageAlt || announcement.title}
+                aspectRatio={announcement.aspectRatio}
+                focalPointX={announcement.focalPointX}
+                focalPointY={announcement.focalPointY}
+                focalPointAuto={announcement.focalPointAuto}
+                className="mb-8"
+                priority
+              />
             )}
 
             {/* Announcement bodies are plain text; render as text, never HTML. */}

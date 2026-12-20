@@ -5,17 +5,71 @@ import { collections } from "@/lib/constants/collections";
 import type { ChurchEvent } from "@/types/content";
 import { PUBLISHED } from "@/types/shared";
 import { nextOccurrence } from "@/lib/recurrence";
+import { fromWallClock, toWallClock } from "@/lib/churchTime";
+import { eventVisibleUntil } from "@/lib/eventTime";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
 
 const SITEMAP_PAST_EVENT_GRACE_DAYS = 30;
 
-function applyTimeOverride(date: Date, timeOverride: string | null | undefined): Date {
+/** Sets the church-time clock reading of `date` to "HH:MM", keeping its church-time date. */
+export function applyTimeOverride(date: Date, timeOverride: string | null | undefined): Date {
   if (!timeOverride) return date;
   const m = timeOverride.match(/^(\d{2}):(\d{2})$/);
   if (!m) return date;
-  const out = new Date(date);
-  out.setHours(Number(m[1]), Number(m[2]), 0, 0);
-  return out;
+  const wall = toWallClock(date);
+  return fromWallClock({ ...wall, hour: Number(m[1]), minute: Number(m[2]) });
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * One occurrence of a recurring event starting at `occurrence`: the HH:MM
+ * overrides when set, else the first event's duration if it is under a day.
+ * (Some events store the end of the whole series in endDateTime, which is
+ * not the length of one meeting.)
+ */
+function occurrenceOf<T extends Serialized<ChurchEvent>>(event: T, occurrence: Date, durationMs: number | null): T {
+  const start = applyTimeOverride(occurrence, event.recurrenceStartTime);
+  let end: Date | null = null;
+  if (event.recurrenceEndTime) {
+    const sameDayEnd = applyTimeOverride(start, event.recurrenceEndTime);
+    if (sameDayEnd > start) end = sameDayEnd;
+  } else if (durationMs !== null && durationMs > 0 && durationMs <= DAY_MS) {
+    end = new Date(start.getTime() + durationMs);
+  }
+  return { ...event, startDateTime: start.toISOString(), endDateTime: end ? end.toISOString() : null };
+}
+
+/**
+ * The instance of `event` to show as upcoming at `now`, or null when it is
+ * over. Single events stay listed until they end (or until the end of their
+ * last day when no end time is set). Recurring events show the occurrence
+ * that is going on now or comes next, with start and end moved to it.
+ */
+export function upcomingInstance<T extends Serialized<ChurchEvent>>(event: T, now: Date): T | null {
+  const start = event.startDateTime ? new Date(event.startDateTime as string) : null;
+  if (!start || Number.isNaN(start.getTime())) return null;
+
+  if (event.recurring !== true || !event.recurrenceRule) {
+    const visibleUntil = eventVisibleUntil(event);
+    return visibleUntil && visibleUntil >= now ? event : null;
+  }
+
+  const end = event.endDateTime ? new Date(event.endDateTime as string) : null;
+  const durationMs = end && !Number.isNaN(end.getTime()) ? end.getTime() - start.getTime() : null;
+
+  // An occurrence lasts at most a day, so start looking a day back and step
+  // forward past any occurrence that is already over.
+  let after = new Date(now.getTime() - DAY_MS);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const next = nextOccurrence(event.recurrenceRule, start, after);
+    if (!next) return null;
+    const instance = occurrenceOf(event, next, durationMs);
+    const visibleUntil = eventVisibleUntil(instance);
+    if (visibleUntil && visibleUntil >= now) return instance;
+    after = new Date(next.getTime() + 1);
+  }
+  return null;
 }
 
 function dateFromValue(value: unknown): Date | null {
@@ -64,41 +118,9 @@ export async function getUpcomingEvents(limit?: number): Promise<Serialized<Chur
         id: doc.id,
         ...doc.data(),
       } as unknown as ChurchEvent);
-
-      const start = raw.startDateTime ? new Date(raw.startDateTime) : null;
-      if (!start || Number.isNaN(start.getTime())) continue;
-
-      if (start >= now) {
-        items.push({ event: raw, effectiveStart: start.getTime() });
-        continue;
-      }
-
-      // Recurring event with a past anchor — find the next occurrence and
-      // shift start/end so the card surfaces the upcoming instance instead of
-      // the original one. Non-recurring past events drop out.
-      if (raw.recurring === true && raw.recurrenceRule) {
-        const next = nextOccurrence(raw.recurrenceRule, start, now);
-        if (!next) continue;
-        const end = raw.endDateTime ? new Date(raw.endDateTime as string) : null;
-        const hasValidEnd = end !== null && !Number.isNaN(end.getTime());
-        const durationMs = hasValidEnd ? end!.getTime() - start.getTime() : 0;
-
-        // Apply per-recurrence time overrides ("HH:MM") if set; otherwise the
-        // next occurrence keeps the anchor's time-of-day.
-        const shiftedStart = applyTimeOverride(next, raw.recurrenceStartTime);
-        let shiftedEnd: Date | null = hasValidEnd
-          ? new Date(shiftedStart.getTime() + durationMs)
-          : null;
-        if (shiftedEnd && raw.recurrenceEndTime) {
-          shiftedEnd = applyTimeOverride(shiftedEnd, raw.recurrenceEndTime);
-        }
-
-        const shifted: Serialized<ChurchEvent> = {
-          ...raw,
-          startDateTime: shiftedStart.toISOString(),
-          endDateTime: shiftedEnd ? shiftedEnd.toISOString() : raw.endDateTime,
-        };
-        items.push({ event: shifted, effectiveStart: shiftedStart.getTime() });
+      const instance = upcomingInstance(raw, now);
+      if (instance) {
+        items.push({ event: instance, effectiveStart: new Date(instance.startDateTime as string).getTime() });
       }
     }
 
@@ -110,6 +132,18 @@ export async function getUpcomingEvents(limit?: number): Promise<Serialized<Chur
     logDataFallback("getUpcomingEvents", error);
     return [];
   }
+}
+
+/**
+ * Events for the homepage: featured upcoming events first, then the next
+ * upcoming ones, up to `limit`, shown in date order.
+ */
+export async function getHomepageEvents(limit = 3): Promise<Serialized<ChurchEvent>[]> {
+  const upcoming = await getUpcomingEvents();
+  const featured = upcoming.filter((event) => event.featured === true);
+  const others = upcoming.filter((event) => event.featured !== true);
+  const chosen = new Set([...featured, ...others].slice(0, limit));
+  return upcoming.filter((event) => chosen.has(event));
 }
 
 export async function getPublishedEventsForSitemap(): Promise<Serialized<ChurchEvent>[]> {
@@ -151,9 +185,12 @@ export async function getEventBySlug(slug: string): Promise<Serialized<ChurchEve
     );
 
     if (snapshot.empty) return null;
-    return serializeData(
+    const event = serializeData(
       { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as unknown as ChurchEvent,
     );
+    // Recurring events show their current or next occurrence; past events
+    // keep their own dates so shared links still work.
+    return upcomingInstance(event, new Date()) ?? event;
   } catch (error) {
     logDataFallback("getEventBySlug", error);
     return null;

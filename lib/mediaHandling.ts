@@ -63,3 +63,43 @@ export function resolveImageStyles(
   
   return style;
 }
+
+export type ImageCropSettings = {
+  aspectRatio?: string | null;
+  focalPointX?: number | null;
+  focalPointY?: number | null;
+  focalPointAuto?: boolean | null;
+};
+
+/**
+ * How an image with these crop settings is shown, shared by the public pages
+ * and the admin crop preview so the two always match.
+ *
+ * - ratio "auto" (Original ratio / no crop), or "default" where the module's
+ *   default is "auto": the whole image is shown, never cropped (flyers keep
+ *   their text);
+ * - "16:9", "4:3", "1:1": cropped to that shape around the focal point.
+ */
+export function resolveImageDisplay(
+  settings: ImageCropSettings,
+  imageUrl: string,
+  defaultRatio = "auto",
+): { ratio: string | null; cssAspectRatio: string | null; objectPosition: string } {
+  const chosen = settings.aspectRatio && settings.aspectRatio !== "default" ? settings.aspectRatio : defaultRatio;
+  const parts = chosen.split(":");
+  const ratio = parts.length === 2 && Number(parts[0]) > 0 && Number(parts[1]) > 0 ? chosen : null;
+
+  const manual =
+    settings.focalPointAuto === false &&
+    typeof settings.focalPointX === "number" &&
+    typeof settings.focalPointY === "number";
+  const point = manual
+    ? { x: settings.focalPointX as number, y: settings.focalPointY as number }
+    : getAutoFocalPoint(imageUrl);
+
+  return {
+    ratio,
+    cssAspectRatio: ratio ? `${parts[0]} / ${parts[1]}` : null,
+    objectPosition: `${point.x}% ${point.y}%`,
+  };
+}

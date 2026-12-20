@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { PageHero } from "@/components/public/PageHero";
 import { getBulletins } from "@/lib/data/resources";
 import { createPublicPageMetadata } from "@/lib/seoMetadata";
@@ -42,7 +43,7 @@ export default async function ChurchBulletinPage() {
                         {bulletin.description && <p className="text-sm text-slate-900/80 mb-2">{bulletin.description}</p>}
                         {bulletin.createdAt && (
                           <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                            Added: {new Date(bulletin.createdAt).toLocaleDateString()}
+                            Added: {new Date(bulletin.createdAt).toLocaleDateString("en-US", { timeZone: CHURCH_TIME_ZONE })}
                           </p>
                         )}
                       </div>

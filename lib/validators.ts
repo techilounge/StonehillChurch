@@ -4,6 +4,7 @@ import {
   deriveAnnouncementSummary,
   slugifyAnnouncementTitle,
 } from "@/lib/announcements";
+import { isValidSafeUrl } from "@/lib/pageBuilderSafety";
 
 /**
  * Plain-language default messages. These reach church visitors through public
@@ -36,6 +37,15 @@ z.config({
         if (issue.format === "email") return "Enter a valid email address.";
         if (issue.format === "url") return "Enter a valid URL.";
         return undefined;
+      case "invalid_union":
+        // Dates are a union of ISO string and Date; other unions (such as
+        // the public form's formType) keep zod's message.
+        if (issue.input === undefined || issue.input === null || issue.input === "") {
+          return "This field is required.";
+        }
+        return typeof issue.input === "string" || issue.input instanceof Date
+          ? "Enter a valid date and time."
+          : undefined;
       case "invalid_value":
         // zod 4 reports a missing enum/literal value here rather than as invalid_type.
         return issue.input === undefined || issue.input === null
@@ -48,6 +58,43 @@ z.config({
 });
 
 export const emailSchema = z.string().email();
+
+/**
+ * Optional free text. The admin form sends null for fields the editor never
+ * touched; treat that like an empty string instead of "This field is
+ * required." (SEO fields fall back to the title/description when blank.)
+ */
+const optionalText = (max: number) =>
+  z.preprocess((value) => (value === null ? "" : value), z.string().trim().max(max).optional());
+
+/** Optional image crop settings saved by the admin FocalPointPicker. */
+const imageCropFields = {
+  focalPointX: z.number().int().min(0).max(100).nullable().optional(),
+  focalPointY: z.number().int().min(0).max(100).nullable().optional(),
+  focalPointAuto: z.boolean().nullable().optional(),
+  aspectRatio: z.enum(["default", "auto", "16:9", "4:3", "1:1"]).nullable().optional(),
+};
+
+/**
+ * A link for a button: an internal path, https://, mailto: or tel:. A bare
+ * domain ("www.example.org/register") gets https:// added, because that is
+ * what editors mean and the public page refuses anything else.
+ */
+const buttonHrefSchema = z.preprocess(
+  (value) => {
+    if (value === "" || value === null || value === undefined) return null;
+    if (typeof value !== "string") return value;
+    const trimmed = value.trim();
+    return /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(trimmed) ? `https://${trimmed}` : trimmed;
+  },
+  z
+    .string()
+    .max(300)
+    .refine((href) => isValidSafeUrl(href), {
+      message: "Use a full https:// link, a page path starting with /, mailto: or tel:.",
+    })
+    .nullable(),
+);
 
 export const slugSchema = z
   .string()
@@ -138,6 +185,7 @@ export const auditActionSchema = z.enum([
   "update",
   "delete",
   "publish",
+  "unpublish",
   "archive",
   "reorder",
   "login",
@@ -194,15 +242,15 @@ export const sermonSchema = z.object({
   sermonDate: isoOrDate,
   scripture: z.string().min(2).max(200),
   series: z.string().max(120).nullable().optional(),
-  description: z.string().max(2000).optional(),
+  description: optionalText(2000),
   youtubeUrl: urlSchema,
   youtubeVideoId: z.string().min(5).max(40),
   thumbnailUrl: urlSchema,
   thumbnailAlt: z.string().min(2).max(200),
   featured: z.boolean().optional(),
   status: contentStatusSchema,
-  seoTitle: z.string().max(70).optional(),
-  seoDescription: z.string().max(160).optional(),
+  seoTitle: optionalText(70),
+  seoDescription: optionalText(160),
 });
 
 // events
@@ -211,19 +259,18 @@ export const eventSchema = z
     title: z.string().min(2).max(180),
     slug: slugSchema,
     startDateTime: isoOrDate,
-    // endDateTime is optional/nullable so events flagged "endsNever" can omit
-    // it. The cross-field refine below still enforces ordering when both are
-    // present.
+    // "timed": startDateTime is the start instant. "allDay" / "tba": only the
+    // date matters; startDateTime is midnight of that day in church time and
+    // the public pages show "All day" / "Time to be announced".
+    timeMode: z.enum(["timed", "allDay", "tba"]).nullable().optional(),
+    // The end is optional: many single events have no announced end time.
     endDateTime: isoOrDate.nullable().optional(),
     endsNever: z.boolean().optional(),
     location: z.string().min(2).max(200),
-    description: z.string().max(4000).optional(),
+    description: optionalText(4000),
     imageUrl: urlSchema,
     imageAlt: z.string().min(2).max(200),
-    focalPointX: z.number().int().min(0).max(100).optional(),
-    focalPointY: z.number().int().min(0).max(100).optional(),
-    focalPointAuto: z.boolean().optional(),
-    aspectRatio: z.string().optional(),
+    ...imageCropFields,
     registrationUrl: urlSchema.nullable().optional(),
     registrationOpenInNewTab: z.boolean().optional(),
     recurring: z.boolean().optional(),
@@ -242,19 +289,19 @@ export const eventSchema = z
     category: eventCategorySchema,
     featured: z.boolean().optional(),
     status: contentStatusSchema,
-    seoTitle: z.string().max(70).optional(),
-    seoDescription: z.string().max(160).optional(),
+    seoTitle: optionalText(70),
+    seoDescription: optionalText(160),
   })
   .refine(
     (data) => {
       if (data.endsNever === true) return true;
-      if (data.endDateTime === null || data.endDateTime === undefined) return false;
+      if (data.endDateTime === null || data.endDateTime === undefined) return true;
       return (
         new Date(data.endDateTime as string | Date) >=
         new Date(data.startDateTime as string | Date)
       );
     },
-    { message: "endDateTime must be on or after startDateTime", path: ["endDateTime"] },
+    { message: "The end must be on or after the start.", path: ["endDateTime"] },
   );
 
 // ministries schema moved below pageBuilderDocumentSchema to fix declaration order
@@ -292,7 +339,7 @@ export const announcementSchema = z
   .object({
     title: z.string().min(2).max(160),
     slug: slugSchema.optional(),
-    summary: z.string().trim().max(300).optional(),
+    summary: optionalText(300),
     body: z.string().min(5).max(2000),
     category: announcementCategorySchema.optional(),
     startDate: isoOrDate,
@@ -305,11 +352,9 @@ export const announcementSchema = z
       (value) => (value === "" ? null : value),
       z.string().trim().min(1).max(40).nullable(),
     ),
-    ctaHref: z.preprocess(
-      (value) => (value === "" ? null : value),
-      z.string().trim().min(1).max(300).nullable(),
-    ),
+    ctaHref: buttonHrefSchema,
     openInNewTab: z.boolean().optional(),
+    ...imageCropFields,
     imageUrl: z.preprocess(
       (value) => (value === "" ? null : value),
       urlSchema.nullable(),
@@ -319,8 +364,8 @@ export const announcementSchema = z
       z.string().trim().min(2).max(200).nullable(),
     ),
     status: contentStatusSchema,
-    seoTitle: z.string().trim().max(70).optional(),
-    seoDescription: z.string().trim().max(160).optional(),
+    seoTitle: optionalText(70),
+    seoDescription: optionalText(160),
   })
   .superRefine((data, context) => {
     if (new Date(data.endDate as string | Date) < new Date(data.startDate as string | Date)) {
@@ -378,8 +423,8 @@ export const resourceSchema = z
     fileUrl: urlSchema.nullable(),
     externalUrl: urlSchema.nullable(),
     status: contentStatusSchema,
-    seoTitle: z.string().max(70),
-    seoDescription: z.string().max(160),
+    seoTitle: optionalText(70),
+    seoDescription: optionalText(160),
   })
   .refine((data) => data.fileUrl !== null || data.externalUrl !== null, {
     message: "Either fileUrl or externalUrl must be provided",
@@ -762,8 +807,8 @@ export const ministrySchema = z.object({
   featured: z.boolean().optional(),
   status: contentStatusSchema,
   sortOrder: z.number().int().min(0),
-  seoTitle: z.string().max(70).optional(),
-  seoDescription: z.string().max(160).optional(),
+  seoTitle: optionalText(70),
+  seoDescription: optionalText(160),
   builderData: pageBuilderDocumentSchema.optional(),
 });
 
@@ -783,8 +828,8 @@ export const pageSchema = z.object({
   content: z.string().max(20000),
   sections: z.array(pageSectionSchema),
   builderData: pageBuilderDocumentSchema.optional(),
-  seoTitle: z.string().max(70).nullable().optional(),
-  seoDescription: z.string().max(160).nullable().optional(),
+  seoTitle: optionalText(70),
+  seoDescription: optionalText(160),
   status: contentStatusSchema,
   // Optional "Back to ..." link rendered above the builder content. URL safety
   // is also enforced by isValidSafeUrl on render so a bad value never produces

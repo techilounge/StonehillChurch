@@ -56,7 +56,7 @@ describe("requirePermission", () => {
   });
 
   it("FORBIDDEN when the role lacks the permission", () => {
-    expect(requirePermission(approvedEditor, "content:publish")).toEqual({ ok: false, reason: "FORBIDDEN" });
+    expect(requirePermission(approvedEditor, "content:delete")).toEqual({ ok: false, reason: "FORBIDDEN" });
     expect(requirePermission(approvedEditor, "content:update").ok).toBe(true);
   });
 

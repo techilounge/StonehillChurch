@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Globe, AlertCircle, Image as ImageIcon, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Globe, AlertCircle, Image as ImageIcon, Upload, Loader2, EyeOff, ExternalLink } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { InfoIcon } from "@/components/admin/shared/InfoIcon";
 import { RecurrenceEditor } from "@/components/admin/cms/RecurrenceEditor";
@@ -12,7 +12,13 @@ import { SelectInput } from "@/components/forms/SelectInput";
 import { CheckboxField } from "@/components/forms/CheckboxField";
 import { CMS_CONFIG } from "./CmsConfig";
 import type { CmsModule, CmsDocument } from "@/lib/data/adminCms";
-import { createDocumentAction, updateDocumentAction } from "@/app/admin/cms/actions";
+import { createDocumentAction, updateDocumentAction, unpublishDocumentAction } from "@/app/admin/cms/actions";
+import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
+import {
+  churchLocalToIso,
+  isoToChurchDateInput,
+  isoToChurchDatetimeLocal,
+} from "@/lib/churchTime";
 import { MediaSelectorDialog } from "../media/MediaSelectorDialog";
 import Image from "next/image";
 import { PUBLISHED } from "@/types/shared";
@@ -48,6 +54,10 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
             typeof normalized.seoDescription === "string" ? normalized.seoDescription : "",
         };
       }
+      if (module === "events") {
+        // Events saved before time modes existed are timed.
+        return { ...initialData, timeMode: initialData.timeMode ?? "timed" };
+      }
       return initialData;
     }
     // Seed the new-doc form with the per-field defaults declared in
@@ -64,6 +74,21 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string[]>>({});
+  const [pendingAction, setPendingAction] = React.useState<"publish" | "unpublish" | null>(null);
+
+  // Status lifecycle (draft / published / archived). Modules without one
+  // (leaders, categories) just "Save Changes".
+  const hasStatus = formData.status !== undefined || isNew;
+  const currentStatus: string = isNew ? "draft" : String(initialData?.status ?? "draft");
+  const isPublished = currentStatus === PUBLISHED;
+  const publicPath =
+    module === "events" || module === "announcements"
+      ? `/${module}/${String(initialData?.slug ?? "")}`
+      : null;
+
+  // Events: all-day and time-to-be-announced events only have a date.
+  const isUntimedEvent =
+    module === "events" && (formData.timeMode === "allDay" || formData.timeMode === "tba");
   
   // Media Selector State
   const [mediaSelectorOpen, setMediaSelectorOpen] = React.useState(false);
@@ -83,6 +108,13 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
 
     setFormData((prev) => {
       const next = { ...prev, [name]: value };
+      // Switching an event to all-day / TBA keeps only the dates.
+      if (module === "events" && name === "timeMode" && (value === "allDay" || value === "tba")) {
+        for (const key of ["startDateTime", "endDateTime"]) {
+          if (typeof next[key] === "string") next[key] = churchLocalToIso(isoToChurchDateInput(next[key]));
+        }
+        if (value === "tba") next.endDateTime = null;
+      }
       if (
         module === "announcements" &&
         isNew &&
@@ -143,7 +175,14 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
         router.refresh();
       } else {
         console.log("CMS SAVE RESPONSE ERROR:", JSON.stringify(response.error, null, 2));
-        setServerError(response.error.message || "Failed to save document.");
+        const labelled = Object.keys(response.error.fieldErrors ?? {}).map(
+          (name) => config.fields.find((field) => field.name === name)?.label ?? name,
+        );
+        setServerError(
+          labelled.length > 0
+            ? `Please fix: ${labelled.join(", ")}.`
+            : response.error.message || "Failed to save document.",
+        );
         if (response.error.fieldErrors) {
           setFieldErrors(response.error.fieldErrors);
           
@@ -158,6 +197,25 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
             }, 50);
           }
         }
+      }
+    } catch (err: any) {
+      setServerError(err.message || "An unexpected error occurred.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUnpublish = async () => {
+    if (!initialData) return;
+    setIsSubmitting(true);
+    setServerError(null);
+    try {
+      const response = await unpublishDocumentAction(module, initialData.id);
+      if (response.ok) {
+        router.push(`/admin/${routePath}`);
+        router.refresh();
+      } else {
+        setServerError(response.error.message || "Could not unpublish.");
       }
     } catch (err: any) {
       setServerError(err.message || "An unexpected error occurred.");
@@ -200,25 +258,6 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
     return /\.(jpeg|jpg|gif|png|webp|avif|svg)(\?.*)?$/i.test(url);
   };
 
-  // <input type="datetime-local"> takes "YYYY-MM-DDTHH:MM" in *local* time.
-  // The stored value is a UTC ISO string. Naively round-tripping through
-  // .toISOString().slice(0,16) keeps shifting the display by the user's TZ
-  // offset on every render (e.g. 14:30 EDT becomes 18:30 in the input), so
-  // we format component-wise from the local Date getters instead.
-  const isoToDatetimeLocal = (iso: string): string => {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  };
-
-  const isoToDateInput = (iso: string): string => {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  };
-
   return (
     <div className="flex min-w-0 max-w-4xl flex-col gap-6 pb-12">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -240,6 +279,34 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
         <div className="flex items-center gap-2 p-4 bg-red-50 text-red-700 rounded-lg text-sm border border-red-200">
           <AlertCircle className="h-5 w-5 shrink-0" />
           <p>{serverError}</p>
+        </div>
+      )}
+
+      {hasStatus && (
+        <div
+          className={`flex flex-col gap-2 rounded-lg border p-4 text-sm sm:flex-row sm:items-center sm:justify-between ${
+            isPublished ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"
+          }`}
+          role="status"
+        >
+          <p>
+            <span className="font-semibold">Status: {isPublished ? "Published" : currentStatus === "archived" ? "Archived" : "Draft"}</span>
+            {" — "}
+            {isPublished
+              ? "visible on the website. Saving keeps it published."
+              : "not visible on the website until you publish it."}
+            {!canPublish && !isPublished && " An admin needs to publish it."}
+          </p>
+          {isPublished && publicPath && (
+            <a
+              href={publicPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold underline"
+            >
+              View on website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       )}
 
@@ -274,8 +341,13 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
               <div id={`field-container-${field.name}`} className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor={fieldInputId} className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
                   <span className="inline-flex items-center gap-1">
-                    {field.label}
-                    {field.required && <span className="text-red-500">*</span>}
+                    {field.name === "startDateTime" && isUntimedEvent
+                      ? "Date"
+                      : field.name === "endDateTime" && isUntimedEvent
+                        ? "Last Day (optional, for multi-day events)"
+                        : field.label}
+                    {field.required && <span className="text-red-500" aria-hidden="true">*</span>}
+                    {field.required && <span className="sr-only">(required)</span>}
                   </span>
                   {(field.popover || field.tooltip) && (
                     <InfoIcon
@@ -394,34 +466,20 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                   <>
                     <TextInput
                       id={fieldInputId}
-                      type={field.type === "date" ? "date" : "datetime-local"}
+                      type={field.type === "date" || isUntimedEvent ? "date" : "datetime-local"}
                       value={
                         value
-                          ? field.type === "date"
-                            ? isoToDateInput(value)
-                            : isoToDatetimeLocal(value)
+                          ? field.type === "date" || isUntimedEvent
+                            ? isoToChurchDateInput(value)
+                            : isoToChurchDatetimeLocal(value)
                           : ""
                       }
                       onChange={(e) => {
+                        // Dates and times are entered in church time (Central),
+                        // whatever time zone the editor's computer is in; a date
+                        // alone means midnight at the start of that day.
                         const raw = e.target.value;
-                        if (!raw) {
-                          handleFieldChange(field.name, null);
-                          return;
-                        }
-                        // `<input type="date">` emits "YYYY-MM-DD", which `new
-                        // Date(...)` parses as UTC midnight. Read back via local
-                        // getters in any TZ west of UTC and you get the previous
-                        // day. Construct local midnight instead so the round-trip
-                        // is stable.
-                        if (field.type === "date") {
-                          const [y, m, d] = raw.split("-").map(Number);
-                          handleFieldChange(
-                            field.name,
-                            new Date(y, m - 1, d).toISOString(),
-                          );
-                        } else {
-                          handleFieldChange(field.name, new Date(raw).toISOString());
-                        }
+                        handleFieldChange(field.name, raw ? churchLocalToIso(raw) : null);
                       }}
                       required={field.required}
                       hasError={hasError}
@@ -517,7 +575,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                       <>
                         <div className="relative w-full max-w-sm aspect-video rounded-lg overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
                           {isImageUrl(value) ? (
-                            <Image src={value} alt="Selected media" fill className="object-cover" />
+                            <Image src={value} alt="Selected media" fill className="object-contain" />
                           ) : (
                             <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-50/50 text-center break-all text-xs font-medium text-slate-900">
                               <span className="mb-2 p-2 bg-white rounded-full shadow-sm">
@@ -581,12 +639,41 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
         </div>
 
         <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50/30 p-4 sm:flex-row sm:items-center sm:justify-end sm:p-8">
-          {/* If the schema requires a status, we assume we can Save Draft or Publish. Otherwise just Save. */}
-          {formData.status !== undefined || isNew ? (
+          {!hasStatus ? (
+            <Button type="submit" variant="primary" disabled={isSubmitting} className="w-full sm:w-auto">
+              <Save className="h-4 w-4 mr-2" />
+              Save Changes
+            </Button>
+          ) : isPublished ? (
             <>
-              <Button 
-                type="button" 
-                variant="outline" 
+              {canPublish && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  onClick={() => setPendingAction("unpublish")}
+                  className="w-full sm:w-auto"
+                >
+                  <EyeOff className="h-4 w-4 mr-2" />
+                  Unpublish
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="primary"
+                disabled={isSubmitting || !canPublish}
+                onClick={(e) => handleSubmit(e, PUBLISHED)}
+                className="w-full sm:w-auto"
+              >
+                <Save className="h-4 w-4 mr-2" />
+                Save Changes
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
                 disabled={isSubmitting}
                 onClick={(e) => handleSubmit(e, "draft")}
                 className="w-full sm:w-auto"
@@ -595,31 +682,45 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                 Save Draft
               </Button>
               {canPublish && (
-                <Button 
-                  type="button" 
-                  variant="primary" 
+                <Button
+                  type="button"
+                  variant="primary"
                   disabled={isSubmitting}
-                  onClick={(e) => handleSubmit(e, PUBLISHED)}
+                  onClick={() => setPendingAction("publish")}
                   className="w-full sm:w-auto"
                 >
                   <Globe className="h-4 w-4 mr-2" />
-                  {isNew ? "Publish" : "Save & Publish"}
+                  Publish
                 </Button>
               )}
             </>
-          ) : (
-            <Button 
-              type="submit" 
-              variant="primary" 
-              disabled={isSubmitting}
-              className="w-full sm:w-auto"
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save Changes
-            </Button>
           )}
         </div>
       </form>
+
+      <ConfirmDialog
+        open={pendingAction === "publish"}
+        onClose={() => setPendingAction(null)}
+        onConfirm={() => handleSubmit({ preventDefault() {} } as React.FormEvent, PUBLISHED)}
+        title={`Publish this ${config.singular.toLowerCase()}?`}
+        description={
+          module === "announcements"
+            ? "It will appear on the website during its display dates, in the places chosen under Website Placement."
+            : module === "events"
+              ? "It will appear on its own page and on the Events page until it is over. Featured events are shown on the homepage."
+              : "It will be visible on the public website."
+        }
+        confirmLabel="Publish"
+        destructive={false}
+      />
+      <ConfirmDialog
+        open={pendingAction === "unpublish"}
+        onClose={() => setPendingAction(null)}
+        onConfirm={handleUnpublish}
+        title={`Unpublish this ${config.singular.toLowerCase()}?`}
+        description="It will be removed from the website and kept as a draft. Unsaved changes on this form are discarded."
+        confirmLabel="Unpublish"
+      />
 
       <MediaSelectorDialog
         isOpen={mediaSelectorOpen}

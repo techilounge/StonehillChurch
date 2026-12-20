@@ -85,6 +85,9 @@ export type ChurchEvent = AuditFields & {
   // may be null. Validators and renderers must guard against that.
   endDateTime: FirestoreTimestampLike | null;
   endsNever?: boolean;
+  // "allDay" / "tba": only the date of startDateTime matters (stored as
+  // midnight church time). Undefined means "timed".
+  timeMode?: "timed" | "allDay" | "tba" | null;
   location: string;
   description: string;
   imageUrl: string;
@@ -209,6 +212,10 @@ export type Announcement = {
   openInNewTab?: boolean;
   imageUrl: string | null;
   imageAlt: string | null;
+  focalPointX?: number | null;
+  focalPointY?: number | null;
+  focalPointAuto?: boolean | null;
+  aspectRatio?: string | null;
   status: ContentStatus;
   seoTitle?: string;
   seoDescription?: string;

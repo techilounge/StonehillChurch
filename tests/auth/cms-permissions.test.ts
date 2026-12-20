@@ -128,7 +128,10 @@ type Case = {
 };
 
 const ALL_OK = { SUPER_ADMIN: "ok", ADMIN: "ok", EDITOR: "ok", VIEWER: "ok" } as const;
-const PUBLISHERS_ONLY = { SUPER_ADMIN: "ok", ADMIN: "ok", EDITOR: "FORBIDDEN", VIEWER: "FORBIDDEN" } as const;
+// Editors publish and unpublish directly (owner decision 2026-12-19);
+// archiving and deleting stay with admins.
+const PUBLISHERS = { SUPER_ADMIN: "ok", ADMIN: "ok", EDITOR: "ok", VIEWER: "FORBIDDEN" } as const;
+const ADMINS_ONLY = { SUPER_ADMIN: "ok", ADMIN: "ok", EDITOR: "FORBIDDEN", VIEWER: "FORBIDDEN" } as const;
 const WRITERS = { SUPER_ADMIN: "ok", ADMIN: "ok", EDITOR: "ok", VIEWER: "FORBIDDEN" } as const;
 
 const contentCases: Case[] = [
@@ -138,7 +141,7 @@ const contentCases: Case[] = [
   {
     action: "create already published",
     run: (a) => cms.createCmsDocument("events", publishedEvent, a),
-    expected: PUBLISHERS_ONLY,
+    expected: PUBLISHERS,
   },
   {
     action: "edit a draft",
@@ -148,25 +151,26 @@ const contentCases: Case[] = [
   {
     action: "publish via edit (status field)",
     run: (a) => cms.updateCmsDocument("events", "draft-1", { status: "published" }, a),
-    expected: PUBLISHERS_ONLY,
+    expected: PUBLISHERS,
   },
   {
     action: "edit live content",
     run: (a) => cms.updateCmsDocument("events", "published-1", { title: "Edited" }, a),
-    expected: PUBLISHERS_ONLY,
+    expected: PUBLISHERS,
   },
   {
     action: "unpublish live content to draft",
     run: (a) => cms.updateCmsDocument("events", "published-1", { status: "draft" }, a),
-    expected: PUBLISHERS_ONLY,
+    expected: PUBLISHERS,
   },
-  { action: "publish", run: (a) => cms.publishCmsDocument("events", "draft-1", a), expected: PUBLISHERS_ONLY },
-  { action: "archive", run: (a) => cms.archiveCmsDocument("events", "published-1", a), expected: PUBLISHERS_ONLY },
-  { action: "delete (soft)", run: (a) => cms.deleteCmsDocument("events", "draft-1", a), expected: PUBLISHERS_ONLY },
+  { action: "publish", run: (a) => cms.publishCmsDocument("events", "draft-1", a), expected: PUBLISHERS },
+  { action: "unpublish", run: (a) => cms.unpublishCmsDocument("events", "published-1", a), expected: PUBLISHERS },
+  { action: "archive", run: (a) => cms.archiveCmsDocument("events", "published-1", a), expected: ADMINS_ONLY },
+  { action: "delete (soft)", run: (a) => cms.deleteCmsDocument("events", "draft-1", a), expected: ADMINS_ONLY },
   {
     action: "delete (hard)",
     run: (a) => cms.deleteCmsDocument("events", "draft-1", a, { hardDelete: true }),
-    expected: PUBLISHERS_ONLY,
+    expected: ADMINS_ONLY,
   },
   {
     action: "reorder",
@@ -186,11 +190,21 @@ describe("content modules (events)", () => {
 });
 
 describe("forbidden actions leave the data untouched", () => {
-  it("an editor's attempt to publish does not change the document", async () => {
-    const before = structuredClone(col(collections.events).get("draft-1"));
-    await outcome(() => cms.updateCmsDocument("events", "draft-1", { status: "published" }, actor("EDITOR")));
-    await outcome(() => cms.publishCmsDocument("events", "draft-1", actor("EDITOR")));
-    expect(col(collections.events).get("draft-1")).toEqual(before);
+  it("a viewer's attempt to publish or unpublish does not change the documents", async () => {
+    const draft = structuredClone(col(collections.events).get("draft-1"));
+    const live = structuredClone(col(collections.events).get("published-1"));
+    await outcome(() => cms.updateCmsDocument("events", "draft-1", { status: "published" }, actor("VIEWER")));
+    await outcome(() => cms.publishCmsDocument("events", "draft-1", actor("VIEWER")));
+    await outcome(() => cms.unpublishCmsDocument("events", "published-1", actor("VIEWER")));
+    expect(col(collections.events).get("draft-1")).toEqual(draft);
+    expect(col(collections.events).get("published-1")).toEqual(live);
+  });
+
+  it("an editor can archive or delete nothing", async () => {
+    await outcome(() => cms.archiveCmsDocument("events", "published-1", actor("EDITOR")));
+    await outcome(() => cms.deleteCmsDocument("events", "draft-1", actor("EDITOR"), { hardDelete: true }));
+    expect(col(collections.events).get("published-1")).toMatchObject({ status: "published" });
+    expect(col(collections.events).has("draft-1")).toBe(true);
   });
 
   it("a viewer's create writes nothing", async () => {
@@ -202,6 +216,17 @@ describe("forbidden actions leave the data untouched", () => {
   it("a viewer's hard delete removes nothing", async () => {
     await outcome(() => cms.deleteCmsDocument("events", "draft-1", actor("VIEWER"), { hardDelete: true }));
     expect(col(collections.events).has("draft-1")).toBe(true);
+  });
+});
+
+describe("editor publish and unpublish", () => {
+  it("publishing then unpublishing round-trips the status and is audited", async () => {
+    await cms.publishCmsDocument("events", "draft-1", actor("EDITOR"));
+    expect(col(collections.events).get("draft-1")).toMatchObject({ status: "published", updatedBy: "editor-uid" });
+    await cms.unpublishCmsDocument("events", "draft-1", actor("EDITOR"));
+    expect(col(collections.events).get("draft-1")).toMatchObject({ status: "draft", publishedAt: null });
+    const actions = [...col(collections.auditLogs).values()].map((log) => log.action);
+    expect(actions).toEqual(["publish", "unpublish"]);
   });
 });
 

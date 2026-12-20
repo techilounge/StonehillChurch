@@ -1,5 +1,6 @@
 "use client";
 
+import { isoToChurchDateInput, isoToChurchDatetimeLocal } from "@/lib/churchTime";
 import * as React from "react";
 import { TextInput } from "@/components/forms/TextInput";
 import { SelectInput } from "@/components/forms/SelectInput";
@@ -27,12 +28,9 @@ interface RecurrenceEditorProps {
   onEndTimeChange?: (time: string | null) => void;
 }
 
+// Times of day are in church time (Central), like the rest of the event form.
 function formatTimeOfDay(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return isoToChurchDatetimeLocal(iso).slice(11, 16);
 }
 
 const PRESET_OPTIONS: { value: RecurrencePreset; label: string; description: string }[] = [
@@ -356,7 +354,7 @@ export function RecurrenceEditor({
                 until:
                   state.end.kind === "until" && state.end.until
                     ? state.end.until
-                    : new Date().toISOString().slice(0, 10),
+                    : isoToChurchDateInput(new Date().toISOString()),
               })
             }
             className="accent-stonehill-accent"

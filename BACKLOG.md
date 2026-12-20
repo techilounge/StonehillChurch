@@ -27,7 +27,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **OPS-005:** Enforce App Check on public forms in production.
 - [x] **OPS-006:** Enable Firestore TTL cleanup for `passwordResetTokens.expiresAt` after the collection is created in production.
 - [x] **SEC-007:** Keep invite and password-reset tokens out of server-visible URLs and redeem them by POST.
-- [ ] **EVT-001:** Show and repeat event times in the church's time zone (live event pages show UTC times).
+- [x] **EVT-001:** Show and repeat event times in the church's time zone (live event pages show UTC times).
+- [x] **CMS-001:** Editors publish/unpublish with confirmation; image ratio and focal point persist; all-day / TBA events; optional SEO; announcement call-to-action links.
 
 ### P2 — Regression protection and maintainability
 
@@ -164,6 +165,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| EVT-001 event times in church time; CMS-001 editor publishing, image crop persistence, all-day/TBA events, optional SEO, CTA links | 2026-12-19 | branch `fix/events-publishing-media` | 783 tests pass in Central, UTC and Tokyo; editor acceptance run (38 checks) on a UTC build; test items deleted |
 | Signed-in console check: fixed redirect loop on pages a role cannot open, React hydration errors on six admin lists, UTC times in admin views | 2026-12-19 | branch `fix/console-permission-redirects` | Signed in as an editor: all 26 console pages and 4 item pages load with no errors, also with the server in UTC; 37 new tests fail on the old code |
 | QA-006 Admin session convention, `(console)` route group, dead permissions removed | 2026-12-19 | branch `refactor/admin-session-permissions` | 639 tests pass; built app: forged cookie redirected on all console pages, CSP nonce on login/invite/reset |
 | OPS-006 TTL policy on `passwordResetTokens.expiresAt` | 2026-12-19 | owner | Serving in Firestore console |

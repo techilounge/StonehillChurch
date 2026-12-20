@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import { SelectInput } from "@/components/forms/SelectInput";
-import { getAutoFocalPoint } from "@/lib/mediaHandling";
+import { getAutoFocalPoint, resolveImageDisplay } from "@/lib/mediaHandling";
 
 interface FocalPointPickerProps {
   imageUrl: string;
-  focalPointX?: number;
-  focalPointY?: number;
-  focalPointAuto?: boolean;
-  aspectRatio?: string;
+  focalPointX?: number | null;
+  focalPointY?: number | null;
+  focalPointAuto?: boolean | null;
+  aspectRatio?: string | null;
   defaultAspectRatio?: string;
   onChange: (updates: {
     focalPointX?: number;
@@ -24,10 +24,11 @@ export function FocalPointPicker({
   focalPointX,
   focalPointY,
   focalPointAuto,
-  aspectRatio = "default",
+  aspectRatio: aspectRatioProp,
   defaultAspectRatio = "auto",
   onChange,
 }: FocalPointPickerProps) {
+  const aspectRatio = aspectRatioProp ?? "default";
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   // Compute active coordinates
@@ -74,17 +75,13 @@ export function FocalPointPicker({
     });
   };
 
-  // Determine active aspect ratio for the crop preview
-  const activeRatio = aspectRatio === "default" ? defaultAspectRatio : aspectRatio;
-  
-  // Map standard string ratio (e.g. "16:9") to CSS aspect-ratio values
-  let cssAspectRatio = "auto";
-  if (activeRatio && activeRatio !== "auto") {
-    const parts = activeRatio.split(":");
-    if (parts.length === 2) {
-      cssAspectRatio = `${parts[0]} / ${parts[1]}`;
-    }
-  }
+  // Same rule the public pages use (lib/mediaHandling.ts), so the preview is
+  // exactly what visitors see.
+  const display = resolveImageDisplay(
+    { aspectRatio, focalPointX, focalPointY, focalPointAuto },
+    imageUrl,
+    defaultAspectRatio,
+  );
 
   return (
     <div className="space-y-4 border border-slate-100 rounded-xl p-4 bg-slate-50/50">
@@ -137,26 +134,39 @@ export function FocalPointPicker({
         {/* Live Preview Panel */}
         <div className="space-y-2">
           <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-            2. Live Crop Preview
+            2. Preview (as shown on the website)
           </label>
           <div className="w-full h-44 border border-slate-200 bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden p-2">
-            <div
-              className="w-full max-w-full max-h-full overflow-hidden rounded shadow-sm relative bg-slate-200"
-              style={{
-                aspectRatio: cssAspectRatio,
-                height: cssAspectRatio === "auto" ? "100%" : undefined,
-                width: cssAspectRatio !== "auto" ? "100%" : undefined,
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+            {display.cssAspectRatio ? (
+              <div
+                className="relative h-full max-w-full overflow-hidden rounded shadow-sm bg-slate-200"
+                style={{ aspectRatio: display.cssAspectRatio }}
+                data-testid="crop-preview"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl}
+                  alt="Crop preview"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  style={{ objectPosition: display.objectPosition }}
+                />
+              </div>
+            ) : (
+              // Original ratio: the whole image, never cropped.
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={imageUrl}
                 alt="Crop preview"
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: `${activeX}% ${activeY}%` }}
+                data-testid="crop-preview"
+                className="max-h-full max-w-full rounded shadow-sm object-contain"
               />
-            </div>
+            )}
           </div>
+          <p className="text-[10px] text-slate-500">
+            {display.cssAspectRatio
+              ? "Cropped to this shape around the focus point."
+              : "Shown whole at its original shape; nothing is cut off."}
+          </p>
         </div>
       </div>
 
@@ -168,7 +178,7 @@ export function FocalPointPicker({
           onChange={(e) => onChange({ aspectRatio: e.target.value })}
         >
           <option value="default">Default ({defaultAspectRatio === "auto" ? "Original Ratio" : defaultAspectRatio})</option>
-          <option value="auto">Auto (Original ratio / no crop)</option>
+          <option value="auto">Original ratio (no crop)</option>
           <option value="16:9">16:9 (Wide hero banner)</option>
           <option value="4:3">4:3 (Standard photo)</option>
           <option value="1:1">1:1 (Square thumbnail)</option>

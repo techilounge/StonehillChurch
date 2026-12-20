@@ -6,6 +6,7 @@ export type AuditAction =
   | "update"
   | "delete"
   | "publish"
+  | "unpublish"
   | "archive"
   | "login"
   | "logout"

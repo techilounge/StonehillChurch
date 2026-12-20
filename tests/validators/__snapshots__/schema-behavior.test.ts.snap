@@ -1086,7 +1086,6 @@ exports[`collection schemas with empty input > announcements: rejects {} on the 
 {
   "fields": [
     "body",
-    "ctaHref",
     "ctaLabel",
     "endDate",
     "imageAlt",
@@ -1293,8 +1292,6 @@ exports[`collection schemas with empty input > resources: rejects {} on the same
     "description",
     "externalUrl",
     "fileUrl",
-    "seoDescription",
-    "seoTitle",
     "slug",
     "status",
     "title",
@@ -2311,7 +2308,7 @@ exports[`standalone schemas > userInviteSchema: behavior is unchanged 2`] = `
         "This field is required.",
       ],
       "expiresAt": [
-        "Invalid input",
+        "This field is required.",
       ],
       "invitedByEmail": [
         "This field is required.",

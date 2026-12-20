@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import type { Metadata } from "next";
 import { CalendarDays, Clock, ExternalLink, Radio, Youtube } from "lucide-react";
 import { PageHero } from "@/components/public/PageHero";
@@ -64,6 +65,7 @@ function formatDate(value: string | null) {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: CHURCH_TIME_ZONE,
   });
 }
 
