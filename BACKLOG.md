@@ -147,16 +147,9 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 - **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
 - **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
 
-### QA-009 — Tailwind CSS 4 and upstream-blocked majors
-
-- **Status:** Open
-- **Tailwind 4 (with tailwind-merge 3, which targets Tailwind 4):** new CSS-first config replaces `tailwind.config`, the PostCSS plugin moves to `@tailwindcss/postcss`, and several utilities are renamed or rescaled (shadow, rounded, ring, outline defaults). Run the official upgrade tool on a branch, then compare screenshots of every public page and admin screen at desktop and mobile sizes against production before merging. Tailwind 3.4 still works with Next 16, so this is not urgent.
-- **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
-- **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
-
 ### QA-008 — React Compiler hook-rule findings
 
-- **Status:** Open
+- **Status:** Done 2026-12-19 (see Completed).
 - **Evidence:** eslint-config-next 16 enables react-hooks v7 rules. They flag 16 places (set to warnings in `eslint.config.mjs` so the Next 16 upgrade stayed a dependency-only change): `set-state-in-effect` ×12 (prop-to-state syncing in CmsModuleList, PendingInvitesTable, AnnouncementBannerCarousel and LiveStatusProvider; "mounted" flags in BuilderCanvas and InfoIcon; fetch-on-mount in MediaManager; dialog reset in InviteUserDialog; storage and media-query reads in DynamicPopup and HeroCarousel; countdown ticks), `immutability` ×2 (MenuManager compares against refs that an effect reads), `purity` ×2 (`Date.now()` during render in LiveStatusProvider and the editor countdown preview).
 - **Resolution:** Derive values during render instead of copying them into state; use `useSyncExternalStore` for client-only reads; adjust state while rendering when a prop changes (React docs pattern). Then set the three rules back to error.
 
