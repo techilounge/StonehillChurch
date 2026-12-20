@@ -20,6 +20,14 @@ export function AdminShell({
   return (
     <AdminAuthProvider session={session}>
       <div className="min-h-screen bg-[#f4f6f4]">
+        {/* First focusable element: lets keyboard users skip the sidebar and
+            header that repeat on every admin page. */}
+        <a
+          href="#admin-main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-stonehill-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2"
+        >
+          Skip to main content
+        </a>
         <AdminMobileNav
           session={session}
           sidebarOpen={sidebarOpen}
@@ -29,7 +37,7 @@ export function AdminShell({
 
         <div className="flex min-h-screen flex-col md:pl-72">
           <AdminHeader onMenuClick={() => setSidebarOpen(true)} />
-          <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8">
+          <main id="admin-main" tabIndex={-1} className="flex-1 px-4 py-8 focus:outline-none sm:px-6 lg:px-8">
             <div className="mx-auto max-w-7xl">{children}</div>
           </main>
         </div>

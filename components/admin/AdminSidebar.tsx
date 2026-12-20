@@ -77,13 +77,14 @@ export function AdminSidebar({ session }: { session: PermissionSubject }) {
         </Link>
       </div>
       <div className="flex flex-1 flex-col overflow-y-auto px-4 py-6">
-        <nav className="flex-1 space-y-1">
+        <nav aria-label="Admin" className="flex-1 space-y-1">
           {visibleNavigation.map((item) => {
             const isActive = pathname?.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "group flex items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2",
                   isActive
