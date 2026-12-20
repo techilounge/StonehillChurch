@@ -22,12 +22,12 @@ import {
   FolderOpen,
   Settings,
   UsersRound,
-  Youtube,
   FileText,
   Sparkles,
   Menu,
   Tags,
 } from "lucide-react";
+import { Youtube } from "@/components/shared/BrandIcons";
 
 export type AdminNavItem = {
   href: string;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Instagram, Youtube } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "@/components/shared/BrandIcons";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/types/menus";
 import { DEFAULT_FOOTER_MENU } from "@/lib/constants/defaultMenus";
