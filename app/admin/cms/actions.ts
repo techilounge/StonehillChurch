@@ -49,7 +49,7 @@ function revalidateCmsModule(module: CmsModule, data?: Record<string, unknown> |
   // layout's 5-minute ISR window before their changes appear on the live site.
   switch (module) {
     case "siteSettings":
-      revalidateTag("site-settings");
+      revalidateTag("site-settings", { expire: 0 });
       revalidatePath("/admin/settings");
       revalidatePath("/", "layout");
       revalidatePath("/contact");
@@ -64,7 +64,7 @@ function revalidateCmsModule(module: CmsModule, data?: Record<string, unknown> |
       const slug = typeof data?.slug === "string" ? data.slug : null;
       if (slug) revalidatePath(`/${slug}`);
       // Menu items may link to pages by slug — flush menu cache too.
-      revalidateTag("menus");
+      revalidateTag("menus", { expire: 0 });
       break;
     }
 

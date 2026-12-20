@@ -1,17 +1,17 @@
 /**
- * middleware.ts: the edge fast-path. It only checks that the session cookie is
+ * proxy.ts (Next 16 name for middleware): the fast-path. It only checks that the session cookie is
  * present (real verification happens in app/admin/(console)/layout.tsx), so the tests
  * pin down which paths are gated and how the redirect is built.
  */
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "@/middleware";
+import { proxy } from "@/proxy";
 import { ADMIN_SESSION_COOKIE_NAME } from "@/lib/adminRoutes";
 
 function run(path: string, cookie?: string) {
   const headers = new Headers();
   if (cookie) headers.set("cookie", `${ADMIN_SESSION_COOKIE_NAME}=${cookie}`);
-  return middleware(new NextRequest(`https://church.example${path}`, { headers }));
+  return proxy(new NextRequest(`https://church.example${path}`, { headers }));
 }
 
 function redirectTarget(response: Response): URL | null {

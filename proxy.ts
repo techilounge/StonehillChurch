@@ -62,13 +62,13 @@ function nextWithAdminPath(request: NextRequest, nonce: string) {
   return response;
 }
 
-// This middleware is a fast-path filter only — it cannot run the Firebase
-// Admin SDK on the Edge, so it does NOT cryptographically verify the session
-// cookie. It only checks for the cookie's presence and redirects to the login
+// This proxy (Next 16 name for middleware) is a fast-path filter only. It
+// does NOT cryptographically verify the session cookie (that would add a
+// Firebase Admin round trip to every request). It only checks for the cookie's presence and redirects to the login
 // page when missing. Real verification (verifySessionCookie + revocation
 // check) happens inside `app/admin/(console)/layout.tsx` via `getCurrentAdminSession`.
 // Forged or expired cookies are caught there.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!isAdminPath(pathname)) {

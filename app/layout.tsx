@@ -76,6 +76,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // globals.css sets smooth scrolling; this tells Next 16 to switch it
+      // off during route changes so navigation jumps instead of animating.
+      data-scroll-behavior="smooth"
       className={`${roboto.variable} ${yesevaOne.variable} ${reenieBeanie.variable}`}
       suppressHydrationWarning
     >

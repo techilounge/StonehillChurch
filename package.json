@@ -7,7 +7,7 @@
   },
   "scripts": {
     "predev": "node scripts/cleanNextDevCache.cjs",
-    "dev": "next dev --turbopack --hostname 127.0.0.1",
+    "dev": "next dev --hostname 127.0.0.1",
     "prebuild": "node scripts/cleanNextDevCache.cjs",
     "build": "next build",
     "start": "next start",
@@ -25,7 +25,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@headlessui/react": "^2.2.10",
-    "@next/env": "^15.5.29",
+    "@next/env": "^16.5.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "embla-carousel-autoplay": "^8.6.0",
@@ -35,7 +35,7 @@
     "firebase-admin": "^14.5.1",
     "isomorphic-dompurify": "^2.16.0",
     "lucide-react": "^0.460.0",
-    "next": "^15.5.29",
+    "next": "^16.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hot-toast": "^2.6.0",
@@ -52,7 +52,7 @@
     "@vitest/coverage-v8": "^4.1.6",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.0",
@@ -65,9 +65,6 @@
     },
     "isomorphic-dompurify": {
       "jsdom": "26.1.0"
-    },
-    "next": {
-      "postcss": "8.5.33"
     },
     "@tailwindcss/typography": {
       "postcss-selector-parser": "6.1.6"

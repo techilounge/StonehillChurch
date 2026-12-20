@@ -36,7 +36,7 @@ export async function saveMenuAction(
     await saveMenu(location, parsed.data.items as MenuItem[], auth.session);
 
     // Revalidate caches
-    revalidateTag("menus");
+    revalidateTag("menus", { expire: 0 });
     revalidatePath("/", "layout"); // Header + footer live in the public layout
     revalidatePath("/admin/menus");
 
