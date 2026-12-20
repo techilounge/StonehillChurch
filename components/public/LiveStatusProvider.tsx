@@ -32,7 +32,8 @@ export function LiveStatusProvider({
 }) {
   const [isLive, setIsLive] = useState(initialIsLive);
   const [isLoading, setIsLoading] = useState(false);
-  const lastSuccessRef = useRef<number>(Date.now());
+  // Set when polling starts (reading the clock during render is impure).
+  const lastSuccessRef = useRef<number>(0);
   const consecutiveFailuresRef = useRef<number>(0);
   const isMountedRef = useRef<boolean>(true);
   // Read the current live state inside fetchStatus without adding it to the
@@ -43,13 +44,16 @@ export function LiveStatusProvider({
     isLiveRef.current = isLive;
   }, [isLive]);
 
-  // Sync state with initialIsLive if it changes server-side
-  useEffect(() => {
+  // Take the server's value whenever it changes (adjusted during render).
+  const [prevInitialIsLive, setPrevInitialIsLive] = useState(initialIsLive);
+  if (initialIsLive !== prevInitialIsLive) {
+    setPrevInitialIsLive(initialIsLive);
     setIsLive(initialIsLive);
-  }, [initialIsLive]);
+  }
 
   useEffect(() => {
     isMountedRef.current = true;
+    lastSuccessRef.current = Date.now();
 
     const fetchStatus = async () => {
       // Skip when the tab isn't visible — a hidden tab has no reason to

@@ -1,13 +1,14 @@
 import * as React from "react";
-import type { PageBlock, BlockType, PageColumn } from "@/types/pageBuilder";
+import type { PageBlock, BlockType, PageColumn, CountdownContent } from "@/types/pageBuilder";
 import { usePageBuilder, type PageBuilderContextType } from "./PageBuilderContext";
 import { previewBackgroundFill, previewSpacingStyle } from "@/lib/pageBuilderStyle";
 import { ChevronUp, ChevronDown, Plus } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
-import { cssUrl, isValidSafeUrl, sanitizeCornerRadius, sanitizeHtml, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
+import { cssUrl, isValidSafeUrl, safeCssColor, sanitizeCornerRadius, sanitizeHtml, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { BlockResizer } from "./BlockResizer";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
+import { useNow } from "@/lib/hooks/useNow";
 
 function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -203,6 +204,57 @@ interface BlockRendererProps {
   onClick: (e: React.MouseEvent) => void;
   onRemove: (e: React.MouseEvent) => void;
   renderBlock?: (block: PageBlock, index: number, totalBlocks: number, columnId: string) => React.ReactNode;
+}
+
+function CountdownPreview({ content }: { content: CountdownContent }) {
+  const now = useNow();
+  const target = content.targetDateTime ? new Date(content.targetDateTime) : null;
+  const isValid = target && !isNaN(target.getTime());
+  // Ticks in the editor too; "--" until the browser clock is available.
+  const diffMs = isValid && now !== null ? Math.max(0, target.getTime() - now) : 0;
+  const pad = (n: number) => (isValid && now === null ? "--" : String(n).padStart(2, "0"));
+  const days = Math.floor(diffMs / 86400000);
+  const hours = Math.floor((diffMs % 86400000) / 3600000);
+  const minutes = Math.floor((diffMs % 3600000) / 60000);
+  const seconds = Math.floor((diffMs % 60000) / 1000);
+  const alignClass =
+    content.alignment === "left" ? "items-start text-left" :
+    content.alignment === "right" ? "items-end text-right" :
+    "items-center text-center";
+  const accent = safeCssColor(content.accentColor) ?? "#e7ab10";
+  const isBoxed = content.style !== "inline";
+  const cells = [
+    { value: days, label: "Days" },
+    { value: hours, label: "Hours" },
+    { value: minutes, label: "Min" },
+    { value: seconds, label: "Sec" },
+  ];
+  return (
+    <div className={`flex flex-col gap-3 ${alignClass}`}>
+      {content.label && (
+        <span className="text-sm font-medium text-slate-700">{content.label}</span>
+      )}
+      {isBoxed ? (
+        <div className="flex gap-2 flex-wrap">
+          {cells.map((c) => (
+            <div key={c.label} className="bg-white border border-slate-200 rounded-lg px-3 py-2 min-w-[64px] text-center shadow-sm">
+              <div className="text-2xl font-bold tabular-nums" style={{ color: accent }}>{pad(c.value)}</div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">{c.label}</div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="text-2xl font-bold tabular-nums" style={{ color: accent }}>
+          {isValid && now === null ? "--" : days}d · {pad(hours)}h · {pad(minutes)}m · {pad(seconds)}s
+        </div>
+      )}
+      {!isValid && (
+        <div className="bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
+          ⚠️ Set a valid target date in the Inspector
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId, columnId, onClick, onRemove, renderBlock }: BlockRendererProps) {
@@ -726,53 +778,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {type === "countdown" && (() => {
-          const target = content.targetDateTime ? new Date(content.targetDateTime) : null;
-          const isValid = target && !isNaN(target.getTime());
-          const diffMs = isValid ? Math.max(0, target.getTime() - Date.now()) : 0;
-          const days = Math.floor(diffMs / 86400000);
-          const hours = Math.floor((diffMs % 86400000) / 3600000);
-          const minutes = Math.floor((diffMs % 3600000) / 60000);
-          const seconds = Math.floor((diffMs % 60000) / 1000);
-          const alignClass =
-            content.alignment === "left" ? "items-start text-left" :
-            content.alignment === "right" ? "items-end text-right" :
-            "items-center text-center";
-          const accent = typeof content.accentColor === "string" ? content.accentColor : "#e7ab10";
-          const isBoxed = content.style !== "inline";
-          const cells = [
-            { value: days, label: "Days" },
-            { value: hours, label: "Hours" },
-            { value: minutes, label: "Min" },
-            { value: seconds, label: "Sec" },
-          ];
-          return (
-            <div className={`flex flex-col gap-3 ${alignClass}`}>
-              {content.label && (
-                <span className="text-sm font-medium text-slate-700">{content.label}</span>
-              )}
-              {isBoxed ? (
-                <div className="flex gap-2 flex-wrap">
-                  {cells.map((c) => (
-                    <div key={c.label} className="bg-white border border-slate-200 rounded-lg px-3 py-2 min-w-[64px] text-center shadow-sm">
-                      <div className="text-2xl font-bold tabular-nums" style={{ color: accent }}>{String(c.value).padStart(2, "0")}</div>
-                      <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">{c.label}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-2xl font-bold tabular-nums" style={{ color: accent }}>
-                  {days}d · {String(hours).padStart(2, "0")}h · {String(minutes).padStart(2, "0")}m · {String(seconds).padStart(2, "0")}s
-                </div>
-              )}
-              {!isValid && (
-                <div className="bg-yellow-50 text-yellow-800 text-xs px-2.5 py-1 rounded border border-yellow-200 font-medium inline-flex items-center gap-1">
-                  ⚠️ Set a valid target date in the Inspector
-                </div>
-              )}
-            </div>
-          );
-        })()}
+        {type === "countdown" && <CountdownPreview content={content} />}
 
         {type === "googleMap" && (() => {
           const validEmbed = content.embedUrl && isValidGoogleMapsEmbedUrl(content.embedUrl);

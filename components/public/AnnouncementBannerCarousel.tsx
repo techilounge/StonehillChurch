@@ -38,13 +38,16 @@ export function AnnouncementBannerCarousel({ items }: Props) {
   const [tabHidden, setTabHidden] = React.useState(false);
   const reducedMotionRef = React.useRef(false);
 
-  // Re-sync when the server-rendered list changes.
-  React.useEffect(() => {
+  // Start over when the server-rendered list changes (adjusted during render,
+  // so the old slide index never renders against the new list).
+  const [prevItems, setPrevItems] = React.useState(items);
+  if (items !== prevItems) {
+    setPrevItems(items);
     setActiveItems(items);
     setRenderedIndex(0);
     setTargetIndex(0);
     setOpacity(1);
-  }, [items]);
+  }
 
   // Read reduced-motion once on mount.
   React.useEffect(() => {

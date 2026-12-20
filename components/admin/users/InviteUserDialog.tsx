@@ -32,7 +32,14 @@ type Props = {
   onCreated: () => void;
 };
 
+// The form lives in its own component that only exists while the dialog is
+// open, so closing it discards the fields and the next open starts fresh.
 export function InviteUserDialog({ open, onClose, onCreated }: Props) {
+  if (!open) return null;
+  return <InviteUserForm onClose={onClose} onCreated={onCreated} />;
+}
+
+function InviteUserForm({ onClose, onCreated }: Omit<Props, "open">) {
   const [email, setEmail] = React.useState("");
   const [name, setName] = React.useState("");
   const [role, setRole] = React.useState<InvitableUserRole>("EDITOR");
@@ -40,20 +47,6 @@ export function InviteUserDialog({ open, onClose, onCreated }: Props) {
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<InviteResult | null>(null);
   const [copied, setCopied] = React.useState(false);
-
-  const reset = React.useCallback(() => {
-    setEmail("");
-    setName("");
-    setRole("EDITOR");
-    setSubmitting(false);
-    setError(null);
-    setResult(null);
-    setCopied(false);
-  }, []);
-
-  React.useEffect(() => {
-    if (!open) reset();
-  }, [open, reset]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,8 +92,6 @@ export function InviteUserDialog({ open, onClose, onCreated }: Props) {
       // Clipboard may be unavailable; ignore.
     }
   }
-
-  if (!open) return null;
 
   return (
     <div

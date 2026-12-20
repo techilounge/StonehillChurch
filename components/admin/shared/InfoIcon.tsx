@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Info } from "lucide-react";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 
 type Position = "top" | "right" | "bottom" | "left";
 
@@ -83,7 +84,7 @@ function FloatingIcon({
   className,
 }: FloatingIconProps) {
   const [open, setOpen] = React.useState(false);
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = useHydrated();
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const [coords, setCoords] = React.useState<{
@@ -92,10 +93,6 @@ function FloatingIcon({
     side: Position;
   } | null>(null);
   const id = React.useId();
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Click-outside + ESC for popover. Tooltip closes on mouseleave/blur, so
   // these listeners only run when explicitly opened by click (kind=popover or

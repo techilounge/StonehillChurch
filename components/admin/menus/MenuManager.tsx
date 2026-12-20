@@ -308,7 +308,14 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
   const [headerItems, setHeaderItems] = React.useState<MenuItem[]>(initialHeaderItems);
   const [footerItems, setFooterItems] = React.useState<MenuItem[]>(initialFooterItems);
   const [isSaving, setIsSaving] = React.useState(false);
-  const [hasChanges, setHasChanges] = React.useState(false);
+  // What was last saved, as JSON, so unsaved changes are a plain comparison.
+  const [savedHeaderJson, setSavedHeaderJson] = React.useState(() => JSON.stringify(initialHeaderItems));
+  const [savedFooterJson, setSavedFooterJson] = React.useState(() => JSON.stringify(initialFooterItems));
+  const headerJson = React.useMemo(() => JSON.stringify(headerItems), [headerItems]);
+  const footerJson = React.useMemo(() => JSON.stringify(footerItems), [footerItems]);
+  const headerChanged = headerJson !== savedHeaderJson;
+  const footerChanged = footerJson !== savedFooterJson;
+  const hasChanges = headerChanged || footerChanged;
   const [confirmResetLocation, setConfirmResetLocation] = React.useState<MenuLocation | null>(null);
   const [isResetting, setIsResetting] = React.useState(false);
 
@@ -320,10 +327,10 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
       if (result.ok) {
         if (location === "header") {
           setHeaderItems(defaultItems);
-          headerRef.current = JSON.stringify(defaultItems);
+          setSavedHeaderJson(JSON.stringify(defaultItems));
         } else {
           setFooterItems(defaultItems);
-          footerRef.current = JSON.stringify(defaultItems);
+          setSavedFooterJson(JSON.stringify(defaultItems));
         }
         toast.success("Menu has been reset to default.");
         setConfirmResetLocation(null);
@@ -337,28 +344,22 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
     }
   };
 
-  // Track changes
-  const headerRef = React.useRef(JSON.stringify(initialHeaderItems));
-  const footerRef = React.useRef(JSON.stringify(initialFooterItems));
-
-  React.useEffect(() => {
-    const headerChanged = JSON.stringify(headerItems) !== headerRef.current;
-    const footerChanged = JSON.stringify(footerItems) !== footerRef.current;
-    setHasChanges(headerChanged || footerChanged);
-  }, [headerItems, footerItems]);
-
   const handleSave = async () => {
     setIsSaving(true);
     try {
       // Save both menus
       const [headerResult, footerResult] = await Promise.all([
-        JSON.stringify(headerItems) !== headerRef.current
+        headerChanged
           ? saveMenuAction("header", headerItems)
           : { ok: true as const },
-        JSON.stringify(footerItems) !== footerRef.current
+        footerChanged
           ? saveMenuAction("footer", footerItems)
           : { ok: true as const },
       ]);
+
+      // Record each menu that saved, even if the other one failed.
+      if (headerResult.ok) setSavedHeaderJson(headerJson);
+      if (footerResult.ok) setSavedFooterJson(footerJson);
 
       if (!headerResult.ok) {
         toast.error(`Header menu error: ${"error" in headerResult ? headerResult.error.message : "Unknown error"}`);
@@ -369,9 +370,6 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
         return;
       }
 
-      headerRef.current = JSON.stringify(headerItems);
-      footerRef.current = JSON.stringify(footerItems);
-      setHasChanges(false);
       toast.success("Menus saved and published!");
     } catch {
       toast.error("Failed to save menus. Please try again.");

@@ -82,9 +82,12 @@ export function PendingInvitesTable({ invites: initial, reloadKey, onChanged }: 
   const [revokingId, setRevokingId] = React.useState<string | null>(null);
   const [resendingId, setResendingId] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
+  // Take the server's list whenever the page passes a new one.
+  const [prevInitial, setPrevInitial] = React.useState(initial);
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
     setInvites(initial);
-  }, [initial]);
+  }
 
   React.useEffect(() => {
     let cancelled = false;

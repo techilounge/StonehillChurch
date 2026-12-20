@@ -37,7 +37,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [x] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
 - [ ] **QA-009:** Tailwind CSS 4 migration (with tailwind-merge 3); track the majors blocked upstream (TypeScript 7, isomorphic-dompurify 4).
-- [ ] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
+- [x] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
 - [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
 ### P3 — Accessibility, performance, and polish
@@ -146,6 +146,13 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 - **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
 - **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
 
+### QA-009 — Tailwind CSS 4 and upstream-blocked majors
+
+- **Status:** Open
+- **Tailwind 4 (with tailwind-merge 3, which targets Tailwind 4):** new CSS-first config replaces `tailwind.config`, the PostCSS plugin moves to `@tailwindcss/postcss`, and several utilities are renamed or rescaled (shadow, rounded, ring, outline defaults). Run the official upgrade tool on a branch, then compare screenshots of every public page and admin screen at desktop and mobile sizes against production before merging. Tailwind 3.4 still works with Next 16, so this is not urgent.
+- **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
+- **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
+
 ### QA-008 — React Compiler hook-rule findings
 
 - **Status:** Open
@@ -201,6 +208,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| QA-008 React Compiler hook rules: 16 findings fixed, rules are errors; countdown hydration mismatch fixed | 2026-12-19 | branch `fix/react-hooks-rules` | Browser check on a production build 21/21 (menus unsaved state, invite dialog resets, media library loads, editor and public countdown tick, no hydration errors, info popover); old code showed React #418 on the same page in production; disposable page deleted; admin check 30/30, smoke 12/12 |
 | QA-007 dependency majors: audit 14 → 0, Firebase 13.5, Next.js 16.5, Vitest 5, ESLint 10, lucide-react 1; 4 of 6 overrides retired | 2026-12-19 | PRs #18–#22 | Each step: CI green, then production smoke test (12 public pages) and signed-in admin check (30 pages); Next 16 also checked locally (route modes identical, CSP/nonce/redirect headers); lucide icon classes identical on public pages |
 | QA-004 typed page-builder blocks, central normalization, save schema per block type, CSS value guards; no `any` left and the lint rule is an error | 2026-12-19 | branch `refactor/page-builder-types` | 872 tests pass in Central, UTC and Tokyo; render snapshots of 7 fixtures and 12 patterns unchanged by the refactor; editor check on a production build (all 17 block types added, saved, reopened, published, viewed; test page deleted) |
 | EVT-001 event times in church time; CMS-001 editor publishing, image crop persistence, all-day/TBA events, optional SEO, CTA links | 2026-12-19 | branch `fix/events-publishing-media` | 783 tests pass in Central, UTC and Tokyo; editor acceptance run (38 checks) on a UTC build; test items deleted |

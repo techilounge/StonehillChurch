@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import Fade from "embla-carousel-fade";
@@ -13,8 +13,8 @@ import type { Serialized } from "@/lib/data/homepage";
 import type { HomepageSlide } from "@/types/content";
 import { useLiveStatus } from "@/components/public/LiveStatusProvider";
 import type { HomepageSlidesConfig, MediaSettings } from "@/types/settings";
-import { DEFAULT_MEDIA_SETTINGS } from "@/types/settings";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 interface HeroCarouselProps {
   slides: Serialized<HomepageSlide>[];
@@ -34,7 +34,7 @@ function normalizeOverlayOpacity(value: number | null | undefined) {
 
 export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarouselProps) {
   const { isLive } = useLiveStatus();
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   // Resolve height configuration
   let heightDesktop = "60vh";
@@ -127,15 +127,6 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
     "--slide-min-height-mobile": minHeightMobile,
   } as React.CSSProperties;
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mediaQuery.matches);
-    
-    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", listener);
-    return () => mediaQuery.removeEventListener("change", listener);
-  }, []);
-
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, duration: reducedMotion ? 0 : 40 },
     [
@@ -143,17 +134,8 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
       Fade()
     ]
   );
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setCanScrollPrev(emblaApi.canScrollPrev());
-    setCanScrollNext(emblaApi.canScrollNext());
-  }, [emblaApi]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowLeft") {
@@ -164,13 +146,6 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
       scrollNext();
     }
   }, [scrollPrev, scrollNext]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    emblaApi.on("select", onSelect);
-    emblaApi.on("reInit", onSelect);
-  }, [emblaApi, onSelect]);
 
   if (!slides || slides.length === 0) {
     return (
