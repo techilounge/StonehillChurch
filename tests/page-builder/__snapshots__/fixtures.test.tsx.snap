@@ -7,9 +7,9 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <link rel="preload" as="image" href="https://example.org/p2.jpg"/>
 <link rel="preload" as="image" href="https://example.org/photo.jpg"/>
 <link rel="preload" as="image" href="https://example.org/tall.jpg"/>
-<link rel="preload" as="image" href="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"/>
-<link rel="preload" as="image" href="/c1.jpg"/>
-<link rel="preload" as="image" href="/c3.jpg"/>
+<link rel="preload" as="image" imageSrcSet="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
+<link rel="preload" as="image" imageSrcSet="/_next/image?url=%2Fc1.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fc1.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fc1.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fc1.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fc1.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fc1.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fc1.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fc1.jpg&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
+<link rel="preload" as="image" imageSrcSet="/_next/image?url=%2Fc3.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fc3.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fc3.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fc3.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fc3.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fc3.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fc3.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fc3.jpg&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_all" class="relative overflow-hidden py-12 " style="background-image:url(&quot;https://example.org/bg (1).jpg&quot;);background-size:contain;background-position:top center;background-repeat:repeat-x;background-attachment:fixed;color:#ffffff">
 <div aria-hidden="true" style="background-color:#000000;opacity:0.4" class="absolute inset-0 pointer-events-none">
@@ -110,7 +110,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div style="margin-right:auto" class="pb-resizable-media max-w-full flex flex-col">
 <div class="overflow-hidden w-full " style="border-radius:4px 4px 4px 4px">
 <div class="relative aspect-video w-full rounded-lg overflow-hidden shadow-md cursor-pointer group bg-black">
-<img src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Sermon" class="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"/>
+<img src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="Sermon" class="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"/>
 <div class="absolute inset-0 flex items-center justify-center bg-black/20">
 <div class="w-16 h-16 rounded-full bg-stonehill-accent text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 duration-300">
 <svg class="w-8 h-8 ml-1 fill-white" viewBox="0 0 24 24">
@@ -128,7 +128,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div style="width:80%;height:250px" class="pb-resizable-media max-w-full flex flex-col">
 <div class="overflow-hidden w-full flex-1 min-h-0">
 <div class="relative w-full rounded-lg overflow-hidden shadow-md cursor-pointer group bg-black" style="height:250px">
-<img src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Play video" class="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"/>
+<img src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="Play video" class="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"/>
 <div class="absolute inset-0 flex items-center justify-center bg-black/20">
 <div class="w-16 h-16 rounded-full bg-stonehill-accent text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 duration-300">
 <svg class="w-8 h-8 ml-1 fill-white" viewBox="0 0 24 24">
@@ -164,7 +164,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 </button>
 <button type="button" class="block w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent rounded-lg" aria-label="Open image 2">
 <div class="relative  overflow-hidden bg-slate-100 aspect-square group">
-<img src="/g3.jpg" alt="" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy"/>
+<img src="/_next/image?url=%2Fg3.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=%2Fg3.jpg&amp;w=256&amp;q=75 256w, /_next/image?url=%2Fg3.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=%2Fg3.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fg3.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fg3.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fg3.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fg3.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fg3.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fg3.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fg3.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 768px) 33vw, 50vw" alt="" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy"/>
 </div>
 </button>
 </div>
@@ -173,7 +173,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2">
 <div>
 <div class="relative rounded-lg overflow-hidden bg-slate-100 aspect-square group">
-<img src="/g4.jpg" alt="" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy"/>
+<img src="/_next/image?url=%2Fg4.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=%2Fg4.jpg&amp;w=256&amp;q=75 256w, /_next/image?url=%2Fg4.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=%2Fg4.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fg4.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fg4.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fg4.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fg4.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fg4.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fg4.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fg4.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 768px) 33vw, 50vw" alt="" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy"/>
 </div>
 </div>
 </div>
@@ -181,7 +181,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div class="relative w-full  shadow-lg overflow-hidden bg-slate-900">
 <div class="relative" style="height:800px">
 <div class="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none" style="transform:translateX(-0%)">
-<img src="/c1.jpg" alt="One" decoding="async" class="w-full h-full object-cover shrink-0" style="width:100%"/>
+<img src="/_next/image?url=%2Fc1.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=%2Fc1.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fc1.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fc1.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fc1.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fc1.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fc1.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fc1.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fc1.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="One" decoding="async" class="w-full h-full object-cover shrink-0" style="width:100%"/>
 <div class="w-full h-full object-cover shrink-0" style="width:100%" aria-hidden="true">
 </div>
 </div>
@@ -197,7 +197,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 </div>
 <div class="relative w-full rounded-lg  overflow-hidden bg-slate-900">
 <div class="relative" style="height:480px">
-<img src="/c3.jpg" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:1" aria-hidden="false"/>
+<img src="/_next/image?url=%2Fc3.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=%2Fc3.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fc3.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fc3.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fc3.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fc3.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fc3.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fc3.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fc3.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:1" aria-hidden="false"/>
 </div>
 </div>
 </div>
@@ -364,7 +364,7 @@ exports[`page-builder fixtures render as recorded > legacy-blocks 1`] = `
 `;
 
 exports[`page-builder fixtures render as recorded > legacy-columns 1`] = `
-"<link rel="preload" as="image" href="/images/church.jpg"/>
+"<link rel="preload" as="image" imageSrcSet="/_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_legacy_cols" class="relative overflow-hidden py-12 ">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -378,7 +378,7 @@ exports[`page-builder fixtures render as recorded > legacy-columns 1`] = `
 </div>
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
 <div class="overflow-hidden w-full  ">
-<img src="/images/church.jpg" alt="Church" class="block w-full h-auto" style="object-position:50% 50%"/>
+<img src="/_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fimages%2Fchurch.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="Church" class="block w-full h-auto" style="object-position:50% 50%"/>
 </div>
 <p class="mt-2 text-sm text-slate-500 italic">Our building</p>
 </div>
@@ -408,7 +408,7 @@ exports[`page-builder fixtures render as recorded > legacy-columns 1`] = `
 `;
 
 exports[`page-builder fixtures render as recorded > nested-row 1`] = `
-"<link rel="preload" as="image" href="/deep.jpg"/>
+"<link rel="preload" as="image" imageSrcSet="/_next/image?url=%2Fdeep.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fdeep.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fdeep.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fdeep.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fdeep.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fdeep.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fdeep.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fdeep.jpg&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_nested" class="relative overflow-hidden py-12 ">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -441,7 +441,7 @@ exports[`page-builder fixtures render as recorded > nested-row 1`] = `
 <div class="space-y-3 flex-grow">
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
 <div class="overflow-hidden w-full  ">
-<img src="/deep.jpg" alt="Deep" class="block w-full h-auto" style="object-position:50% 50%"/>
+<img src="/_next/image?url=%2Fdeep.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=%2Fdeep.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fdeep.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fdeep.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fdeep.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fdeep.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=%2Fdeep.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=%2Fdeep.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=%2Fdeep.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="Deep" class="block w-full h-auto" style="object-position:50% 50%"/>
 </div>
 </div>
 </div>
@@ -508,16 +508,13 @@ exports[`page-builder fixtures render as recorded > pattern pat_about_mission 1`
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_about_pastor 1`] = `
-"<link rel="preload" as="image" href="/images/pastor-greg.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_about_pastor_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_pastor_img" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
-<div class="overflow-hidden w-full  ">
-<img src="/images/pastor-greg.jpg" alt="Pastor Greg Thompson of Stonehill Seventh-day Adventist Church smiling and holding a Bible" class="block w-full h-auto" style="object-position:50% 50%"/>
-</div>
+<div class="w-full h-48 bg-slate-100 rounded flex items-center justify-center text-slate-400">No Image</div>
 </div>
 </div>
 <div data-pb-id="col_pastor_text" class="w-full md:w-2/3 flex flex-col gap-4   ">
@@ -604,16 +601,13 @@ exports[`page-builder fixtures render as recorded > pattern pat_cta_visit 1`] = 
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_feat_event 1`] = `
-"<link rel="preload" as="image" href="/images/event-promo.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_feat_event_sec1" class="relative overflow-hidden py-16 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_event_img" class="w-full md:w-1/2 flex flex-col gap-4   ">
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
-<div class="overflow-hidden w-full  ">
-<img src="/images/event-promo.jpg" alt="Stonehill Church community picnic tables lined with fresh fruit and baked breads" class="block w-full h-auto" style="object-position:50% 50%"/>
-</div>
+<div class="w-full h-48 bg-slate-100 rounded flex items-center justify-center text-slate-400">No Image</div>
 </div>
 </div>
 <div data-pb-id="col_event_text" class="w-full md:w-1/2 flex flex-col gap-4   ">
@@ -653,18 +647,12 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_event 1`] =
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_feat_ministries 1`] = `
-"<link rel="preload" as="image" href="/images/ministries-kids.jpg"/>
-<link rel="preload" as="image" href="/images/ministries-youth.jpg"/>
-<link rel="preload" as="image" href="/images/ministries-community.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_feat_ministries_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_min_kids" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
-<div class="aspect-video w-full relative overflow-hidden">
-<img src="/images/ministries-kids.jpg" alt="Kids &amp; Family Ministry" class="object-cover w-full h-full"/>
-</div>
 <div class="p-6 flex flex-col flex-1 ">
 <h3 class="text-xl font-bold mb-2 text-stonehill-primary font-display">Kids &amp; Family Ministry</h3>
 <div class="text-slate-600 mb-4 flex-1 text-sm leading-relaxed">Nurturing lasting faith in the hearts of children through engaging, interactive Sabbath School classes, Pathfinders, and fun-filled family worship events.</div>
@@ -676,9 +664,6 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_ministries 
 </div>
 <div data-pb-id="col_min_youth" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
-<div class="aspect-video w-full relative overflow-hidden">
-<img src="/images/ministries-youth.jpg" alt="Youth &amp; Young Adults" class="object-cover w-full h-full"/>
-</div>
 <div class="p-6 flex flex-col flex-1 ">
 <h3 class="text-xl font-bold mb-2 text-stonehill-primary font-display">Youth &amp; Young Adults</h3>
 <div class="text-slate-600 mb-4 flex-1 text-sm leading-relaxed">A safe, dynamic space for junior high, high school, and college students to ask big questions, build lifelong friendships, and put their faith into action.</div>
@@ -690,9 +675,6 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_ministries 
 </div>
 <div data-pb-id="col_min_community" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
-<div class="aspect-video w-full relative overflow-hidden">
-<img src="/images/ministries-community.jpg" alt="Community Support" class="object-cover w-full h-full"/>
-</div>
 <div class="p-6 flex flex-col flex-1 ">
 <h3 class="text-xl font-bold mb-2 text-stonehill-primary font-display">Community Support</h3>
 <div class="text-slate-600 mb-4 flex-1 text-sm leading-relaxed">Sharing Christ's love in highly practical ways through our weekly food pantry distributions, neighborhood cleanups, and local health check clinics.</div>
@@ -709,7 +691,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_ministries 
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_feat_sermon 1`] = `
-"<link rel="preload" as="image" href="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"/>
+"<link rel="preload" as="image" imageSrcSet="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_feat_sermon_sec1" class="relative overflow-hidden py-16 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -730,7 +712,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_sermon 1`] 
 <div class="pb-resizable-media max-w-full flex flex-col">
 <div class="overflow-hidden w-full ">
 <div class="relative aspect-video w-full rounded-lg overflow-hidden shadow-md cursor-pointer group bg-black">
-<img src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Current Series: Living in the Light of His Grace" class="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"/>
+<img src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75" srcSet="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FdQw4w9WgXcQ%2Fhqdefault.jpg&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="Current Series: Living in the Light of His Grace" class="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"/>
 <div class="absolute inset-0 flex items-center justify-center bg-black/20">
 <div class="w-16 h-16 rounded-full bg-stonehill-accent text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 duration-300">
 <svg class="w-8 h-8 ml-1 fill-white" viewBox="0 0 24 24">
@@ -753,18 +735,12 @@ exports[`page-builder fixtures render as recorded > pattern pat_feat_sermon 1`] 
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_gen_beliefs 1`] = `
-"<link rel="preload" as="image" href="/images/beliefs-jesus.jpg"/>
-<link rel="preload" as="image" href="/images/beliefs-bible.jpg"/>
-<link rel="preload" as="image" href="/images/beliefs-sabbath.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_gen_beliefs_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_belief_grace" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
-<div class="aspect-video w-full relative overflow-hidden">
-<img src="/images/beliefs-jesus.jpg" alt="Jesus at the Center" class="object-cover w-full h-full"/>
-</div>
 <div class="p-6 flex flex-col flex-1 ">
 <h3 class="text-xl font-bold mb-2 text-stonehill-primary font-display">Jesus at the Center</h3>
 <div class="text-slate-600 mb-4 flex-1 text-sm leading-relaxed">We believe salvation is a free gift of grace received through faith in Jesus Christ—our Savior, our Creator, and our soon-coming King.</div>
@@ -776,9 +752,6 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_beliefs 1`] 
 </div>
 <div data-pb-id="col_belief_bible" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
-<div class="aspect-video w-full relative overflow-hidden">
-<img src="/images/beliefs-bible.jpg" alt="The Bible as Truth" class="object-cover w-full h-full"/>
-</div>
 <div class="p-6 flex flex-col flex-1 ">
 <h3 class="text-xl font-bold mb-2 text-stonehill-primary font-display">The Bible as Truth</h3>
 <div class="text-slate-600 mb-4 flex-1 text-sm leading-relaxed">The Holy Scriptures are the inspired, infallible word of God, serving as our ultimate guide for faith, daily living, and eternal hope.</div>
@@ -790,9 +763,6 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_beliefs 1`] 
 </div>
 <div data-pb-id="col_belief_sabbath" class="w-full md:w-1/3 flex flex-col gap-4   ">
 <div class="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-soft h-full overflow-hidden flex flex-col">
-<div class="aspect-video w-full relative overflow-hidden">
-<img src="/images/beliefs-sabbath.jpg" alt="The Sabbath Gift" class="object-cover w-full h-full"/>
-</div>
 <div class="p-6 flex flex-col flex-1 ">
 <h3 class="text-xl font-bold mb-2 text-stonehill-primary font-display">The Sabbath Gift</h3>
 <div class="text-slate-600 mb-4 flex-1 text-sm leading-relaxed">We celebrate the biblical seventh-day Sabbath (Saturday) as a holy sanctuary in time, created for rest, fellowship, and worship.</div>
@@ -809,8 +779,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_beliefs 1`] 
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] = `
-"<link rel="preload" as="image" href="/images/location-church-front.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_gen_contact_sec1" class="relative overflow-hidden py-16 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
@@ -852,9 +821,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 </div>
 <div data-pb-id="col_contact_map" class="w-full md:w-1/2 flex flex-col gap-4   ">
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
-<div class="overflow-hidden w-full  ">
-<img src="/images/location-church-front.jpg" alt="Exterior front entrance view of Stonehill Seventh-day Adventist Church surrounded by lush trees" class="block w-full h-auto" style="object-position:50% 50%"/>
-</div>
+<div class="w-full h-48 bg-slate-100 rounded flex items-center justify-center text-slate-400">No Image</div>
 </div>
 </div>
 </div>
@@ -864,16 +831,13 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = `
-"<link rel="preload" as="image" href="/images/youth-campfire.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_gen_youth_sec1" class="relative overflow-hidden py-16 md:py-20 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-6 md:items-start ">
 <div data-pb-id="col_youth_img" class="w-full md:w-1/2 flex flex-col gap-4   ">
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
-<div class="overflow-hidden w-full  ">
-<img src="/images/youth-campfire.jpg" alt="Pathfinder camp gather round a blazing fire pit during evening worship under the stars" class="block w-full h-auto" style="object-position:50% 50%"/>
-</div>
+<div class="w-full h-48 bg-slate-100 rounded flex items-center justify-center text-slate-400">No Image</div>
 </div>
 </div>
 <div data-pb-id="col_youth_details" class="w-full md:w-1/2 flex flex-col gap-4   ">
@@ -913,8 +877,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_youth 1`] = 
 `;
 
 exports[`page-builder fixtures render as recorded > pattern pat_hero_home 1`] = `
-"<link rel="preload" as="image" href="/images/hero-welcome.jpg"/>
-<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
+"<div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="pat_hero_home_sec1" class="relative overflow-hidden py-16 md:py-24 " style="background-color:#fbfaf6">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
 <div class="w-full flex flex-col md:flex-row gap-8 md:items-start ">
@@ -935,10 +898,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_hero_home 1`] = 
 </div>
 <div data-pb-id="col_hero_2" class="w-full md:w-1/2 flex flex-col gap-4   ">
 <div class="pb-resizable-media max-w-full flex flex-col items-start text-left">
-<div class="overflow-hidden w-full  ">
-<img src="/images/hero-welcome.jpg" alt="Stonehill Church family gathered outdoors laughing and studying the Bible together" class="block w-full h-auto" style="object-position:50% 50%"/>
-</div>
-<p class="mt-2 text-sm text-slate-500 italic">Worshipping together under grace</p>
+<div class="w-full h-48 bg-slate-100 rounded flex items-center justify-center text-slate-400">No Image</div>
 </div>
 </div>
 </div>
@@ -948,7 +908,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_hero_home 1`] = 
 `;
 
 exports[`page-builder fixtures render as recorded > production-about 1`] = `
-"<link rel="preload" as="image" href="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp?alt=media&amp;token=c638ac19-45d8-48d6-9252-f8e602e2e2bd"/>
+"<link rel="preload" as="image" imageSrcSet="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 1280px) 1280px, 100vw"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_1779842672172_8x7k3cr" class="relative overflow-hidden py-12 " style="background-color:#ffffff">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -958,7 +918,7 @@ exports[`page-builder fixtures render as recorded > production-about 1`] = `
 <div data-pb-id="col_1779842672172_ypszu7m_0" class="responsive-col flex flex-col gap-4   " style="--col-width:43.61%">
 <div class="relative w-full rounded-lg  overflow-hidden bg-slate-900">
 <div class="relative" style="height:400px">
-<img src="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp?alt=media&amp;token=c638ac19-45d8-48d6-9252-f8e602e2e2bd" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:1" aria-hidden="false"/>
+<img src="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=3840&amp;q=75" srcSet="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp%3Falt%3Dmedia%26token%3Dc638ac19-45d8-48d6-9252-f8e602e2e2bd&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 1280px) 1280px, 100vw" alt="" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:1" aria-hidden="false"/>
 <div class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none" style="opacity:0" aria-hidden="true">
 </div>
 </div>
@@ -1005,8 +965,8 @@ exports[`page-builder fixtures render as recorded > production-about 1`] = `
 `;
 
 exports[`page-builder fixtures render as recorded > production-pastors-corner 1`] = `
-"<link rel="preload" as="image" href="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp?alt=media&amp;token=5a20d030-fe0e-4cc7-8376-a87d2d0468c7"/>
-<link rel="preload" as="image" href="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp?alt=media&amp;token=b2ccdf6a-c756-4244-a620-e8ea4d6d41be"/>
+"<link rel="preload" as="image" imageSrcSet="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=256&amp;q=75 256w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 768px) 33vw, 50vw"/>
+<link rel="preload" as="image" imageSrcSet="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=256&amp;q=75 256w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=3840&amp;q=75 3840w" imageSizes="(min-width: 768px) 33vw, 50vw"/>
 <div class="page-builder-content" style="--pb-space-xs:4px;--pb-space-sm:8px;--pb-space-md:16px;--pb-space-lg:32px;--pb-space-xl:64px">
 <section data-pb-id="sec_1779234805992_hs0z4la" class="relative overflow-hidden py-24 ">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -1016,7 +976,7 @@ exports[`page-builder fixtures render as recorded > production-pastors-corner 1`
 <div data-pb-id="col_1779234805992_3kodh8c" class="responsive-col flex flex-col gap-4   " style="--col-width:50%">
 <div class="flex flex-col gap-3 items-center text-center">
 <div class="shrink-0 w-24 h-24   rounded-full flex items-center justify-center overflow-hidden" style="border-width:2px;border-style:solid;border-color:#e7ab10">
-<img src="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp?alt=media&amp;token=5a20d030-fe0e-4cc7-8376-a87d2d0468c7" alt="" class="block w-full h-full" style="object-fit:cover"/>
+<img src="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=3840&amp;q=75" srcSet="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=256&amp;q=75 256w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp%3Falt%3Dmedia%26token%3D5a20d030-fe0e-4cc7-8376-a87d2d0468c7&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 768px) 33vw, 50vw" alt="" class="block w-full h-full" style="object-fit:cover"/>
 </div>
 <h3 class="font-display font-bold text-stonehill-dark text-2xl md:text-3xl">John Mutchler</h3>
 <p class="text-slate-600 leading-relaxed max-w-md">Senior Pastor</p>
@@ -1025,7 +985,7 @@ exports[`page-builder fixtures render as recorded > production-pastors-corner 1`
 <div data-pb-id="col_1779234805992_nvioh98" class="responsive-col flex flex-col gap-4   " style="--col-width:50%">
 <div class="flex flex-col gap-3 items-center text-center">
 <div class="shrink-0 w-24 h-24   rounded-full flex items-center justify-center overflow-hidden" style="border-width:2px;border-style:solid;border-color:#e7ab10">
-<img src="https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp?alt=media&amp;token=b2ccdf6a-c756-4244-a620-e8ea4d6d41be" alt="" class="block w-full h-full" style="object-fit:cover"/>
+<img src="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=3840&amp;q=75" srcSet="/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=256&amp;q=75 256w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=750&amp;q=75 750w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=828&amp;q=75 828w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=1080&amp;q=75 1080w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=1200&amp;q=75 1200w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=1920&amp;q=75 1920w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=2048&amp;q=75 2048w, /_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fstonehill-sda-ch-1723416406673.firebasestorage.app%2Fo%2Fmedia%252FY12EKwtikoaFmWj6HCBIDBNBbtw1%252F2026%252F05%252F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp%3Falt%3Dmedia%26token%3Db2ccdf6a-c756-4244-a620-e8ea4d6d41be&amp;w=3840&amp;q=75 3840w" sizes="(min-width: 768px) 33vw, 50vw" alt="" class="block w-full h-full" style="object-fit:cover"/>
 </div>
 <h3 class="font-display font-bold text-stonehill-dark text-2xl md:text-3xl">Dipo Dada</h3>
 <p class="text-slate-600 leading-relaxed max-w-md">Associate Pastor</p>

@@ -7,6 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { blockPresetStyles } from "@/lib/pageBuilderStyle";
 import { APPROVED_FONT_SIZES, APPROVED_FONT_WEIGHTS, APPROVED_MARGIN, APPROVED_PADDING, sanitizeStyle } from "@/lib/pageBuilderSafety";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { patternsCatalog } from "@/lib/page-builder-patterns";
 
 describe("blockPresetStyles", () => {
@@ -31,6 +33,17 @@ describe("blockPresetStyles", () => {
 
   it("ignores unknown or inherited keys", () => {
     expect(blockPresetStyles({ fontSize: "constructor", padding: "__proto__", margin: "calc(1px)" })).toEqual({});
+  });
+});
+
+describe("pattern images", () => {
+  it("every local image a pattern references exists (empty means: choose one)", () => {
+    const missing: string[] = [];
+    JSON.stringify(patternsCatalog, (_k, v) => {
+      if (typeof v === "string" && /^\/[^/].*\.(jpe?g|png|webp|gif|svg)$/i.test(v) && !existsSync(path.join(process.cwd(), "public", v))) missing.push(v);
+      return v;
+    });
+    expect(missing).toEqual([]);
   });
 });
 

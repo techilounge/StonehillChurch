@@ -5,6 +5,8 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- Images on page-builder pages are now resized for the visitor's screen instead of downloading the original upload: the About page loads about half the image data on phones (377 KB → 181 KB).
+- Page-builder patterns no longer insert pictures that do not exist (they showed as broken images); the image is left empty for you to choose.
 - Page-builder buttons are at least 44px tall, an easier tap target on phones (the About page's "Learn More" button was 36px), and look the same in the editor as on the site.
 - New icon blocks start with a ⭐ instead of the word "star", the editor explains that the field takes an emoji, and older blocks with a name such as "star" show the emoji.
 - Page-builder patterns now look as designed: their handwriting-style subtitles, larger section spacing and text-size settings were silently ignored.

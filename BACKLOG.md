@@ -48,7 +48,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
 - [x] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
 - [x] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
-- [ ] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
+- [x] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
 - [x] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 
 ### Optional maintenance
@@ -180,7 +180,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### PERF-003 — Page-builder images skip the Next.js image resizer
 
-- **Status:** Open
+- **Status:** Done 2026-12-20. `pbImageProps` (`lib/pageBuilderImage.ts`) uses `next/image`'s `getImageProps` to give page-builder `<img>` elements a resized `src`/`srcSet`/`sizes` when the host is allowed by `images.remotePatterns` (a test keeps the two lists in step) or the image is local; SVG, GIF, data URIs and other hosts keep their original URL. Only those attributes change, so layout is identical (image boxes measured equal on all four CMS pages). Image bytes: /about 395 → 268 KB (desktop), 377 → 181 KB (mobile); pastors-corner 187 → 123 KB / 170 → 106 KB. Small icon images are left as they are. Found on the way: the 11 images the patterns referenced (`/images/…`) do not exist, so a page built from a pattern showed broken images; patterns now leave the image empty (the editor asks for one, keeping the alt text as a hint), and a test checks pattern images exist.
 - **Evidence:** Page-builder blocks render plain `<img>` with the stored URL, so visitors download the original upload. The /about carousel image `013-scaled.webp` is 211 KB as stored and 68 KB at 1200 px through `/_next/image`.
 - **Resolution:** Use `next/image` (with `sizes`) for images on hosts in `images.remotePatterns`, and keep plain `<img>` for other hosts.
 
@@ -215,6 +215,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| PERF-003 page-builder images resized by Next.js; missing pattern images removed | 2026-12-20 | branch `perf/page-builder-images` | `tests/page-builder/images.test.ts` (hosts in step with next.config, resized vs original URL cases); pattern-image existence test; production snapshot diffs are image attributes only; browser comparison against production on 4 CMS pages at desktop and mobile (same image boxes, all loaded, fewer bytes); admin check 30/30, smoke 12/12 |
 | CMS-002, A11Y-002, UI-003 page-builder style presets, 44px buttons, emoji icons | 2026-12-20 | branch `fix/page-builder-buttons-icons` | `tests/page-builder/style-presets.test.ts`, `buttons-icons.test.tsx`; snapshot changes reviewed line by line (production page snapshots unchanged apart from the button size class); built CSS contains the new responsive classes; browser check 10/10 (/about button 44px at desktop and mobile, was 36px in production; pastors-corner icons unchanged); admin check 30/30, smoke 12/12 |
 | UI-002 admin empty and no-results states | 2026-12-20 | branch `ui/admin-empty-states` | `tests/admin-ui/empty-states.test.tsx` (empty with/without create permission, no-match, Clear search, Escape, count announcement); signed-in check on a production build 48/48 (no-match, count, Clear search and focus on all 10 CMS lists against live data; forms filter message, label, Clear filters; media); admin check 30/30, smoke 12/12 |
 | PERF-001 carousel media loads current slide, then the next | 2026-12-20 | branch `perf/carousel-lazy-media` | `tests/perf/slide-media.test.tsx`; fixture snapshots show later slides deferred; browser check on a production build 17/17 (hero: 2 of 4 images at load, every slide loaded before it fades in through a full autoplay loop, hover fetches the previous slide, no layout shift; /about: one preload, Next always shows a loaded image; reduced motion: no transitions, hero still works); production baseline failed 5 of these; admin check 30/30, smoke 12/12 |
