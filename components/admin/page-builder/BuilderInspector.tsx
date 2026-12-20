@@ -8,11 +8,34 @@ import { BackgroundPanel } from "./BackgroundPanel";
 import { InspectorLabel } from "./InspectorLabel";
 import { MarginControl, PaddingControlV2 } from "./SpacingControl";
 import { usePageBuilder } from "./PageBuilderContext";
-import { PageBlock, PageBuilderRow, PageBuilderSection, PageColumn } from "@/types/pageBuilder";
+import type {
+  BlockStyle,
+  ButtonContent,
+  ImageContent,
+  CarouselContent,
+  ContentAlignment,
+  CountdownContent,
+  CtaContent,
+  GalleryContent,
+  GalleryImage,
+  HeadingLevel,
+  IconBoxContent,
+  PageBlock,
+  PageBuilderRow,
+  PageBuilderSection,
+  PageColumn,
+  RowBlockResponsive,
+  SectionStyle,
+} from "@/types/pageBuilder";
 import { MediaSelectorDialog } from "@/components/admin/media/MediaSelectorDialog";
 import { isValidSafeUrl, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId } from "@/lib/youtube";
 import { FocalPointPicker } from "@/components/admin/shared/FocalPointPicker";
+
+/** A <select>'s value, typed as the union its fixed <option>s offer. */
+function optionValue<T extends string>(e: React.ChangeEvent<HTMLSelectElement>): T {
+  return e.target.value as T;
+}
 
 function findBlockRecursively(
   blocks: PageBlock[],
@@ -173,7 +196,8 @@ export function BuilderInspector() {
       // Sentinel "images[]" appends to the gallery/carousel images array
       // instead of setting a single field.
       if (field === "images[]") {
-        const current = Array.isArray(selectedBlock.content?.images) ? selectedBlock.content.images : [];
+        if (selectedBlock.type !== "gallery" && selectedBlock.type !== "carousel") return;
+        const current = Array.isArray(selectedBlock.content.images) ? selectedBlock.content.images : [];
         handleUpdateBlock(sectionId, blockId, {
           content: { ...selectedBlock.content, images: [...current, { url, alt: "", caption: "" }] },
         }, columnId);
@@ -322,7 +346,7 @@ function SectionInspector({ section, onChange, onLayoutChange }: {
         <InspectorLabel tooltip="Boxed keeps content inside the page's max width. Full Width breaks out to span the entire viewport (useful for hero strips and image bands).">Content Width</InspectorLabel>
         <SelectInput
           value={section.style?.layoutWidth || "content"}
-          onChange={(e) => onChange({ style: { ...section.style, layoutWidth: e.target.value as any } })}
+          onChange={(e) => onChange({ style: { ...section.style, layoutWidth: optionValue<NonNullable<SectionStyle["layoutWidth"]>>(e) } })}
         >
           <option value="content">Boxed (Content Width)</option>
           <option value="full">Full Width</option>
@@ -511,7 +535,7 @@ function ColumnInspector({
         <InspectorLabel tooltip="Alignment of the elements and text inside the column.">Content Horizontal Alignment</InspectorLabel>
         <SelectInput
           value={column.style?.textAlign || "left"}
-          onChange={(e) => onChange({ style: { ...column.style, textAlign: e.target.value as any } })}
+          onChange={(e) => onChange({ style: { ...column.style, textAlign: optionValue<NonNullable<ContentAlignment>>(e) } })}
         >
           <option value="left">Left</option>
           <option value="center">Center</option>
@@ -554,11 +578,11 @@ function BlockInspector({
         <div className="space-y-1.5">
           <InspectorLabel tooltip="Horizontal alignment of this block within its column.">Block Alignment</InspectorLabel>
           <SelectInput
-            value={block.style?.textAlign || block.content?.alignment || "left"}
+            value={block.style?.textAlign || ("alignment" in block.content ? block.content.alignment : undefined) || "left"}
             onChange={(e) => onChange({
               style: {
                 ...block.style,
-                textAlign: e.target.value as any
+                textAlign: optionValue<NonNullable<ContentAlignment>>(e)
               }
             })}
           >
@@ -586,7 +610,7 @@ function BlockInspector({
             <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Level</label>
             <SelectInput 
               value={block.content.level || "h2"} 
-              onChange={(e) => onChange({ content: { ...block.content, level: e.target.value } })}
+              onChange={(e) => onChange({ content: { ...block.content, level: optionValue<NonNullable<HeadingLevel>>(e) } })}
             >
               <option value="h1">H1</option>
               <option value="h2">H2</option>
@@ -1039,7 +1063,7 @@ function BlockInspector({
             <InspectorLabel tooltip="Heading level (H1–H6). H1 is largest; use it once per page for SEO. H3 is a safe default for cards inside other content.">Title Level</InspectorLabel>
             <SelectInput
               value={block.content.level || "h3"}
-              onChange={(e) => onChange({ content: { ...block.content, level: e.target.value } })}
+              onChange={(e) => onChange({ content: { ...block.content, level: optionValue<NonNullable<HeadingLevel>>(e) } })}
             >
               <option value="h1">H1</option>
               <option value="h2">H2</option>
@@ -1061,7 +1085,7 @@ function BlockInspector({
             <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Alignment</label>
             <SelectInput
               value={block.content.alignment || "center"}
-              onChange={(e) => onChange({ content: { ...block.content, alignment: e.target.value } })}
+              onChange={(e) => onChange({ content: { ...block.content, alignment: optionValue<NonNullable<IconBoxContent["alignment"]>>(e) } })}
             >
               <option value="left">Left</option>
               <option value="center">Center</option>
@@ -1135,7 +1159,7 @@ function BlockInspector({
               <InspectorLabel popover="How the image fills its box when its proportions don't match.\n\n• Cover — fills the box, crops the overflow (most common)\n• Contain — fits entirely inside, may leave empty space\n• Fill — stretches to fill exactly (can distort)\n• None — original size\n• Scale-down — smaller of None or Contain">Object Fit</InspectorLabel>
               <SelectInput
                 value={block.content.objectFit || "cover"}
-                onChange={(e) => onChange({ content: { ...block.content, objectFit: e.target.value } })}
+                onChange={(e) => onChange({ content: { ...block.content, objectFit: optionValue<NonNullable<IconBoxContent["objectFit"]>>(e) } })}
                 disabled={block.content.lockAspectRatio === true}
               >
                 <option value="cover">Cover — crop to fill</option>
@@ -1155,7 +1179,7 @@ function BlockInspector({
               <InspectorLabel tooltip="Drop shadow beneath the image. Subtle shadows add depth; large shadows draw the eye.">Shadow</InspectorLabel>
               <SelectInput
                 value={block.content.shadowSize || "none"}
-                onChange={(e) => onChange({ content: { ...block.content, shadowSize: e.target.value } })}
+                onChange={(e) => onChange({ content: { ...block.content, shadowSize: optionValue<NonNullable<IconBoxContent["shadowSize"]>>(e) } })}
               >
                 <option value="none">None</option>
                 <option value="sm">Small</option>
@@ -1267,7 +1291,7 @@ function BlockInspector({
       )}
 
       {block.type === "gallery" && (() => {
-        const images: Array<{ url?: string; alt?: string; caption?: string }> = Array.isArray(block.content.images) ? block.content.images : [];
+        const images: GalleryImage[] = Array.isArray(block.content.images) ? block.content.images : [];
         const setImages = (next: typeof images) => onChange({ content: { ...block.content, images: next } });
         const updateImage = (idx: number, updates: Partial<{ url: string; alt: string; caption: string }>) => {
           const next = images.map((img, i) => (i === idx ? { ...img, ...updates } : img));
@@ -1330,7 +1354,7 @@ function BlockInspector({
               <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Spacing (gutter)</label>
               <SelectInput
                 value={block.content.gutter || "md"}
-                onChange={(e) => onChange({ content: { ...block.content, gutter: e.target.value } })}
+                onChange={(e) => onChange({ content: { ...block.content, gutter: optionValue<NonNullable<GalleryContent["gutter"]>>(e) } })}
               >
                 <option value="sm">Small</option>
                 <option value="md">Medium</option>
@@ -1360,7 +1384,7 @@ function BlockInspector({
       })()}
 
       {block.type === "carousel" && (() => {
-        const images: Array<{ url?: string; alt?: string }> = Array.isArray(block.content.images) ? block.content.images : [];
+        const images: GalleryImage[] = Array.isArray(block.content.images) ? block.content.images : [];
         const setImages = (next: typeof images) => onChange({ content: { ...block.content, images: next } });
         const updateImage = (idx: number, updates: Partial<{ url: string; alt: string }>) => {
           setImages(images.map((img, i) => (i === idx ? { ...img, ...updates } : img)));
@@ -1402,7 +1426,7 @@ function BlockInspector({
               <InspectorLabel tooltip="How one slide gives way to the next. Fade is gentlest; Slide pushes the previous image off-screen.">Transition</InspectorLabel>
               <SelectInput
                 value={block.content.transition || "slide"}
-                onChange={(e) => onChange({ content: { ...block.content, transition: e.target.value } })}
+                onChange={(e) => onChange({ content: { ...block.content, transition: optionValue<NonNullable<CarouselContent["transition"]>>(e) } })}
               >
                 <option value="slide">Slide</option>
                 <option value="fade">Fade</option>
@@ -1507,7 +1531,7 @@ function BlockInspector({
             <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Style</label>
             <SelectInput
               value={block.content.style || "boxed"}
-              onChange={(e) => onChange({ content: { ...block.content, style: e.target.value } })}
+              onChange={(e) => onChange({ content: { ...block.content, style: optionValue<NonNullable<CountdownContent["style"]>>(e) } })}
             >
               <option value="boxed">Boxed (day / hr / min / sec cards)</option>
               <option value="inline">Inline (single line)</option>
@@ -1517,7 +1541,7 @@ function BlockInspector({
             <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Alignment</label>
             <SelectInput
               value={block.content.alignment || "center"}
-              onChange={(e) => onChange({ content: { ...block.content, alignment: e.target.value } })}
+              onChange={(e) => onChange({ content: { ...block.content, alignment: optionValue<NonNullable<CountdownContent["alignment"]>>(e) } })}
             >
               <option value="left">Left</option>
               <option value="center">Center</option>
@@ -1635,7 +1659,7 @@ function BlockInspector({
             <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Padding</label>
             <SelectInput
               value={block.content.padding || "medium"}
-              onChange={(e) => onChange({ content: { ...block.content, padding: e.target.value } })}
+              onChange={(e) => onChange({ content: { ...block.content, padding: optionValue<NonNullable<CtaContent["padding"]>>(e) } })}
             >
               <option value="small">Small</option>
               <option value="medium">Medium (default)</option>
@@ -1668,7 +1692,7 @@ function BlockInspector({
                 <p className="text-xs text-slate-500 italic">No columns in this row.</p>
               ) : (
                 <div className="space-y-3">
-                  {cols.map((col: any, colIdx: number) => (
+                  {cols.map((col, colIdx) => (
                     <div key={col.id || colIdx} className="p-2 border border-slate-200 rounded-md bg-slate-50 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-700">Column {colIdx + 1}</span>
@@ -1687,7 +1711,7 @@ function BlockInspector({
                         <TextInput
                           value={col.width || ""}
                           onChange={(e) => {
-                            const nextCols = cols.map((c: any) =>
+                            const nextCols = cols.map((c) =>
                               c.id === col.id ? { ...c, width: e.target.value } : c
                             );
                             onChange({
@@ -1705,7 +1729,7 @@ function BlockInspector({
                   <button
                     type="button"
                     onClick={() => {
-                      const nextCols = cols.map((c: any) => ({ ...c, width: `${100 / cols.length}%` }));
+                      const nextCols = cols.map((c) => ({ ...c, width: `${100 / cols.length}%` }));
                       onChange({
                         content: {
                           ...block.content,
@@ -1733,7 +1757,7 @@ function BlockInspector({
                       ...block.content,
                       responsive: {
                         ...responsive,
-                        desktop: e.target.value
+                        desktop: optionValue<NonNullable<RowBlockResponsive["desktop"]>>(e)
                       }
                     }
                   })}
@@ -1752,7 +1776,7 @@ function BlockInspector({
                       ...block.content,
                       responsive: {
                         ...responsive,
-                        tablet: e.target.value
+                        tablet: optionValue<NonNullable<RowBlockResponsive["tablet"]>>(e)
                       }
                     }
                   })}
@@ -1772,7 +1796,7 @@ function BlockInspector({
                       ...block.content,
                       responsive: {
                         ...responsive,
-                        mobile: e.target.value
+                        mobile: optionValue<NonNullable<RowBlockResponsive["mobile"]>>(e)
                       }
                     }
                   })}
@@ -1789,7 +1813,7 @@ function BlockInspector({
                   onChange={(e) => onChange({
                     style: {
                       ...block.style,
-                      alignItems: e.target.value as any
+                      alignItems: optionValue<NonNullable<BlockStyle["alignItems"]>>(e)
                     }
                   })}
                 >
@@ -1818,8 +1842,8 @@ function CornerRadiusControl({
   content,
   onContentChange,
 }: {
-  content: Record<string, any>;
-  onContentChange: (updates: Record<string, unknown>) => void;
+  content: Pick<ImageContent, "cornerRadius" | "cornerLinked">;
+  onContentChange: (updates: Pick<ImageContent, "cornerRadius" | "cornerLinked">) => void;
 }) {
   const cr = content.cornerRadius || {};
   const linked = content.cornerLinked !== false;
@@ -1901,8 +1925,8 @@ function ButtonPaddingControl({
   content,
   onContentChange,
 }: {
-  content: Record<string, any>;
-  onContentChange: (updates: Record<string, unknown>) => void;
+  content: Pick<ButtonContent, "padding" | "paddingLinked">;
+  onContentChange: (updates: Pick<ButtonContent, "padding" | "paddingLinked">) => void;
 }) {
   const pad = content.padding || {};
   const linked = content.paddingLinked !== false;

@@ -194,7 +194,7 @@ function MenuTab({
     const newItems: MenuItem[] = [];
     for (const entry of updated) {
       if ("extractedChild" in entry && entry.extractedChild) {
-        const parent = (entry as any).parent as MenuItem;
+        const parent = entry.parent;
         newItems.push({ ...parent });
         newItems.push({ ...entry.extractedChild, children: [] });
       } else {

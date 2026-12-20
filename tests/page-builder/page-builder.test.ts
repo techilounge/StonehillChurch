@@ -207,7 +207,7 @@ describe("style sanitizing", () => {
     ["\" onmouseover=\"x", false],
     [42, false],
   ])("verticalSpacing %j kept: %s", (value, kept) => {
-    expect(sanitizeStyle({ verticalSpacing: value }).verticalSpacing).toBe(kept ? value : undefined);
+    expect(sanitizeStyle({ verticalSpacing: value })?.verticalSpacing).toBe(kept ? value : undefined);
   });
 
   it("checks layout enums used as class names", () => {
@@ -229,8 +229,8 @@ describe("style sanitizing", () => {
       marginValuesMobile: { top: -9999, right: 0, bottom: 0, left: 0, unit: "rem", linked: true },
       paddingValuesTablet: { top: 1, right: 1, bottom: 1 },
     });
-    expect(clean.paddingValues).toEqual({ top: 0, right: 500, bottom: 10, left: 10, unit: "px" });
-    expect(clean.marginValuesMobile).toEqual({ top: -500, right: 0, bottom: 0, left: 0, unit: "rem", linked: true });
+    expect(clean?.paddingValues).toEqual({ top: 0, right: 500, bottom: 10, left: 10, unit: "px" });
+    expect(clean?.marginValuesMobile).toEqual({ top: -500, right: 0, bottom: 0, left: 0, unit: "rem", linked: true });
     expect(clean).not.toHaveProperty("paddingValuesTablet");
   });
 

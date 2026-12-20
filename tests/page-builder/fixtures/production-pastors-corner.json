@@ -1,0 +1,90 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "sec_1779234805992_hs0z4la",
+      "type": "columns",
+      "rows": [
+        {
+          "id": "row_sec_1779234805992_hs0z4la_0",
+          "layout": "2-col",
+          "columns": [
+            {
+              "id": "col_1779234805992_3kodh8c",
+              "blocks": [
+                {
+                  "id": "blk_1779839867256_7crv7mo",
+                  "type": "iconBox",
+                  "content": {
+                    "url": "",
+                    "alignment": "center",
+                    "level": "h3",
+                    "title": "John Mutchler",
+                    "variant": "image",
+                    "description": "Senior Pastor",
+                    "openInNewTab": false,
+                    "alt": "",
+                    "border": true,
+                    "iconUrl": "https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778807981329-643646fa-26cc-493c-a22b-882e8c4a14df-pastor-john-mutchler.webp?alt=media&token=5a20d030-fe0e-4cc7-8376-a87d2d0468c7",
+                    "icon": "star"
+                  }
+                }
+              ],
+              "width": "50%"
+            },
+            {
+              "id": "col_1779234805992_nvioh98",
+              "blocks": [
+                {
+                  "id": "blk_1779840002882_sy61nuq",
+                  "type": "iconBox",
+                  "content": {
+                    "title": "Dipo Dada",
+                    "variant": "image",
+                    "level": "h3",
+                    "url": "",
+                    "alignment": "center",
+                    "icon": "star",
+                    "iconUrl": "https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778808147502-90417d15-22b2-4a1a-aeae-db32e2d37b6d-pastor-dipo-dada1.webp?alt=media&token=b2ccdf6a-c756-4244-a620-e8ea4d6d41be",
+                    "border": true,
+                    "alt": "",
+                    "openInNewTab": false,
+                    "description": "Associate Pastor"
+                  }
+                }
+              ],
+              "width": "50%"
+            }
+          ]
+        },
+        {
+          "id": "row_1779840472154_ygswaf9",
+          "layout": "1-col",
+          "columns": [
+            {
+              "id": "col_1779840472154_ygswaf9_0",
+              "blocks": [
+                {
+                  "id": "blk_1779840477708_fcvsx4e",
+                  "type": "paragraph",
+                  "content": {
+                    "text": "Welcome Home to Stonehill. We are grateful you have taken a moment to visit us online. Whether you are a long-time member, a returning friend, or someone exploring faith for the first time, please know you are warmly welcomed here.\n\nOne of our greatest blessings is the beautiful diversity of our church family. Our members represent more than 50 countries now living in the United States, united by one faith, one hope, and one Savior. At Stonehill, we celebrate our multicultural community as a reflection of God’s kingdom and His love for all people.\n\nJesus Christ is our foundation (Isaiah 28:16). Everything we do flows from our desire to know Him, love Him, and share His hope through the truth of His Word. Guided by His commission in Matthew 28:18–20, our mission is to make disciples of all nations, baptize them, and teach them to follow His commands. With the heart of Luke 19:10, we seek to love, serve, and reach those who are searching for hope.\n\nWe offer ministries and programs for every season of life, including Pathfinders and Adventurers, Prayer Meetings, Bread of Life (feeding the homeless), Prison Ministry, Vacation Bible School, and a variety of family- and youth-centered events. Through worship, Bible study, fellowship, and community outreach, we seek to grow together as followers of Jesus and servants of His people.\n\nAs pastors, it is our joy and calling to walk alongside you in your spiritual journey with Christ. Thank you for visiting our website. We invite you to explore, connect, and join us for worship and fellowship.\n\nWelcome Home.",
+                    "maxWidth": "full",
+                    "alignment": "left"
+                  }
+                }
+              ],
+              "width": "100%"
+            }
+          ]
+        }
+      ],
+      "style": {
+        "padding": "py-24",
+        "backgroundType": "none",
+        "layoutWidth": "content",
+        "mobileStacking": "stack"
+      }
+    }
+  ]
+}

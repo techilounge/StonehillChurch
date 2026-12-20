@@ -1,0 +1,68 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "sec_resp",
+      "type": "section",
+      "style": {
+        "paddingValues": { "top": 80, "right": 0, "bottom": 80, "left": 0, "unit": "px" },
+        "paddingValuesTablet": { "top": 48, "right": 0, "bottom": 48, "left": 0, "unit": "px" },
+        "paddingValuesMobile": { "top": 0, "right": 0, "bottom": 0, "left": 0, "token": "sm" },
+        "marginValues": { "top": 0, "right": 0, "bottom": 0, "left": 0, "token": "lg" },
+        "marginValuesTablet": { "top": -2, "right": 0, "bottom": 0, "left": 0, "unit": "rem" },
+        "marginValuesMobile": { "top": 9999, "right": 0, "bottom": 0, "left": 0 },
+        "backgroundColor": "#1c6b8d"
+      },
+      "rows": [
+        {
+          "id": "row_resp",
+          "layout": "right-sidebar",
+          "style": {
+            "padding": "py-8",
+            "paddingValuesTablet": { "top": 10, "right": 10, "bottom": 10, "left": 10, "unit": "%" },
+            "marginValuesMobile": { "top": 1, "right": 2, "bottom": 3, "left": 4, "unit": "rem" }
+          },
+          "columns": [
+            {
+              "id": "col_resp_1",
+              "width": "75%",
+              "style": {
+                "paddingValues": { "top": 24, "right": 24, "bottom": 24, "left": 24 },
+                "paddingValuesMobile": { "top": 8, "right": 8, "bottom": 8, "left": 8, "unit": "px" }
+              },
+              "blocks": [
+                {
+                  "id": "blk_resp_row",
+                  "type": "row",
+                  "content": {
+                    "columns": [
+                      {
+                        "id": "ncol_resp",
+                        "width": "100%",
+                        "style": { "paddingValuesTablet": { "top": 4, "right": 4, "bottom": 4, "left": 4, "token": "xs" } },
+                        "blocks": [{ "id": "n_resp_h", "type": "heading", "content": { "text": "Responsive nested column" } }]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "col_bad\"id}",
+              "width": "25%",
+              "style": { "marginValuesTablet": { "top": 5, "right": 5, "bottom": 5, "left": 5 } },
+              "blocks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_resp_legacy",
+      "type": "columns",
+      "columns": [
+        { "id": "col_resp_legacy", "style": { "paddingValuesMobile": { "top": 2, "right": 2, "bottom": 2, "left": 2 } }, "blocks": [] }
+      ]
+    }
+  ]
+}

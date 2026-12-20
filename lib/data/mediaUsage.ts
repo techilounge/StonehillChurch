@@ -16,8 +16,13 @@ export type MediaUsageMap = Record<string, MediaUsage[]>;
 type ScanTarget = {
   collection: string;
   area: string;
-  pickLabel: (doc: Record<string, any>) => string;
+  pickLabel: (doc: Record<string, unknown>) => string;
 };
+
+/** A stored field as label text; anything that is not a string counts as missing. */
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
 
 const SCAN_TARGETS: ScanTarget[] = [
   {
@@ -28,47 +33,47 @@ const SCAN_TARGETS: ScanTarget[] = [
   {
     collection: collections.homepageSlides,
     area: "Homepage Slides",
-    pickLabel: (doc) => doc.title || "Untitled slide",
+    pickLabel: (doc) => text(doc.title) || "Untitled slide",
   },
   {
     collection: collections.sermons,
     area: "Sermons",
-    pickLabel: (doc) => doc.title || "Untitled sermon",
+    pickLabel: (doc) => text(doc.title) || "Untitled sermon",
   },
   {
     collection: collections.events,
     area: "Events",
-    pickLabel: (doc) => doc.title || "Untitled event",
+    pickLabel: (doc) => text(doc.title) || "Untitled event",
   },
   {
     collection: collections.ministries,
     area: "Ministries",
-    pickLabel: (doc) => doc.name || "Untitled ministry",
+    pickLabel: (doc) => text(doc.name) || "Untitled ministry",
   },
   {
     collection: collections.leaders,
     area: "Leaders",
-    pickLabel: (doc) => doc.name || "Untitled leader",
+    pickLabel: (doc) => text(doc.name) || "Untitled leader",
   },
   {
     collection: collections.announcements,
     area: "Announcements",
-    pickLabel: (doc) => doc.title || "Untitled announcement",
+    pickLabel: (doc) => text(doc.title) || "Untitled announcement",
   },
   {
     collection: collections.resources,
     area: "Resources",
-    pickLabel: (doc) => doc.title || "Untitled resource",
+    pickLabel: (doc) => text(doc.title) || "Untitled resource",
   },
   {
     collection: collections.popups,
     area: "Popups",
-    pickLabel: (doc) => doc.title || "Untitled popup",
+    pickLabel: (doc) => text(doc.title) || "Untitled popup",
   },
   {
     collection: collections.pages,
     area: "Pages",
-    pickLabel: (doc) => doc.title || doc.slug || "Untitled page",
+    pickLabel: (doc) => text(doc.title) || text(doc.slug) || "Untitled page",
   },
 ];
 
@@ -110,7 +115,7 @@ export async function findMediaUsages(
       const snapshot = await withReadTimeout(firestore.collection(target.collection).get());
 
       for (const doc of snapshot.docs) {
-        const data = doc.data() as Record<string, any>;
+        const data: Record<string, unknown> = doc.data();
         const withId = { ...data, __id: doc.id };
         const serialized = JSON.stringify(withId);
 

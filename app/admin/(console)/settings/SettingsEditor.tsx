@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { errorMessage } from "@/lib/utils";
 import { Save, AlertCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
@@ -9,6 +10,7 @@ import { ImageUploadField } from "@/components/admin/settings/ImageUploadField";
 import type { CmsDocument } from "@/lib/data/adminCms";
 import { createDocumentAction, updateDocumentAction } from "@/app/admin/cms/actions";
 import { isCriticalSiteSetting } from "@/lib/siteSettingsPermissions";
+import type { HomepageSlidesHeightConfig, MediaSettings } from "@/types/settings";
 
 interface SettingsEditorProps {
   initialSettings: CmsDocument[];
@@ -30,12 +32,24 @@ const WELCOME_DEFAULTS = {
   right_paragraph_2: "One of our greatest blessings is the beautiful diversity of our church family. Our members represent more than 50 countries now living in the United States, united by one faith, one hope, and one Savior. At Stonehill, we celebrate our multicultural community as a reflection of God's kingdom and His love for all people."
 } as const;
 
+type TextFields = Record<string, string | undefined>;
+type TextGroup = "general" | "contact" | "service_times" | "social" | "welcome";
+type NotificationRoute = string[] | { senderName?: string; recipients?: string[] };
+
+/** The editor's working copy of every settings group, keyed by group name. */
+type SettingsState = Partial<Record<TextGroup, TextFields>> & {
+  media?: { defaultRatios?: Partial<MediaSettings["defaultRatios"]> };
+  notifications?: { prayerTeam?: NotificationRoute; confidential?: NotificationRoute; contactForm?: NotificationRoute };
+  design?: { spacing_tokens?: Record<string, unknown> };
+  homepageSlides?: { height?: Partial<HomepageSlidesHeightConfig> };
+};
+
 function isSettingGroup(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function initialSettingsToGroups(initialSettings: CmsDocument[]) {
-  const dict: Record<string, any> = {};
+function initialSettingsToGroups(initialSettings: CmsDocument[]): SettingsState {
+  const dict: Record<string, unknown> = {};
 
   initialSettings.forEach((doc) => {
     const key = doc.key as string;
@@ -46,7 +60,7 @@ function initialSettingsToGroups(initialSettings: CmsDocument[]) {
 
     const [group, field] = key.split(".", 2);
     dict[group] = {
-      ...(dict[group] || {}),
+      ...(isSettingGroup(dict[group]) ? dict[group] : {}),
       [field]: doc.value,
     };
   });
@@ -59,15 +73,17 @@ function initialSettingsToGroups(initialSettings: CmsDocument[]) {
     }
 
     dict[key] = isSettingGroup(doc.value)
-      ? { ...(dict[key] || {}), ...doc.value }
+      ? { ...(isSettingGroup(dict[key]) ? dict[key] : {}), ...doc.value }
       : doc.value;
   });
 
-  return dict;
+  // Stored settings are whatever earlier saves wrote; every input below reads
+  // its field defensively (`|| ""`, Array.isArray, typeof checks).
+  return dict as SettingsState;
 }
 
 export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: SettingsEditorProps) {
-  const [settings, setSettings] = React.useState<Record<string, any>>(() =>
+  const [settings, setSettings] = React.useState<SettingsState>(() =>
     initialSettingsToGroups(initialSettings),
   );
 
@@ -285,7 +301,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
     return initialSettings.find((doc) => doc.key === key)?.id;
   };
 
-  const handleSave = async (key: string, group: string, value: any) => {
+  const handleSave = async (key: string, group: string, value: unknown) => {
     if (!canEdit) return;
     if (isCriticalSiteSetting({ key, group }) && !canEditCritical) {
       setMessage({
@@ -314,22 +330,20 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
         setMessage({ type: "error", text: res.error.message || "Failed to update settings." });
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (e: any) {
-      setMessage({ type: "error", text: e.message || "An unexpected error occurred." });
+    } catch (e) {
+      setMessage({ type: "error", text: errorMessage(e, "An unexpected error occurred.") });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleChange = (key: string, field: string, val: string) => {
-    setSettings((prev) => ({
-      ...prev,
-      [key]: {
-        ...(prev[key] || {}),
-        [field]: val,
-      },
-    }));
+  const handleChange = (key: TextGroup, field: string, val: string) => {
+    setSettings((prev) => {
+      const next: SettingsState = { ...prev };
+      next[key] = { ...prev[key], [field]: val };
+      return next;
+    });
   };
 
   const slideConfig = settings["homepageSlides"] || {
@@ -988,7 +1002,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
                     value={opt.value}
                     checked={slideConfig.height?.mode === opt.value}
                     disabled={!canEdit || isSubmitting}
-                    onChange={(e) => handleHeightModeChange(e.target.value as any)}
+                    onChange={(e) => handleHeightModeChange(e.target.value as HomepageSlidesHeightConfig["mode"])}
                     className="text-stonehill-accent focus:ring-stonehill-accent"
                   />
                   <span>{opt.label}</span>
@@ -1022,7 +1036,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
                       value={opt.value}
                       checked={slideConfig.height?.preset === opt.value}
                       disabled={!canEdit || isSubmitting}
-                      onChange={(e) => handleHeightPresetChange(e.target.value as any)}
+                      onChange={(e) => handleHeightPresetChange(e.target.value as HomepageSlidesHeightConfig["preset"])}
                       className="sr-only"
                     />
                     <span className="text-sm">{opt.label}</span>
@@ -1055,7 +1069,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
                 <select
                   value={slideConfig.height?.unit || "px"}
                   disabled={!canEdit || isSubmitting}
-                  onChange={(e) => handleHeightUnitChange(e.target.value as any)}
+                  onChange={(e) => handleHeightUnitChange(e.target.value as HomepageSlidesHeightConfig["unit"])}
                   className="flex min-h-[44px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                 >
                   <option value="px">pixels (px)</option>

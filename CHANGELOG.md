@@ -5,6 +5,8 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- Page builder: some block settings were written into the page's inline CSS without checks (image and video width, button padding, spacer height, divider thickness, icon-box size and border color, countdown color), so a crafted value could add CSS rules to a published page. Saving now accepts only a single size (such as 200px, 50% or 2rem) or a hex color, and the public page ignores anything else that is already stored. Columns inside row blocks now get the same style checks as other columns.
+- Page builder: blocks inside row blocks were not checked at all when a page was saved, and links and images were only checked in the browser. The server now checks every block's settings by block type, at every level, and rejects the same unsafe links the editor warns about.
 - Event times on the public site were shown in UTC (the live prayer meeting read "2:00 AM – 3:30 AM"). Event times are now entered, repeated and shown in Central time whatever the server's or editor's time zone, including across daylight-saving changes. Recurring events show their next occurrence on the event page, and an event no longer disappears from the list the moment it starts.
 - Editors only had "Save Draft": the Editor role had no publish permission, and the form gave no explanation. Editors can now publish and unpublish (owner decision); the form and list show the status, ask for confirmation, and link to the live page. "Save Draft" no longer silently unpublishes a live item.
 - Announcement image ratio and focal point were dropped on save. Both now save for announcements and events, the crop preview uses the same rule as the public pages, and "Original ratio" images (flyers) are shown whole on event and announcement pages and fitted, not cropped, on cards.
@@ -24,12 +26,14 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Password-reset requests now use the configured Admin Console origin and existing Resend sender, preserve account-enumeration protection, and reject disabled or unapproved CMS accounts.
 
 ### Added
+- Page-builder compatibility fixtures: older layouts, the current layout with every block type, row blocks inside columns, per-device spacing, and the two published pages. Each must render exactly as recorded, so later changes cannot silently alter live pages.
 - 123 tests for media uploads (permissions, file type and content checks, resizing, cleanup on failure, delete, usage lookup) and page-builder documents (migration of older layouts, layout changes, URL/HTML/style sanitizing). Shared Firebase fake gains Storage and failure injection.
 - CI now loads 12 key pages in headless Chrome after the build and fails on uncaught errors, React errors, missing content or a blank page (`scripts/browserSmoke.mjs`).
 - Responsive, accessible `/admin/reset-password` UI and regression coverage for routing, rate limits, email delivery, weak passwords, expiry, replay prevention, and session revocation.
 - Activated the dashboard's Recent Activity feed with immutable audit records for CMS create/update/publish/archive/delete/reorder operations, admin role and access changes, and invitation create/resend/accept/revoke events. Audit records are committed atomically with their mutation and use Firestore server timestamps.
 
 ### Changed
+- Page-builder blocks are typed by block type, and stored documents are cleaned up in one place (`lib/pageBuilderDocument.ts`) before the editor or the public page uses them. The codebase no longer uses `any`, and new uses fail lint.
 - Admin sign-in checks follow one rule: API routes use `requireAdminSessionForRequest`, console pages use `requireAdminPage`, layouts and server actions use `getCurrentAdminSession` (documented in `lib/api/adminSession.ts`, enforced by `tests/auth/session-conventions.test.ts`). The media API routes were switched over.
 - Signed-in admin pages moved into the `app/admin/(console)` route group (URLs unchanged). Its layout always checks the session, so it no longer relies on a middleware header to tell sign-in pages apart; middleware skips URLs ending in an image extension, where that header could have been supplied by the client.
 - Removed the unused `users:delete` and `content:submit_for_review` permissions, `lib/adminUsers.ts`, and 17 permission helpers nothing called. Each remaining permission must be checked somewhere, or a test fails.

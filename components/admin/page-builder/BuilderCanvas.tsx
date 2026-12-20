@@ -10,7 +10,6 @@ import {
   DragStartEvent
 } from "@dnd-kit/core";
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -18,6 +17,7 @@ import {
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { Layout, Plus, Monitor, Tablet, Smartphone } from "lucide-react";
 import { Button } from "@/components/shared/Button";
+import { spacingTokenVars } from "@/lib/pageBuilderStyle";
 import { usePageBuilder, getColumnBlocks } from "./PageBuilderContext";
 import { SortableSection } from "./SortableSection";
 import { PatternPickerModal } from "./PatternPickerModal";
@@ -77,21 +77,21 @@ export function BuilderCanvas() {
         const toColumnId = over.data.current.columnId;
 
         if (fromSectionId === toSectionId && fromColumnId === toColumnId) {
-          const section = builderData.sections.find((s: any) => s.id === fromSectionId);
+          const section = builderData.sections.find((s) => s.id === fromSectionId);
           if (section) {
             const blocks = getColumnBlocks(section, fromColumnId);
-            const oldIndex = blocks.findIndex((b: any) => b.id === active.id);
-            const newIndex = blocks.findIndex((b: any) => b.id === over.id);
+            const oldIndex = blocks.findIndex((b) => b.id === active.id);
+            const newIndex = blocks.findIndex((b) => b.id === over.id);
             if (oldIndex !== -1 && newIndex !== -1) {
               handleReorderBlocks(fromSectionId, oldIndex, newIndex, fromColumnId);
             }
           }
         } else {
           // Cross-section or cross-column drag and drop
-          const section = builderData.sections.find((s: any) => s.id === toSectionId);
+          const section = builderData.sections.find((s) => s.id === toSectionId);
           if (section) {
             const blocks = getColumnBlocks(section, toColumnId);
-            const newIndex = blocks.findIndex((b: any) => b.id === over.id);
+            const newIndex = blocks.findIndex((b) => b.id === over.id);
             handleMoveBlock(
               fromSectionId,
               toSectionId,
@@ -115,8 +115,8 @@ export function BuilderCanvas() {
         );
       }
     } else if (active.data.current?.type === "section" && over.data.current?.type === "section") {
-      const oldIndex = builderData.sections.findIndex((s: any) => s.id === active.id);
-      const newIndex = builderData.sections.findIndex((s: any) => s.id === over.id);
+      const oldIndex = builderData.sections.findIndex((s) => s.id === active.id);
+      const newIndex = builderData.sections.findIndex((s) => s.id === over.id);
       handleReorderSections(oldIndex, newIndex);
     }
   }
@@ -175,11 +175,7 @@ export function BuilderCanvas() {
           // token-mode spacing (`var(--pb-space-md)`) resolves on the canvas
           // too. Changing tokens in Settings updates the canvas preview live
           // because spacingTokens flows in from the server-side prop.
-          ["--pb-space-xs" as any]: `${spacingTokens.xs}px`,
-          ["--pb-space-sm" as any]: `${spacingTokens.sm}px`,
-          ["--pb-space-md" as any]: `${spacingTokens.md}px`,
-          ["--pb-space-lg" as any]: `${spacingTokens.lg}px`,
-          ["--pb-space-xl" as any]: `${spacingTokens.xl}px`,
+          ...spacingTokenVars(spacingTokens),
         }}
       >
       {builderData.sections.length === 0 ? (
@@ -207,7 +203,7 @@ export function BuilderCanvas() {
         </div>
       ) : !isMounted ? (
         <div className="space-y-4">
-          {builderData.sections.map((section: any) => (
+          {builderData.sections.map((section) => (
             <div key={section.id} className="bg-white border border-slate-200 rounded-xl p-6 animate-pulse">
               <div className="h-4 bg-slate-100 rounded w-24 mb-4" />
               <div className="h-24 bg-slate-50 rounded" />
@@ -227,7 +223,7 @@ export function BuilderCanvas() {
             strategy={verticalListSortingStrategy}
           >
             <div className="space-y-4">
-              {builderData.sections.map((section: any, index: number) => (
+              {builderData.sections.map((section, index) => (
                 <SortableSection key={section.id} section={section} index={index} totalSections={builderData.sections.length} />
               ))}
               

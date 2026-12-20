@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { errorMessage } from "@/lib/utils";
 import { AlertCircle, AlertTriangle, CheckSquare, Loader2, Trash2, X } from "lucide-react";
 import { MediaUploadPanel } from "./MediaUploadPanel";
 import { MediaGrid } from "./MediaGrid";
@@ -65,9 +66,9 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
       }
 
       setAssets(data.data.assets);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Failed to load assets:", err);
-      setError(err.message || "Network error. Could not load media assets.");
+      setError(errorMessage(err, "Network error. Could not load media assets."));
     } finally {
       setLoading(false);
     }
@@ -200,9 +201,9 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
       } else if (pendingDelete.kind === "bulk") {
         exitSelectionMode();
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Delete failed:", err);
-      setError(err.message || "Network error. Could not delete media.");
+      setError(errorMessage(err, "Network error. Could not delete media."));
     } finally {
       setDeleting(false);
       setPendingDelete(null);

@@ -3,9 +3,10 @@
 import * as React from "react";
 import { PageContent, Ministry } from "@/types/content";
 import {
+  BlockType,
+  BlockUpdate,
   DevicePreview,
   PageBlock,
-  PageBuilderDocument,
   PageBuilderRow,
   PageBuilderSection,
   PageColumn,
@@ -19,8 +20,9 @@ import {
   ensureSectionUsesRows,
   makeEmptyRow,
 } from "@/lib/page-builder-rows";
+import { migratePageBuilderDocument } from "@/lib/pageBuilderDocument";
 
-interface PageBuilderContextType {
+export interface PageBuilderContextType {
   formData: Partial<PageContent & Ministry>;
   setFormData: React.Dispatch<React.SetStateAction<Partial<PageContent & Ministry>>>;
   selectedElementId: string | null;
@@ -62,7 +64,7 @@ interface PageBuilderContextType {
   // Block actions
   handleAddBlock: (sectionId: string, blockType: PageBlock["type"], columnId?: string) => void;
   handleRemoveBlock: (sectionId: string, blockId: string, columnId?: string) => void;
-  handleUpdateBlock: (sectionId: string, blockId: string, updates: Partial<PageBlock>, columnId?: string) => void;
+  handleUpdateBlock: (sectionId: string, blockId: string, updates: BlockUpdate, columnId?: string) => void;
   handleReorderBlocks: (sectionId: string, oldIndex: number, newIndex: number, columnId?: string) => void;
   handleMoveBlock: (
     fromSectionId: string,
@@ -99,40 +101,17 @@ function genId(prefix: string) {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
-/** Migrate every section in a document to the rows shape (idempotent). */
-function migrateDocument(doc: PageBuilderDocument | undefined, legacyContent?: string): PageBuilderDocument {
-  const base = doc ?? { version: "1.0" as const, sections: [] };
-  if ((!base.sections || base.sections.length === 0) && legacyContent && legacyContent.trim()) {
-    return {
-      version: "1.0",
-      sections: [
-        {
-          id: genId("sec"),
-          type: "section",
-          style: { padding: "py-12", backgroundColor: "#ffffff" },
-          rows: [
-            {
-              id: genId("row"),
-              layout: "1-col",
-              columns: [
-                {
-                  id: genId("col"),
-                  blocks: [
-                    {
-                      id: genId("blk"),
-                      type: "html",
-                      content: { html: legacyContent },
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-  }
-  return { ...base, sections: base.sections.map(ensureSectionUsesRows) };
+/**
+ * Merges an inspector edit into a block. The inspector only offers the fields
+ * of the selected block's own type and never changes `type`, so the result is
+ * still a valid block of that type.
+ */
+function applyBlockUpdate(block: PageBlock, updates: BlockUpdate): PageBlock {
+  return {
+    ...block,
+    ...(updates.content !== undefined ? { content: updates.content } : {}),
+    ...(updates.style !== undefined ? { style: updates.style } : {}),
+  } as PageBlock;
 }
 
 /** Apply a transform to one section by id and return the new formData. */
@@ -178,7 +157,7 @@ function transformBlocksRecursively(
   if (targetColumnId) {
     return blocks.map((b) => {
       if (b.type === "row" && b.content?.columns) {
-        const columns = b.content.columns.map((col: any) => {
+        const columns = b.content.columns.map((col) => {
           if (col.id === targetColumnId) {
             return { ...col, blocks: transform(col.blocks || []) };
           }
@@ -213,7 +192,7 @@ function transformBlocksRecursively(
           ...b,
           content: {
             ...b.content,
-            columns: b.content.columns.map((col: any) => ({
+            columns: b.content.columns.map((col) => ({
               ...col,
               blocks: transformBlocksRecursively(col.blocks || [], targetColumnId, targetBlockId, transform, transformBlockSingle),
             })),
@@ -230,7 +209,7 @@ function transformBlocksRecursively(
 function findColumnBlocks(blocks: PageBlock[], columnId: string): PageBlock[] | null {
   for (const b of blocks) {
     if (b.type === "row" && b.content?.columns) {
-      const col = b.content.columns.find((c: any) => c.id === columnId);
+      const col = b.content.columns.find((c) => c.id === columnId);
       if (col) return col.blocks || [];
       for (const c of b.content.columns) {
         const found = findColumnBlocks(c.blocks || [], columnId);
@@ -367,10 +346,10 @@ export function PageBuilderProvider({
 }) {
   const resolvedSpacingTokens = spacingTokens ?? DEFAULT_SPACING_TOKENS;
   const [formData, setFormData] = React.useState<Partial<PageContent & Ministry>>(() => {
-    const legacyContent = initialData?.content || (initialData as any)?.longDescription;
+    const legacyContent = initialData?.content || initialData?.longDescription;
     return {
       ...initialData,
-      builderData: migrateDocument(initialData?.builderData, legacyContent),
+      builderData: migratePageBuilderDocument(initialData?.builderData, legacyContent, genId),
     };
   });
   const [selectedElementId, setSelectedElementId] = React.useState<string | null>(null);
@@ -562,11 +541,7 @@ export function PageBuilderProvider({
   // Block actions ───────────────────────────────────────────────────────────
   const handleAddBlock = (sectionId: string, blockType: PageBlock["type"], columnId?: string) => {
     if (!canModifyLayout) return;
-    const newBlock: PageBlock = {
-      id: genId("blk"),
-      type: blockType,
-      content: getInitialBlockContent(blockType),
-    };
+    const newBlock = createBlock(blockType);
     setFormData((prev) =>
       withSection(prev, sectionId, (s) => updateColumnBlocks(s, columnId, (blocks) => [...blocks, newBlock])),
     );
@@ -586,7 +561,7 @@ export function PageBuilderProvider({
   const handleUpdateBlock = (
     sectionId: string,
     blockId: string,
-    updates: Partial<PageBlock>,
+    updates: BlockUpdate,
     columnId?: string,
   ) => {
     setFormData((prev) =>
@@ -594,9 +569,9 @@ export function PageBuilderProvider({
         updateColumnBlocks(
           s,
           columnId,
-          (blocks) => blocks.map((b) => (b.id === blockId ? { ...b, ...updates } : b)),
+          (blocks) => blocks.map((b) => (b.id === blockId ? applyBlockUpdate(b, updates) : b)),
           blockId,
-          (b) => ({ ...b, ...updates })
+          (b) => applyBlockUpdate(b, updates)
         ),
       ),
     );
@@ -691,7 +666,7 @@ export function PageBuilderProvider({
               const newCol = { id: genId("col"), width: "50%", blocks: [] };
               const updatedCols = [...currentCols, newCol];
               const equalWidth = `${100 / updatedCols.length}%`;
-              updatedCols.forEach((c: any) => {
+              updatedCols.forEach((c) => {
                 c.width = equalWidth;
               });
               return {
@@ -722,9 +697,9 @@ export function PageBuilderProvider({
             if (b.type === "row" && b.content?.columns) {
               const currentCols = b.content.columns;
               if (currentCols.length <= 1) return b;
-              const updatedCols = currentCols.filter((c: any) => c.id !== columnId);
+              const updatedCols = currentCols.filter((c) => c.id !== columnId);
               const equalWidth = `${100 / updatedCols.length}%`;
-              updatedCols.forEach((c: any) => {
+              updatedCols.forEach((c) => {
                 c.width = equalWidth;
               });
               return {
@@ -761,7 +736,7 @@ export function PageBuilderProvider({
                 ...b,
                 content: {
                   ...b.content,
-                  columns: b.content.columns.map((c: any) =>
+                  columns: b.content.columns.map((c) =>
                     c.id === columnId ? { ...c, ...updates } : c
                   ),
                 },
@@ -844,112 +819,117 @@ export function PageBuilderProvider({
   );
 }
 
-function getInitialBlockContent(type: PageBlock["type"]) {
+/** A new block of the given type with the editor's starting content. */
+function createBlock(type: BlockType, id: string = genId("blk")): PageBlock {
   switch (type) {
     case "heading":
-      return { text: "Heading Text", level: "h2", alignment: "left", variant: "default" };
+      return { id, type, content: { text: "Heading Text", level: "h2", alignment: "left", variant: "default" } };
     case "paragraph":
-      return { text: "Add your text here...", alignment: "left", maxWidth: "full" };
+      return { id, type, content: { text: "Add your text here...", alignment: "left", maxWidth: "full" } };
     case "image":
-      return { url: "", alt: "", caption: "", alignment: "center", widthStyle: "full" };
+      return { id, type, content: { url: "", alt: "", caption: "", alignment: "center", widthStyle: "full" } };
     case "button":
       return {
-        label: "Click Here",
-        url: "#",
-        variant: "primary",
-        alignment: "left",
-        padding: { top: "8px", right: "16px", bottom: "8px", left: "16px" },
-        paddingLinked: false,
+        id,
+        type,
+        content: {
+          label: "Click Here",
+          url: "#",
+          variant: "primary",
+          alignment: "left",
+          padding: { top: "8px", right: "16px", bottom: "8px", left: "16px" },
+          paddingLinked: false,
+        },
       };
     case "video":
-      return { url: "", title: "Video Player", thumbnailFirst: false };
+      return { id, type, content: { url: "", title: "Video Player", thumbnailFirst: false } };
     case "divider":
-      return { thickness: 1, color: "slate-200", spacing: "py-4" };
+      return { id, type, content: { thickness: 1, color: "slate-200", spacing: "py-4" } };
     case "spacer":
-      return { heightDesktop: "h-8", heightMobile: "h-4" };
+      return { id, type, content: { heightDesktop: "h-8", heightMobile: "h-4" } };
     case "card":
       return {
-        title: "Card Title",
-        description: "Card description",
-        imageUrl: "",
-        buttonLabel: "",
-        buttonUrl: "",
+        id,
+        type,
+        content: { title: "Card Title", description: "Card description", imageUrl: "", buttonLabel: "", buttonUrl: "" },
       };
     case "iconText":
-      return { icon: "star", title: "Feature", description: "Details here" };
+      return { id, type, content: { icon: "star", title: "Feature", description: "Details here" } };
     case "iconBox":
       return {
-        variant: "icon",
-        icon: "star",
-        iconUrl: "",
-        alt: "",
-        title: "Feature title",
-        description: "Short supporting description.",
-        level: "h3",
-        url: "",
-        openInNewTab: false,
-        alignment: "center",
+        id,
+        type,
+        content: {
+          variant: "icon",
+          icon: "star",
+          iconUrl: "",
+          alt: "",
+          title: "Feature title",
+          description: "Short supporting description.",
+          level: "h3",
+          url: "",
+          openInNewTab: false,
+          alignment: "center",
+        },
       };
     case "googleMap":
-      return {
-        embedUrl: "",
-        height: 400,
-        fullWidth: false,
-      };
+      return { id, type, content: { embedUrl: "", height: 400, fullWidth: false } };
     case "gallery":
-      return {
-        images: [] as Array<{ url: string; alt?: string; caption?: string }>,
-        columns: 3,
-        gutter: "md",
-        rounded: true,
-        lightbox: true,
-      };
+      return { id, type, content: { images: [], columns: 3, gutter: "md", rounded: true, lightbox: true } };
     case "carousel":
       return {
-        images: [] as Array<{ url: string; alt?: string }>,
-        autoplay: true,
-        autoplaySpeedMs: 5000,
-        showArrows: true,
-        showDots: true,
-        transition: "slide" as "slide" | "fade",
-        height: 480,
-        rounded: true,
-        shadow: false,
+        id,
+        type,
+        content: {
+          images: [],
+          autoplay: true,
+          autoplaySpeedMs: 5000,
+          showArrows: true,
+          showDots: true,
+          transition: "slide",
+          height: 480,
+          rounded: true,
+          shadow: false,
+        },
       };
     case "countdown":
       return {
-        // Default to 7 days from now so the editor preview is meaningful.
-        targetDateTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        label: "Event starts in",
-        style: "boxed" as "boxed" | "inline",
-        accentColor: "#e7ab10",
-        alignment: "center" as "left" | "center" | "right",
+        id,
+        type,
+        content: {
+          // Default to 7 days from now so the editor preview is meaningful.
+          targetDateTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          label: "Event starts in",
+          style: "boxed",
+          accentColor: "#e7ab10",
+          alignment: "center",
+        },
       };
     case "cta":
       return {
-        title: "Call to action",
-        text: "Join us today and make a difference.",
-        buttonLabel: "Action",
-        buttonUrl: "#",
-        backgroundStyle: "navy",
-      };
-    case "html":
-      return {
-        html: "<div><p>Enter custom HTML here...</p></div>",
-      };
-    case "row":
-      return {
-        columns: [
-          { id: genId("col"), width: "50%", blocks: [] },
-          { id: genId("col"), width: "50%", blocks: [] },
-        ],
-        responsive: {
-          desktop: "horizontal",
-          tablet: "auto",
-          mobile: "stacked",
+        id,
+        type,
+        content: {
+          title: "Call to action",
+          text: "Join us today and make a difference.",
+          buttonLabel: "Action",
+          buttonUrl: "#",
+          backgroundStyle: "navy",
         },
       };
-    default:
-      return {};
+    case "html":
+      return { id, type, content: { html: "<div><p>Enter custom HTML here...</p></div>" } };
+    case "row":
+      return {
+        id,
+        type,
+        content: {
+          columns: [
+            { id: genId("col"), width: "50%", blocks: [] },
+            { id: genId("col"), width: "50%", blocks: [] },
+          ],
+          responsive: { desktop: "horizontal", tablet: "auto", mobile: "stacked" },
+        },
+      };
   }
 }

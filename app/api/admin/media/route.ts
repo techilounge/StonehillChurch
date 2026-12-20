@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
     
     const assets = await listMediaAssets({ limit });
     return NextResponse.json({ ok: true, data: { assets } });
-  } catch (error: any) {
+  } catch (error) {
     console.error("[GET /api/admin/media] failed:", error);
     return NextResponse.json(
       { ok: false, error: { message: "Failed to load media assets." } },
@@ -130,7 +130,7 @@ export async function DELETE(req: NextRequest) {
   try {
     const result = await deleteMediaAssets(ids);
     return NextResponse.json({ ok: true, data: result });
-  } catch (error: any) {
+  } catch (error) {
     console.error("[DELETE /api/admin/media] failed:", error);
     return NextResponse.json(
       { ok: false, error: { message: "Failed to delete media assets." } },

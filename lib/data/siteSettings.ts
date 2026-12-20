@@ -12,10 +12,18 @@ import {
   type SpacingTokens,
   type HomepageSlidesConfig,
   type MediaSettings,
+  type AspectRatioPreset,
 } from "@/types/settings";
 import { logDataFallback, withReadTimeout } from "./utils";
 
 export type SiteSettingsMap = Record<string, string>;
+
+/** The stored value when it is one of the allowed options, otherwise the fallback. */
+function optionOr<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+}
+
+const ASPECT_RATIOS: readonly AspectRatioPreset[] = ["16:9", "4:3", "1:1", "auto"];
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -175,10 +183,10 @@ export async function getHomepageSlidesConfig(): Promise<HomepageSlidesConfig> {
 
     return {
       height: {
-        mode: (rawHeight.mode as any) || "default",
-        preset: (rawHeight.preset as any) || "medium",
+        mode: optionOr(rawHeight.mode, ["default", "preset", "custom"], "default"),
+        preset: optionOr(rawHeight.preset, ["small", "medium", "large", "fullscreen"], "medium"),
         customValue: typeof rawHeight.customValue === "string" ? rawHeight.customValue : "600",
-        unit: (rawHeight.unit as any) || "px",
+        unit: optionOr(rawHeight.unit, ["px", "%", "vh"], "px"),
       },
     };
   } catch (error) {
@@ -212,10 +220,10 @@ export async function getMediaSettings(): Promise<MediaSettings> {
 
     return {
       defaultRatios: {
-        ministries: (rawRatios.ministries as any) || "auto",
-        homepageSlides: (rawRatios.homepageSlides as any) || "auto",
-        pageBuilder: (rawRatios.pageBuilder as any) || "auto",
-        resources: (rawRatios.resources as any) || "auto",
+        ministries: optionOr(rawRatios.ministries, ASPECT_RATIOS, "auto"),
+        homepageSlides: optionOr(rawRatios.homepageSlides, ASPECT_RATIOS, "auto"),
+        pageBuilder: optionOr(rawRatios.pageBuilder, ASPECT_RATIOS, "auto"),
+        resources: optionOr(rawRatios.resources, ASPECT_RATIOS, "auto"),
       },
     };
   } catch (error) {

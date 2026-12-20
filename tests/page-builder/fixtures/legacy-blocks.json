@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "sec_legacy_blocks",
+      "type": "section",
+      "style": { "padding": "py-16", "backgroundColor": "#fbfaf6", "layout": "ignored" },
+      "blocks": [
+        { "id": "blk_h", "type": "heading", "content": { "text": "Welcome Home", "level": "h1" } },
+        { "id": "blk_p", "type": "paragraph", "content": { "text": "First line\nsecond line\n\nNew paragraph <b>stays text</b>" } },
+        { "id": "blk_btn_legacy", "type": "button", "content": { "text": "Old label field", "url": "/visit" } },
+        { "id": "blk_card_legacy", "type": "card", "content": { "title": "Card", "text": "<em>Legacy text field</em>", "buttonText": "Old button", "buttonUrl": "/learn" } },
+        { "id": "blk_cta_legacy", "type": "cta", "content": { "title": "Join us", "buttonText": "Old CTA label", "buttonUrl": "https://example.org" } },
+        { "id": "blk_icontext_legacy", "type": "iconText", "content": { "icon": "★", "title": "Feature", "text": "Legacy text field" } },
+        { "id": "blk_no_content", "type": "heading" },
+        { "id": "blk_null_content", "type": "paragraph", "content": null }
+      ]
+    },
+    {
+      "id": "sec_legacy_group",
+      "type": "group",
+      "blocks": [{ "id": "blk_g", "type": "divider", "content": { "thickness": 2 } }]
+    }
+  ]
+}

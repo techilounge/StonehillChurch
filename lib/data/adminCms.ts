@@ -261,9 +261,9 @@ function parseDateValue(value: unknown, field: string): Date {
     typeof value === "object" &&
     value !== null &&
     "toDate" in value &&
-    typeof (value as any).toDate === "function"
+    typeof value.toDate === "function"
   ) {
-    return (value as any).toDate();
+    return (value as { toDate: () => Date }).toDate();
   }
 
   if (typeof value === "string") {

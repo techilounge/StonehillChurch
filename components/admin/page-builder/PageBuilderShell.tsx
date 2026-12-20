@@ -8,8 +8,10 @@ import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SelectInput } from "@/components/forms/SelectInput";
 import { createDocumentAction, updateDocumentAction } from "@/app/admin/cms/actions";
-import { PageContent, Ministry } from "@/types/content";
-import { PUBLISHED } from "@/types/shared";
+import type { PageContent, Ministry, MinistryCategory } from "@/types/content";
+import { PUBLISHED, type ContentStatus } from "@/types/shared";
+
+type BuilderFormData = Partial<PageContent & Ministry>;
 import { PageBuilderProvider, usePageBuilder } from "./PageBuilderContext";
 import { BackgroundPanel } from "./BackgroundPanel";
 import { BuilderCanvas } from "./BuilderCanvas";
@@ -52,7 +54,7 @@ export function PageBuilderShell({ initialData, canPublish, spacingTokens, modul
       version: "1.0",
       sections: [],
     },
-  } as any : {
+  } : {
     title: "",
     slug: "",
     content: "",
@@ -92,11 +94,11 @@ function PageBuilderEditor({
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string[]>>({});
   const [isPreviewMode, setIsPreviewMode] = React.useState(false);
 
-  const handleFieldChange = (name: string, value: any) => {
+  const handleFieldChange = <K extends keyof BuilderFormData>(name: K, value: BuilderFormData[K]) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent, forceStatus?: string) => {
+  const handleSubmit = async (e: React.FormEvent, forceStatus?: ContentStatus) => {
     e.preventDefault();
     setIsSubmitting(true);
     setServerError(null);
@@ -128,7 +130,7 @@ function PageBuilderEditor({
     };
     
     if (forceStatus) {
-      payload.status = forceStatus as any;
+      payload.status = forceStatus;
     }
 
     const routePath = module === "ministries" ? "ministries" : "pages";
@@ -148,8 +150,8 @@ function PageBuilderEditor({
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    } catch (err: any) {
-      setServerError(err.message || "An unexpected error occurred.");
+    } catch (err) {
+      setServerError((err instanceof Error && err.message) || "An unexpected error occurred.");
     } finally {
       setIsSubmitting(false);
     }
@@ -257,7 +259,7 @@ function PageBuilderEditor({
                       <label className="text-sm font-semibold text-slate-900">Category *</label>
                       <SelectInput 
                         value={formData.category || ""} 
-                        onChange={(e) => handleFieldChange("category", e.target.value)}
+                        onChange={(e) => handleFieldChange("category", e.target.value as MinistryCategory)}
                       >
                         <option value="">Select a category...</option>
                         <option value="children">Children</option>
@@ -275,7 +277,7 @@ function PageBuilderEditor({
                       <label className="text-sm font-semibold text-slate-900">Status</label>
                       <SelectInput 
                         value={formData.status || "draft"} 
-                        onChange={(e) => handleFieldChange("status", e.target.value)}
+                        onChange={(e) => handleFieldChange("status", e.target.value as ContentStatus)}
                       >
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
@@ -425,7 +427,7 @@ function PageBuilderEditor({
                       <label className="text-sm font-semibold text-slate-900">Status</label>
                       <SelectInput 
                         value={formData.status || "draft"} 
-                        onChange={(e) => handleFieldChange("status", e.target.value)}
+                        onChange={(e) => handleFieldChange("status", e.target.value as ContentStatus)}
                       >
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
@@ -517,7 +519,7 @@ function PageBuilderEditor({
                         Fills the entire page behind the hero and builder sections. Section-level backgrounds layer on top.
                       </p>
                       <BackgroundPanel
-                        value={formData.pageBackground as any}
+                        value={formData.pageBackground}
                         onChange={(nextStyle) =>
                           handleFieldChange("pageBackground", Object.keys(nextStyle ?? {}).length > 0 ? nextStyle : undefined)
                         }

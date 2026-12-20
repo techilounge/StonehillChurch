@@ -1,0 +1,149 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "sec_1779842672172_8x7k3cr",
+      "type": "section",
+      "rows": [
+        {
+          "id": "row_1779842672172_ypszu7m",
+          "layout": "2-col",
+          "columns": [
+            {
+              "id": "col_1779842672172_ypszu7m_0",
+              "blocks": [
+                {
+                  "id": "blk_1779844707518_mchlgvq",
+                  "type": "carousel",
+                  "content": {
+                    "showArrows": true,
+                    "autoplay": true,
+                    "height": 400,
+                    "autoplaySpeedMs": 5000,
+                    "transition": "fade",
+                    "shadow": false,
+                    "rounded": true,
+                    "images": [
+                      {
+                        "caption": "",
+                        "alt": "",
+                        "url": "https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1779335997230-86686260-fc21-4714-9312-bc8b8e54b119-sca-banner.webp?alt=media&token=c638ac19-45d8-48d6-9252-f8e602e2e2bd"
+                      },
+                      {
+                        "caption": "",
+                        "url": "https://firebasestorage.googleapis.com/v0/b/stonehill-sda-ch-1723416406673.firebasestorage.app/o/media%2FY12EKwtikoaFmWj6HCBIDBNBbtw1%2F2026%2F05%2F1778561932775-5b2de3d3-47c6-410b-91f3-d1a6de0c7b4a-013-scaled.webp?alt=media&token=eb934334-7d4f-4dbd-a775-e15d75814123",
+                        "alt": ""
+                      }
+                    ],
+                    "showDots": true
+                  }
+                }
+              ],
+              "width": "43.61%"
+            },
+            {
+              "id": "col_row_1779842672172_ypszu7m_1",
+              "blocks": [
+                {
+                  "id": "blk_1779843628452_juhcpwo",
+                  "type": "heading",
+                  "content": {
+                    "variant": "default",
+                    "alignment": "left",
+                    "text": "A Worldwide Church Family",
+                    "level": "h2"
+                  }
+                },
+                {
+                  "id": "blk_1779843645922_0xmiaz2",
+                  "type": "paragraph",
+                  "content": {
+                    "alignment": "left",
+                    "text": "The Seventh-day Adventist Church is a mainstream Protestant church with approximately 19 million members worldwide, including more than one million members in North America. The Adventist Church operates 173 hospitals and sanitariums and more than 7,500 schools around the world. The Adventist Development and Relief Agency (ADRA) works within communities in more than 130 countries to provide community development and disaster relief.",
+                    "maxWidth": "full"
+                  }
+                }
+              ],
+              "width": "56.39%",
+              "style": {
+                "paddingValues": {
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0,
+                  "left": 10,
+                  "unit": "px"
+                }
+              }
+            }
+          ],
+          "style": {
+            "padding": "p-8",
+            "alignItems": "start"
+          }
+        },
+        {
+          "id": "row_1779843711173_var3aub",
+          "layout": "1-col",
+          "columns": [
+            {
+              "id": "col_1779843711173_var3aub_0",
+              "blocks": [
+                {
+                  "id": "blk_1779846077259_lj5me1w",
+                  "type": "spacer",
+                  "content": {
+                    "heightMobile": "h-4",
+                    "heightDesktop": "h-8"
+                  }
+                },
+                {
+                  "id": "blk_1779843718450_4vnxe7x",
+                  "type": "heading",
+                  "content": {
+                    "alignment": "left",
+                    "level": "h2",
+                    "text": "About Seventh-Day Adventist Church",
+                    "variant": "default"
+                  }
+                },
+                {
+                  "id": "blk_1779843731547_l2xietp",
+                  "type": "paragraph",
+                  "content": {
+                    "text": "The Seventh-day Adventist Church is a mainstream Protestant church with approximately 19 million members worldwide, including more than one million members in North America. The Seventh-day Adventist Church seeks to enhance quality of life for people everywhere and to let people know that Jesus is coming again soon.\n\nAdventists believe a Trinity of three persons—the Father, the Son, and the Holy Spirit—make up one God. They made salvation possible when Jesus, the Son, came to earth as a baby in Bethlehem and lived a sinless life in accordance with the Father's will. When Jesus was crucified for the sins of the people of the world and arose from the dead on the third day, victory was won for everyone.\n\nWhen He returned to heaven following the resurrection, Jesus left the Holy Spirit to serve as our Comforter and Counselor. He promised to return to earth a second time to complete His plan of salvation and take His people to heaven. Adventists are among the believers who look forward to that day.\n\nAdventists believe that God is concerned with the quality of human life, and that everything—the way we live, eat, speak, think, treat each other, and care for the world around us—is part of His plan. Our families, our children, our jobs, our talents, our money, and our time are all important to Him.",
+                    "alignment": "left",
+                    "maxWidth": "full"
+                  }
+                },
+                {
+                  "id": "blk_1779843754498_t61axth",
+                  "type": "button",
+                  "content": {
+                    "url": "https://adventist.org/beliefs",
+                    "paddingLinked": false,
+                    "padding": {
+                      "left": "16px",
+                      "right": "16px",
+                      "bottom": "8px",
+                      "top": "8px"
+                    },
+                    "variant": "primary",
+                    "openInNewTab": true,
+                    "label": "Learn More",
+                    "text": "Learn More",
+                    "alignment": "left"
+                  }
+                }
+              ],
+              "width": "100%"
+            }
+          ]
+        }
+      ],
+      "style": {
+        "padding": "py-12",
+        "backgroundColor": "#ffffff"
+      }
+    }
+  ]
+}

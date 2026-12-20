@@ -1,0 +1,116 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "sec_all",
+      "type": "section",
+      "style": {
+        "backgroundType": "image",
+        "backgroundImage": "https://example.org/bg (1).jpg",
+        "backgroundPosition": "top center",
+        "backgroundSize": "contain",
+        "backgroundRepeat": "repeat-x",
+        "backgroundAttachment": "fixed",
+        "overlayColor": "#000000",
+        "overlayOpacity": 0.4,
+        "textColor": "#ffffff",
+        "layoutWidth": "full"
+      },
+      "rows": [
+        {
+          "id": "row_text",
+          "layout": "2-col",
+          "style": { "backgroundType": "gradient", "backgroundGradient": { "from": "#1e3f66", "to": "#1c6b8d", "angle": 135 }, "alignItems": "stretch" },
+          "columns": [
+            {
+              "id": "col_text_1",
+              "width": "50%",
+              "blocks": [
+                { "id": "b_heading", "type": "heading", "content": { "text": "Heading Text", "level": "h2", "alignment": "left", "variant": "default" }, "style": { "fontSize": "text-4xl", "fontWeight": "font-bold", "textColor": "#e7ab10" } },
+                { "id": "b_heading_h6", "type": "heading", "content": { "text": "Small", "level": "h6" } },
+                { "id": "b_paragraph", "type": "paragraph", "content": { "text": "Add your text here...", "alignment": "left", "maxWidth": "full" }, "style": { "textAlign": "center" } },
+                { "id": "b_html", "type": "html", "content": { "html": "<div><p>Hello</p><script>alert(1)</script><a href=\"javascript:alert(1)\" onclick=\"x()\">bad</a><img src=x onerror=alert(1)></div>" } },
+                { "id": "b_button", "type": "button", "content": { "label": "Click Here", "url": "/contact", "variant": "secondary", "alignment": "center", "padding": { "top": "12px", "right": "24px", "bottom": "12px", "left": "24px" }, "paddingLinked": false, "openInNewTab": true } },
+                { "id": "b_button_unsafe", "type": "button", "content": { "label": "Unsafe", "url": "javascript:alert(1)", "variant": "outline", "size": "lg" } }
+              ]
+            },
+            {
+              "id": "col_text_2",
+              "width": "50%",
+              "style": { "paddingValues": { "top": 16, "right": 16, "bottom": 16, "left": 16, "unit": "px", "linked": true }, "marginValues": { "top": -40, "right": 0, "bottom": 0, "left": 0 } },
+              "blocks": [
+                { "id": "b_card", "type": "card", "content": { "title": "Card Title", "subtitle": "Sub", "description": "Card <strong>description</strong>", "imageUrl": "https://example.org/card.jpg", "imageAlt": "Card image", "buttonLabel": "Read", "buttonUrl": "/read", "buttonVariant": "secondary" }, "style": { "textAlign": "right" } },
+                { "id": "b_icontext", "type": "iconText", "content": { "icon": "star", "iconUrl": "https://example.org/icon.svg", "title": "Feature", "description": "Details here" } },
+                { "id": "b_iconbox_icon", "type": "iconBox", "content": { "variant": "icon", "icon": "♥", "title": "Icon box", "description": "Short supporting description.", "level": "h4", "alignment": "left", "url": "/give", "openInNewTab": true } },
+                { "id": "b_iconbox_image", "type": "iconBox", "content": { "variant": "image", "iconUrl": "https://example.org/person.jpg", "alt": "Person", "title": "Pastor", "level": "h2", "alignment": "right", "imageWidth": "120px", "imageHeight": "160px", "objectFit": "contain", "cornerRadius": { "tl": "8", "tr": "8px", "br": "50%", "bl": "bad;value" }, "shadowSize": "lg", "border": true, "borderWidth": 99, "borderColor": "#1e3f66" } },
+                { "id": "b_iconbox_locked", "type": "iconBox", "content": { "variant": "image", "iconUrl": "https://example.org/p2.jpg", "lockAspectRatio": true, "imageWidth": "80px", "imageHeight": "999px", "shadowSize": "sm" } }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "row_media",
+          "layout": "3-col",
+          "style": { "backgroundType": "color", "backgroundColor": "#ffffff", "mobileStacking": "reverse", "justifyContent": "center", "verticalSpacing": "gap-2" },
+          "columns": [
+            {
+              "id": "col_media_1",
+              "width": "33.33%",
+              "blocks": [
+                { "id": "b_image", "type": "image", "content": { "url": "https://example.org/photo.jpg", "alt": "Photo", "caption": "Caption", "aspectRatio": "4:3", "focalPointX": 20, "focalPointY": 80, "width": "60%", "cornerRadius": { "tl": "12", "tr": "12", "br": "0", "bl": "0" }, "shadow": true }, "style": { "textAlign": "center" } },
+                { "id": "b_image_unlocked", "type": "image", "content": { "url": "https://example.org/tall.jpg", "lockAspectRatio": false, "height": 300, "focalPointAuto": true }, "style": { "textAlign": "right" } },
+                { "id": "b_image_empty", "type": "image", "content": { "url": "" } },
+                { "id": "b_image_unsafe", "type": "image", "content": { "url": "http://insecure.example.org/x.jpg" } }
+              ]
+            },
+            {
+              "id": "col_media_2",
+              "width": "33.33%",
+              "blocks": [
+                { "id": "b_video", "type": "video", "content": { "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "title": "Sermon", "cornerRadius": { "tl": "4", "tr": "4", "br": "4", "bl": "4" } }, "style": { "textAlign": "left" } },
+                { "id": "b_video_sized", "type": "video", "content": { "url": "https://youtu.be/dQw4w9WgXcQ", "lockAspectRatio": false, "height": 250, "width": "80%" } },
+                { "id": "b_video_bad", "type": "video", "content": { "url": "https://example.org/not-youtube" } },
+                { "id": "b_video_empty", "type": "video", "content": {} },
+                { "id": "b_map", "type": "googleMap", "content": { "embedUrl": "https://www.google.com/maps/embed?pb=abc", "height": 5000, "fullWidth": true } },
+                { "id": "b_map_bad", "type": "googleMap", "content": { "embedUrl": "https://evil.example.org/maps/embed?pb=abc" } }
+              ]
+            },
+            {
+              "id": "col_media_3",
+              "width": "33.34%",
+              "blocks": [
+                { "id": "b_gallery", "type": "gallery", "content": { "images": [{ "url": "https://example.org/g1.jpg", "alt": "One", "caption": "First" }, { "url": "javascript:alert(1)" }, null, { "url": "/g3.jpg" }], "columns": 4, "gutter": "lg", "rounded": false, "lightbox": true } },
+                { "id": "b_gallery_plain", "type": "gallery", "content": { "images": [{ "url": "/g4.jpg" }], "columns": 2, "gutter": "sm", "lightbox": false } },
+                { "id": "b_gallery_empty", "type": "gallery", "content": { "images": "not-an-array" } },
+                { "id": "b_carousel", "type": "carousel", "content": { "images": [{ "url": "/c1.jpg", "alt": "One" }, { "url": "/c2.jpg" }], "autoplay": false, "autoplaySpeedMs": 100, "showArrows": true, "showDots": true, "transition": "slide", "height": 9999, "rounded": false, "shadow": true } },
+                { "id": "b_carousel_fade", "type": "carousel", "content": { "images": [{ "url": "/c3.jpg" }], "transition": "fade" } }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "row_misc",
+          "layout": "1-col",
+          "columns": [
+            {
+              "id": "col_misc",
+              "blocks": [
+                { "id": "b_countdown", "type": "countdown", "content": { "targetDateTime": "2027-01-01T06:00:00.000Z", "label": "New Year in", "style": "boxed", "accentColor": "#1e3f66", "alignment": "left" } },
+                { "id": "b_countdown_inline", "type": "countdown", "content": { "targetDateTime": "2026-12-25T18:00:00.000Z", "style": "inline", "alignment": "right" } },
+                { "id": "b_countdown_past", "type": "countdown", "content": { "targetDateTime": "2020-01-01T00:00:00.000Z", "label": "Done" } },
+                { "id": "b_countdown_invalid", "type": "countdown", "content": { "targetDateTime": "not a date" } },
+                { "id": "b_cta", "type": "cta", "content": { "title": "Call to action", "subheading": "Come and see", "text": "Join us today and make a difference.", "buttonLabel": "Action", "buttonUrl": "/plan-your-visit", "backgroundStyle": "navy", "padding": "large" } },
+                { "id": "b_cta_light", "type": "cta", "content": { "title": "Light", "background": "light", "padding": "small", "buttonUrl": "javascript:void(0)" } },
+                { "id": "b_cta_accent", "type": "cta", "content": { "background": "accent" } },
+                { "id": "b_cta_image", "type": "cta", "content": { "title": "Image", "backgroundImage": "https://example.org/cta.jpg" } },
+                { "id": "b_divider", "type": "divider", "content": { "thickness": 1, "color": "slate-200", "spacing": "py-4" }, "style": { "backgroundColor": "#e7ab10" } },
+                { "id": "b_spacer", "type": "spacer", "content": { "heightDesktop": "h-8", "heightMobile": "h-4" } },
+                { "id": "b_spacer_height", "type": "spacer", "content": { "height": "64px" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

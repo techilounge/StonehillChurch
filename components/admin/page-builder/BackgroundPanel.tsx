@@ -6,7 +6,14 @@ import { SelectInput } from "@/components/forms/SelectInput";
 import { TextInput } from "@/components/forms/TextInput";
 import { MediaSelectorDialog } from "@/components/admin/media/MediaSelectorDialog";
 import { InspectorLabel } from "./InspectorLabel";
-import type { BackgroundType, SectionStyle } from "@/types/pageBuilder";
+import type {
+  BackgroundAttachment,
+  BackgroundPosition,
+  BackgroundRepeat,
+  BackgroundSize,
+  BackgroundType,
+  SectionStyle,
+} from "@/types/pageBuilder";
 
 interface BackgroundPanelProps {
   value: SectionStyle | undefined;
@@ -211,7 +218,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                   <InspectorLabel tooltip="Which part of the image stays anchored when the section is cropped on smaller screens.">Position</InspectorLabel>
                   <SelectInput
                     value={style.backgroundPosition ?? "center center"}
-                    onChange={(e) => update({ backgroundPosition: e.target.value as any })}
+                    onChange={(e) => update({ backgroundPosition: e.target.value as BackgroundPosition })}
                   >
                     {POSITIONS.map((p) => (
                       <option key={p} value={p}>{p}</option>
@@ -223,7 +230,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                   <InspectorLabel popover="How the image fills the section.\n\n• Cover — fills, crops overflow (most common)\n• Contain — fits entirely inside, may leave empty space\n• Auto — uses the image's natural size">Size</InspectorLabel>
                   <SelectInput
                     value={style.backgroundSize ?? "cover"}
-                    onChange={(e) => update({ backgroundSize: e.target.value as any })}
+                    onChange={(e) => update({ backgroundSize: e.target.value as BackgroundSize })}
                   >
                     <option value="cover">Cover</option>
                     <option value="contain">Contain</option>
@@ -235,7 +242,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                   <InspectorLabel tooltip="Tile the image when it doesn't fill the section. Usually No Repeat for photos.">Repeat</InspectorLabel>
                   <SelectInput
                     value={style.backgroundRepeat ?? "no-repeat"}
-                    onChange={(e) => update({ backgroundRepeat: e.target.value as any })}
+                    onChange={(e) => update({ backgroundRepeat: e.target.value as BackgroundRepeat })}
                   >
                     <option value="no-repeat">No Repeat</option>
                     <option value="repeat">Repeat</option>
@@ -248,7 +255,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                   <InspectorLabel tooltip="Fixed creates a parallax effect: the image stays anchored while the page scrolls past it. Disabled on most mobile browsers.">Attachment</InspectorLabel>
                   <SelectInput
                     value={style.backgroundAttachment ?? "scroll"}
-                    onChange={(e) => update({ backgroundAttachment: e.target.value as any })}
+                    onChange={(e) => update({ backgroundAttachment: e.target.value as BackgroundAttachment })}
                   >
                     <option value="scroll">Scroll</option>
                     <option value="fixed">Fixed (parallax)</option>

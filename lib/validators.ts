@@ -4,7 +4,13 @@ import {
   deriveAnnouncementSummary,
   slugifyAnnouncementTitle,
 } from "@/lib/announcements";
-import { isValidSafeUrl } from "@/lib/pageBuilderSafety";
+import {
+  CSS_HEX_COLOR_RE,
+  CSS_LENGTH_RE,
+  getUnsafeUrlsInDocument,
+  isValidSafeUrl,
+} from "@/lib/pageBuilderSafety";
+import type { BlockContentMap, BlockType, PageBlock, PageColumn } from "@/types/pageBuilder";
 
 /**
  * Plain-language default messages. These reach church visitors through public
@@ -685,17 +691,210 @@ export const blockStyleSchema = z.object({
   backgroundColor: z.string().max(40).optional(),
   fontSize: z.string().max(40).optional(),
   fontWeight: z.string().max(40).optional(),
+  fontFamily: z.string().max(40).optional(),
   alignItems: z.enum(["start", "center", "end", "stretch"]).optional(),
 });
 
-export const pageBlockSchema = z.object({
-  id: z.string().min(1).max(80),
-  type: blockTypeSchema,
-  content: z.any(),
-  style: blockStyleSchema.optional(),
-});
+// Block content. One schema per block type, mirroring types/pageBuilder.ts.
+// Objects are loose so fields written by other builder versions survive a
+// save. Values that end up in inline CSS must be a single length or a hex
+// color; link and image URLs are checked for the whole document below.
+const pbText = (max: number) => z.string().max(max).optional();
+const pbUrl = z.string().max(2000).optional();
+const pbBool = z.boolean().optional();
+const pbNumber = (min: number, max: number) => z.number().min(min).max(max).optional();
+const pbCssLength = z
+  .string()
+  .trim()
+  .regex(CSS_LENGTH_RE, "Use a single size such as 200px, 50% or 2rem.")
+  .optional();
+const pbCssColor = z.string().regex(CSS_HEX_COLOR_RE, "Use a hex color such as #e7ab10.").optional();
+const pbHeadingLevel = z.enum(["h1", "h2", "h3", "h4", "h5", "h6"]).optional();
+const pbAlignment = z.enum(["left", "center", "right", "justify"]).optional();
+const pbAlignmentLCR = z.enum(["left", "center", "right"]).optional();
+const pbCornerRadius = z
+  .looseObject({ tl: pbText(12), tr: pbText(12), br: pbText(12), bl: pbText(12) })
+  .optional();
+const pbResizableMedia = {
+  width: pbCssLength,
+  height: pbNumber(0, 10000),
+  lockAspectRatio: pbBool,
+  cornerRadius: pbCornerRadius,
+  cornerLinked: pbBool,
+};
+const pbImages = z
+  .array(z.looseObject({ url: z.string().max(2000), alt: pbText(300), caption: pbText(500) }))
+  .max(100)
+  .optional();
 
-export const pageColumnSchema = z.object({
+const blockContentSchemas = {
+  heading: z.looseObject({ text: pbText(500), level: pbHeadingLevel, alignment: pbAlignment, variant: pbText(40) }),
+  paragraph: z.looseObject({ text: pbText(20000), alignment: pbAlignment, maxWidth: pbText(40) }),
+  image: z.looseObject({
+    ...pbResizableMedia,
+    url: pbUrl,
+    alt: pbText(300),
+    caption: pbText(500),
+    alignment: pbAlignment,
+    widthStyle: pbText(40),
+    shadow: pbBool,
+    aspectRatio: pbText(20),
+    focalPointX: pbNumber(0, 100),
+    focalPointY: pbNumber(0, 100),
+    focalPointAuto: pbBool,
+  }),
+  button: z.looseObject({
+    label: pbText(120),
+    text: pbText(120),
+    url: pbUrl,
+    variant: z.enum(["primary", "secondary", "outline"]).optional(),
+    size: z.enum(["default", "sm", "lg", "icon", "md"]).optional(),
+    alignment: pbAlignment,
+    padding: z
+      .looseObject({ top: pbCssLength, right: pbCssLength, bottom: pbCssLength, left: pbCssLength })
+      .optional(),
+    paddingLinked: pbBool,
+    openInNewTab: pbBool,
+  }),
+  video: z.looseObject({ ...pbResizableMedia, url: pbUrl, title: pbText(200), thumbnailFirst: pbBool }),
+  divider: z.looseObject({
+    thickness: z.union([z.number().min(0).max(100), z.string().trim().regex(CSS_LENGTH_RE)]).optional(),
+    color: pbText(40),
+    spacing: pbText(40),
+    style: z.enum(["solid", "dashed", "dotted"]).optional(),
+  }),
+  spacer: z.looseObject({ height: pbCssLength, heightDesktop: pbText(20), heightMobile: pbText(20) }),
+  card: z.looseObject({
+    title: pbText(200),
+    subtitle: pbText(200),
+    description: pbText(5000),
+    text: pbText(5000),
+    imageUrl: pbUrl,
+    imageAlt: pbText(300),
+    buttonLabel: pbText(120),
+    buttonText: pbText(120),
+    buttonUrl: pbUrl,
+    buttonVariant: z.enum(["default", "primary", "secondary", "outline", "ghost", "link", "destructive"]).optional(),
+  }),
+  iconText: z.looseObject({
+    alignment: pbAlignment,
+    icon: pbText(40),
+    iconUrl: pbUrl,
+    title: pbText(200),
+    description: pbText(2000),
+    text: pbText(2000),
+  }),
+  iconBox: z.looseObject({
+    variant: z.enum(["icon", "image"]).optional(),
+    icon: pbText(40),
+    iconUrl: pbUrl,
+    alt: pbText(300),
+    title: pbText(200),
+    description: pbText(2000),
+    level: pbHeadingLevel,
+    url: pbUrl,
+    openInNewTab: pbBool,
+    alignment: pbAlignmentLCR,
+    imageWidth: pbCssLength,
+    imageHeight: pbCssLength,
+    lockAspectRatio: pbBool,
+    objectFit: z.enum(["cover", "contain", "fill"]).optional(),
+    cornerRadius: pbCornerRadius,
+    cornerLinked: pbBool,
+    shadowSize: z.enum(["none", "sm", "md", "lg"]).optional(),
+    border: pbBool,
+    borderWidth: z.union([z.number(), z.string().max(10)]).optional(),
+    borderColor: pbCssColor,
+  }),
+  googleMap: z.looseObject({ embedUrl: pbUrl, height: pbNumber(0, 5000), fullWidth: pbBool }),
+  gallery: z.looseObject({
+    images: pbImages,
+    columns: z.number().int().min(1).max(6).optional(),
+    gutter: z.enum(["sm", "md", "lg"]).optional(),
+    rounded: pbBool,
+    lightbox: pbBool,
+  }),
+  carousel: z.looseObject({
+    images: pbImages,
+    autoplay: pbBool,
+    autoplaySpeedMs: pbNumber(0, 60000),
+    showArrows: pbBool,
+    showDots: pbBool,
+    transition: z.enum(["slide", "fade"]).optional(),
+    height: pbNumber(0, 5000),
+    rounded: pbBool,
+    shadow: pbBool,
+  }),
+  countdown: z.looseObject({
+    targetDateTime: pbText(40),
+    label: pbText(200),
+    style: z.enum(["boxed", "inline"]).optional(),
+    accentColor: pbCssColor,
+    alignment: pbAlignmentLCR,
+  }),
+  cta: z.looseObject({
+    title: pbText(200),
+    subheading: pbText(200),
+    text: pbText(2000),
+    buttonLabel: pbText(120),
+    buttonText: pbText(120),
+    buttonUrl: pbUrl,
+    background: pbText(20),
+    backgroundStyle: pbText(20),
+    backgroundImage: pbUrl,
+    padding: z.enum(["small", "medium", "large"]).optional(),
+  }),
+  html: z.looseObject({ html: pbText(50000) }),
+  row: z.looseObject({
+    get columns() {
+      return z.array(pageColumnSchema).max(12).optional();
+    },
+    responsive: z
+      .looseObject({
+        desktop: z.enum(["horizontal", "stacked"]).optional(),
+        tablet: z.enum(["horizontal", "stacked", "auto"]).optional(),
+        mobile: z.enum(["horizontal", "stacked"]).optional(),
+      })
+      .optional(),
+  }),
+};
+
+// Compile-time check: every schema produces content its TypeScript type accepts.
+const blockContentSchemasMatchTypes: { [T in BlockType]: z.ZodType<BlockContentMap[T]> } = blockContentSchemas;
+void blockContentSchemasMatchTypes;
+
+const blockOf = <T extends BlockType>(type: T) =>
+  z.object({
+    id: z.string().min(1).max(80),
+    type: z.literal(type),
+    content: blockContentSchemas[type],
+    style: blockStyleSchema.optional(),
+  });
+
+/** One block; `type` selects the content schema. Row blocks nest columns. */
+export const pageBlockSchema: z.ZodType<PageBlock> = z.lazy(() =>
+  z.discriminatedUnion("type", [
+    blockOf("heading"),
+    blockOf("paragraph"),
+    blockOf("image"),
+    blockOf("button"),
+    blockOf("video"),
+    blockOf("divider"),
+    blockOf("spacer"),
+    blockOf("card"),
+    blockOf("iconText"),
+    blockOf("iconBox"),
+    blockOf("googleMap"),
+    blockOf("gallery"),
+    blockOf("carousel"),
+    blockOf("countdown"),
+    blockOf("cta"),
+    blockOf("html"),
+    blockOf("row"),
+  ]),
+);
+
+export const pageColumnSchema: z.ZodType<PageColumn> = z.object({
   id: z.string().min(1).max(80),
   blocks: z.array(pageBlockSchema),
   width: z.string().max(40).optional(),
@@ -780,10 +979,22 @@ export const patternTemplateSchema = z.object({
   sections: z.array(pageBuilderSectionSchema),
 });
 
-export const pageBuilderDocumentSchema = z.object({
-  version: z.literal("1.0"),
-  sections: z.array(pageBuilderSectionSchema),
-});
+export const pageBuilderDocumentSchema = z
+  .object({
+    version: z.literal("1.0"),
+    sections: z.array(pageBuilderSectionSchema),
+  })
+  .superRefine((doc, ctx) => {
+    // Same check the editor runs before saving; repeated here so a direct
+    // request cannot store a link or image the public page would refuse.
+    for (const problem of getUnsafeUrlsInDocument(doc.sections)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["sections"],
+        message: `Use a full https:// link, a page path starting with /, mailto: or tel: (${problem}).`,
+      });
+    }
+  });
 
 // ministries
 export const ministrySchema = z.object({

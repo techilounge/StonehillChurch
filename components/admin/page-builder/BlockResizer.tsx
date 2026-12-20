@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { PageBlock, PageBuilderSection } from "@/types/pageBuilder";
+import type { ImageContent, PageBlock, VideoContent } from "@/types/pageBuilder";
 import { usePageBuilder } from "./PageBuilderContext";
 
 const MIN_SIZE_PX = 150;
@@ -155,7 +155,8 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
     };
   }, []);
 
-  const content = block.content || {};
+  // Only image and video blocks get resize handles.
+  const content: ImageContent | VideoContent = block.type === "image" || block.type === "video" ? block.content : {};
   const locked = content.lockAspectRatio !== false; // default: aspect ratio locked
 
   const startResize = (e: React.MouseEvent, dir: "e" | "s" | "se") => {
@@ -267,7 +268,7 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
 
         cleanup();
 
-        const updatedColumns = columns.map((col: any, idx: number) => {
+        const updatedColumns = columns.map((col, idx) => {
           if (idx === leftIndex) return { ...col, width: `${leftWidthPct.toFixed(2)}%` };
           if (idx === rightIndex) return { ...col, width: `${rightWidthPct.toFixed(2)}%` };
           const colWidth = col.width || (100 / numCols) + "%";
@@ -277,7 +278,7 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
         handleUpdateSection(sectionId, { columns: updatedColumns });
 
         // Force clear width so block inherits column width. Preserve height if changed.
-        const nextContent: Record<string, unknown> = { ...content, width: undefined };
+        const nextContent: ImageContent | VideoContent = { ...content, width: undefined };
         if (locked) {
           nextContent.height = undefined; // Auto scales via CSS aspect ratio
         } else if (heightChanged) {
@@ -365,7 +366,7 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
         cleanup();
 
         const widthPct = clamp((finalW / columnWidth) * 100, 5, 100);
-        const nextContent: Record<string, unknown> = { ...content, width: `${widthPct.toFixed(2)}%` };
+        const nextContent: ImageContent | VideoContent = { ...content, width: `${widthPct.toFixed(2)}%` };
         
         // If locked, we don't store height. CSS scales it automatically.
         // If unlocked and height changed, we store height.
