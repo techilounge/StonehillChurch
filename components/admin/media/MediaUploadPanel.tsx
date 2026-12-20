@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { errorMessage as messageOf } from "@/lib/utils";
 import { UploadCloud, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
@@ -116,10 +117,10 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
         setStatus((prev) => (prev === "success" ? "idle" : prev));
       }, 3000);
       
-    } catch (error: any) {
+    } catch (error) {
       console.error("Upload error:", error);
       setStatus("error");
-      setErrorMessage(error.message || "Network error. Please try again.");
+      setErrorMessage(messageOf(error, "Network error. Please try again."));
     }
   };
 

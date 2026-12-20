@@ -12,10 +12,9 @@ const eslintConfig = defineConfig([
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
-      // Existing `any` debt is concentrated in the page builder and is being
-      // paid down incrementally (BACKLOG QA-004). Keep it visible as a warning
-      // so new code is flagged without blocking CI on legacy code.
-      "@typescript-eslint/no-explicit-any": "warn",
+      // The codebase has no `any` (QA-004, 2026-12-19). Use `unknown` and
+      // narrow, or a real type; see types/pageBuilder.ts for block content.
+      "@typescript-eslint/no-explicit-any": "error",
       // Purely stylistic: React escapes text content, so apostrophes and
       // quotes in JSX text are safe.
       "react/no-unescaped-entities": "off",

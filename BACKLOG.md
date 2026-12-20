@@ -34,7 +34,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 - [x] **QA-003:** Add media-validation, page-builder migration, and end-to-end smoke coverage.
 - [x] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
-- [ ] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
+- [x] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [ ] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
 - [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
@@ -44,6 +44,9 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [ ] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
 - [ ] **UI-002:** Improve admin empty and filtered-no-results states.
 - [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
+- [ ] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
+- [ ] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
+- [ ] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 
 ### Optional maintenance
 
@@ -111,8 +114,8 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### QA-004 — Strengthen page-builder types and compatibility tests
 
-- **Status:** Open
-- **Evidence:** ESLint reports ~120 `no-explicit-any` warnings, concentrated in `components/admin/page-builder/` and `lib/pageBuilderSafety.ts`. `PageBlock.content` is untyped.
+- **Status:** Done 2026-12-19 — `PageBlock` is a union keyed by block type (`types/pageBuilder.ts`), one normalization/migration module (`lib/pageBuilderDocument.ts`), a save schema per block type, render snapshots for legacy, current, nested-row, responsive and both published documents. No `any` remains; `no-explicit-any` is an error.
+- **Evidence:** ESLint reported 121 `no-explicit-any` warnings, concentrated in `components/admin/page-builder/` and `lib/pageBuilderSafety.ts`. `PageBlock.content` was untyped, and the save schema accepted any content, including blocks nested in row blocks.
 - **Resolution:** Discriminated union keyed by block type, centralized normalization/migration, fixtures for legacy, current, nested-row and responsive documents. Once the count is near zero, raise `no-explicit-any` back to an error.
 
 ### QA-005 — Implement audit logging (currently dead code)
@@ -161,10 +164,29 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 - **Status:** Open
 - **Acceptance:** Empty and no-results states distinguish a new module from a filtered search and offer the next action when permitted.
 
+### CMS-002 — Block style presets do nothing on the public page
+
+- **Status:** Open (found during QA-004)
+- **Evidence:** `PageBuilderRenderer` puts block `style.padding`, `margin`, `fontSize` and `fontWeight` (Tailwind class names such as `text-4xl`) into inline CSS, e.g. `font-size:text-4xl`, which browsers ignore. The inspector does not offer these settings; only pattern templates set them, so no published page uses them today.
+- **Resolution:** Apply them as class names (they pass the approved-preset list), or drop them from the patterns. Either changes how pattern-based pages look, so compare before and after.
+
+### A11Y-002 — Page-builder buttons below touch-target size
+
+- **Status:** Open (found during QA-004)
+- **Evidence:** Button blocks pass `size="md"`, which is not a Button size, so no size class (and no `min-h-[44px]`) is applied. Buttons are about 36px tall. The renderer now passes `null` to keep today's look.
+- **Resolution:** Use the default size so buttons are at least 44px tall; check the pastors-corner page, which has a button.
+
+### UI-003 — Default icon shows the word "star"
+
+- **Status:** Open (found during QA-004)
+- **Evidence:** New icon-text and icon-box blocks start with `icon: "star"`, and the icon field is rendered as text, so the page shows "star".
+- **Resolution:** Default to an emoji or leave it empty, and say in the inspector that the field takes an emoji.
+
 ## Completed
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| QA-004 typed page-builder blocks, central normalization, save schema per block type, CSS value guards; no `any` left and the lint rule is an error | 2026-12-19 | branch `refactor/page-builder-types` | 872 tests pass in Central, UTC and Tokyo; render snapshots of 7 fixtures and 12 patterns unchanged by the refactor; editor check on a production build (all 17 block types added, saved, reopened, published, viewed; test page deleted) |
 | EVT-001 event times in church time; CMS-001 editor publishing, image crop persistence, all-day/TBA events, optional SEO, CTA links | 2026-12-19 | branch `fix/events-publishing-media` | 783 tests pass in Central, UTC and Tokyo; editor acceptance run (38 checks) on a UTC build; test items deleted |
 | Signed-in console check: fixed redirect loop on pages a role cannot open, React hydration errors on six admin lists, UTC times in admin views | 2026-12-19 | branch `fix/console-permission-redirects` | Signed in as an editor: all 26 console pages and 4 item pages load with no errors, also with the server in UTC; 37 new tests fail on the old code |
 | QA-006 Admin session convention, `(console)` route group, dead permissions removed | 2026-12-19 | branch `refactor/admin-session-permissions` | 639 tests pass; built app: forged cookie redirected on all console pages, CSP nonce on login/invite/reset |

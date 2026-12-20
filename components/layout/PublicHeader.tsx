@@ -23,7 +23,7 @@ function menuItemToNavItem(item: MenuItem): NavItem {
 const defaultNavigation: NavItem[] = DEFAULT_HEADER_MENU.map(menuItemToNavItem);
 
 export interface PublicHeaderProps {
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
   headerMenu?: MenuItem[];
 }
 

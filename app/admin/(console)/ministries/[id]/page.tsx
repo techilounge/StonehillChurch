@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCmsDocument } from "@/lib/data/adminCms";
 import { PageBuilderShell } from "@/components/admin/page-builder/PageBuilderShell";
 import { getSpacingTokens } from "@/lib/data/siteSettings";
+import type { Ministry } from "@/types/content";
 
 export const metadata = {
   title: "Edit ministries | Admin",
@@ -16,9 +17,9 @@ export default async function MinistriesEditPage({ params }: { params: Promise<{
 
   const canPublish = hasPermission(session, "content:publish");
 
-  let initialData: any = null;
+  let initialData: (Ministry & { id?: string }) | null = null;
   if (!isNew) {
-    initialData = await getCmsDocument("ministries", id, session);
+    initialData = (await getCmsDocument("ministries", id, session)) as (Ministry & { id: string }) | null;
     if (!initialData) {
       redirect("/admin/ministries");
     }

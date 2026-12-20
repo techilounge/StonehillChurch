@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   try {
     const usages = await findMediaUsagesByIds(ids);
     return NextResponse.json({ ok: true, data: { usages } });
-  } catch (error: any) {
+  } catch (error) {
     console.error("[POST /api/admin/media/usage] failed:", error);
     return NextResponse.json(
       { ok: false, error: { message: "Failed to check media usage." } },

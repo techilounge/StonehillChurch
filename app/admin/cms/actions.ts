@@ -19,7 +19,7 @@ export type CmsActionResponse<T = CmsDocument> =
   | { ok: true; data: T }
   | { ok: false; error: { message: string; code?: string; fieldErrors?: Record<string, string[]> } };
 
-function handleCmsError(error: unknown): CmsActionResponse<any> {
+function handleCmsError(error: unknown): CmsActionResponse<never> {
   if (error instanceof CmsAdminError) {
     return {
       ok: false,
@@ -133,7 +133,7 @@ export async function createDocumentAction(
       return { ok: false, error: { message: auth.message } };
     }
 
-    const payload = input as Record<string, any>;
+    const payload = { ...(input as Record<string, unknown>) };
     if (module === "pages" && !payload.sections) {
       payload.sections = []; // Stub missing sections array
     }

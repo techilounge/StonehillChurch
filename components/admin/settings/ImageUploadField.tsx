@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { errorMessage } from "@/lib/utils";
 import Image from "next/image";
 import { UploadCloud, XCircle, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/shared/Button";
@@ -34,7 +35,7 @@ export function ImageUploadField({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!ACCEPTED_TYPES.includes(file.type as any)) {
+    if (!(ACCEPTED_TYPES as readonly string[]).includes(file.type)) {
       setError("Only JPG, JPEG, PNG, and WEBP images are supported.");
       return;
     }
@@ -69,9 +70,9 @@ export function ImageUploadField({
       } else {
         throw new Error("Failed to retrieve image URL.");
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Upload error:", err);
-      setError(err.message || "Network error. Please try again.");
+      setError(errorMessage(err, "Network error. Please try again."));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {

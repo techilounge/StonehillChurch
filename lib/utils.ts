@@ -19,3 +19,8 @@ export function formatDate(value: string | Date) {
     year: "numeric",
   }).format(new Date(value));
 }
+
+/** The message of a thrown Error, or the fallback for anything else (or an empty message). */
+export function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { errorMessage } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Globe, AlertCircle, Image as ImageIcon, Upload, Loader2, EyeOff, ExternalLink } from "lucide-react";
 import { Button } from "@/components/shared/Button";
@@ -37,13 +38,24 @@ interface CmsModuleFormProps {
   dynamicOptions?: Record<string, { label: string; value: string }[]>;
 }
 
+// Form values are untyped: the fields come from CmsConfig. These read one
+// value in the shape its input needs.
+function asText(value: unknown): string {
+  if (typeof value === "string") return value;
+  return typeof value === "number" ? String(value) : "";
+}
+
+function asNumber(value: unknown): number | undefined {
+  return typeof value === "number" ? value : undefined;
+}
+
 export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions }: CmsModuleFormProps) {
   const router = useRouter();
   const config = CMS_CONFIG[module];
   const isNew = !initialData;
   const slugManuallyEdited = React.useRef(!isNew);
 
-  const [formData, setFormData] = React.useState<Record<string, any>>(() => {
+  const [formData, setFormData] = React.useState<Record<string, unknown>>(() => {
     if (initialData) {
       if (module === "announcements") {
         const normalized = normalizeAnnouncement(initialData);
@@ -63,7 +75,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
     // Seed the new-doc form with the per-field defaults declared in
     // CmsConfig. This is how a new popup lands pre-configured with sane
     // animation/backdrop/size values that the user can still override.
-    const seeded: Record<string, any> = {};
+    const seeded: Record<string, unknown> = {};
     for (const field of config.fields) {
       if (field.defaultValue !== undefined) {
         seeded[field.name] = field.defaultValue;
@@ -101,7 +113,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
 
   const routePath = module.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
 
-  const handleFieldChange = (name: string, value: any) => {
+  const handleFieldChange = (name: string, value: unknown) => {
     if (module === "announcements" && isNew && name === "slug") {
       slugManuallyEdited.current = true;
     }
@@ -198,8 +210,8 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
           }
         }
       }
-    } catch (err: any) {
-      setServerError(err.message || "An unexpected error occurred.");
+    } catch (err) {
+      setServerError(errorMessage(err, "An unexpected error occurred."));
     } finally {
       setIsSubmitting(false);
     }
@@ -217,8 +229,8 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
       } else {
         setServerError(response.error.message || "Could not unpublish.");
       }
-    } catch (err: any) {
-      setServerError(err.message || "An unexpected error occurred.");
+    } catch (err) {
+      setServerError(errorMessage(err, "An unexpected error occurred."));
     } finally {
       setIsSubmitting(false);
     }
@@ -367,7 +379,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                     <TextInput
                       id={fieldInputId}
                       type={field.type === "email" ? "email" : field.type === "url" ? "url" : "text"}
-                      value={value || ""}
+                      value={asText(value)}
                       onChange={(e) => handleFieldChange(field.name, e.target.value)}
                       placeholder={field.placeholder}
                       required={field.required}
@@ -382,7 +394,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                   <>
                     <TextArea
                       id={fieldInputId}
-                      value={value || ""}
+                      value={asText(value)}
                       onChange={(e) => handleFieldChange(field.name, e.target.value)}
                       placeholder={field.placeholder}
                       required={field.required}
@@ -393,7 +405,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                       maxLength={field.name === "summary" ? 300 : field.name === "seoDescription" ? 160 : undefined}
                     />
                     {field.name === "seoDescription" && (() => {
-                      const text = value || "";
+                      const text = asText(value);
                       const length = text.length;
                       const limit = 160;
                       const remaining = limit - length;
@@ -420,7 +432,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                     <TextInput
                       id={fieldInputId}
                       type="number"
-                      value={value ?? ""}
+                      value={typeof value === "number" ? value : asText(value)}
                       onChange={(e) => handleFieldChange(field.name, e.target.value === "" ? null : Number(e.target.value))}
                       required={field.required}
                       hasError={hasError}
@@ -445,7 +457,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                   <>
                     <SelectInput
                       id={fieldInputId}
-                      value={value || ""}
+                      value={asText(value)}
                       onChange={(e) => handleFieldChange(field.name, e.target.value)}
                       required={field.required}
                       hasError={hasError}
@@ -470,8 +482,8 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                       value={
                         value
                           ? field.type === "date" || isUntimedEvent
-                            ? isoToChurchDateInput(value)
-                            : isoToChurchDatetimeLocal(value)
+                            ? isoToChurchDateInput(asText(value))
+                            : isoToChurchDatetimeLocal(asText(value))
                           : ""
                       }
                       onChange={(e) => {
@@ -525,7 +537,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                     <TextInput
                       id={fieldInputId}
                       type="url"
-                      value={value || ""}
+                      value={asText(value)}
                       onChange={(e) => handleFieldChange(field.name, e.target.value)}
                       placeholder="https://youtu.be/... or https://vimeo.com/..."
                       required={field.required}
@@ -574,14 +586,14 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                     {value ? (
                       <>
                         <div className="relative w-full max-w-sm aspect-video rounded-lg overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
-                          {isImageUrl(value) ? (
-                            <Image src={value} alt="Selected media" fill className="object-contain" />
+                          {isImageUrl(asText(value)) ? (
+                            <Image src={asText(value)} alt="Selected media" fill className="object-contain" />
                           ) : (
                             <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-50/50 text-center break-all text-xs font-medium text-slate-900">
                               <span className="mb-2 p-2 bg-white rounded-full shadow-sm">
                                 📄 Document
                               </span>
-                              {value.split('/').pop()}
+                              {asText(value).split('/').pop()}
                             </div>
                           )}
                           <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -596,14 +608,14 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                           </div>
                         </div>
                         
-                        {isImageUrl(value) && (
+                        {isImageUrl(asText(value)) && (
                           <div className="mt-2">
                             <FocalPointPicker
-                              imageUrl={value}
-                              focalPointX={formData.focalPointX}
-                              focalPointY={formData.focalPointY}
-                              focalPointAuto={formData.focalPointAuto}
-                              aspectRatio={formData.aspectRatio}
+                              imageUrl={asText(value)}
+                              focalPointX={asNumber(formData.focalPointX)}
+                              focalPointY={asNumber(formData.focalPointY)}
+                              focalPointAuto={typeof formData.focalPointAuto === "boolean" ? formData.focalPointAuto : undefined}
+                              aspectRatio={asText(formData.aspectRatio) || undefined}
                               defaultAspectRatio={
                                 module === "homepageSlides" ? "16:9" :
                                 module === "leaders" ? "1:1" :
