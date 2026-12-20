@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Copy, Check, ExternalLink, Trash2 } from "lucide-react";
+import { Copy, Check, ExternalLink, Trash2, ImageIcon } from "lucide-react";
+import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { Button } from "@/components/shared/Button";
 import type { Serialized } from "@/lib/data/utils";
 import type { MediaAsset } from "@/types/media";
@@ -38,10 +39,11 @@ export function MediaGrid({
 
   if (assets.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-        <h3 className="text-lg font-medium text-slate-900 mb-2">No media found</h3>
-        <p className="text-slate-900/60">Upload some images to see them here.</p>
-      </div>
+      <AdminEmptyState
+        icon={ImageIcon}
+        title="No media yet"
+        description="Upload images above. You can then use them on pages, events, announcements and homepage slides."
+      />
     );
   }
 

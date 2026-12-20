@@ -44,7 +44,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 - [x] **A11Y-001:** Complete admin skip navigation and desktop About-menu keyboard behavior.
 - [x] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
-- [ ] **UI-002:** Improve admin empty and filtered-no-results states.
+- [x] **UI-002:** Improve admin empty and filtered-no-results states.
 - [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
 - [ ] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
 - [ ] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
@@ -190,7 +190,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### UI-002 — Improve empty states in admin data views
 
-- **Status:** Open
+- **Status:** Done 2026-12-20. One `AdminEmptyState` component. CMS lists (all 10 modules): an empty module says "No sermons yet", explains where items appear on the site (`emptyHint` in `CmsConfig`), hides the search box, and offers "New …" only with create permission; a search with no matches says "No sermons match “…”" with a Clear search button (also Escape) that refocuses the box, and a screen-reader status announces the count. Form submissions: "No submissions match these filters" with Clear filters (which also resets the inputs) versus "No form submissions yet"; the filter labels are now tied to their inputs. Media: "No media yet", and nothing misleading when loading failed. Also fixed: "New …" was a button inside a link (invalid nesting). Removed the unused `DataTable`.
 - **Acceptance:** Empty and no-results states distinguish a new module from a filtered search and offer the next action when permitted.
 
 ### CMS-002 — Block style presets do nothing on the public page
@@ -215,6 +215,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| UI-002 admin empty and no-results states | 2026-12-20 | branch `ui/admin-empty-states` | `tests/admin-ui/empty-states.test.tsx` (empty with/without create permission, no-match, Clear search, Escape, count announcement); signed-in check on a production build 48/48 (no-match, count, Clear search and focus on all 10 CMS lists against live data; forms filter message, label, Clear filters; media); admin check 30/30, smoke 12/12 |
 | PERF-001 carousel media loads current slide, then the next | 2026-12-20 | branch `perf/carousel-lazy-media` | `tests/perf/slide-media.test.tsx`; fixture snapshots show later slides deferred; browser check on a production build 17/17 (hero: 2 of 4 images at load, every slide loaded before it fades in through a full autoplay loop, hover fetches the previous slide, no layout shift; /about: one preload, Next always shows a loaded image; reduced motion: no transitions, hero still works); production baseline failed 5 of these; admin check 30/30, smoke 12/12 |
 | A11Y-001 admin skip link and keyboard-operable header submenus | 2026-12-19 | branch `a11y/skip-nav-about-menu` | `tests/a11y/desktop-nav.test.tsx` (markup); keyboard check on a production build 30/30 (About menu: Tab order, Enter, arrows with wrap, Home/End, Escape returns focus, Tab-away closes, hover and click; admin: skip link first, visible, moves focus to main, `aria-current`); admin check 30/30, smoke 12/12 |
 | PERF-002 public site cached again (ISR) | 2026-12-19 | branch `perf/slug-caching` | Build: all public pages static/ISR except `/live`; local `next start`: repeat visits `x-nextjs-cache: HIT`; disposable page and event: published, cached, edit visible on next visit, archive/unpublish gives 404 at once; regeneration after flush has no errors; smoke 12/12; guard test fails on the old code (4 dead patterns + noStore) |

@@ -55,6 +55,8 @@ export interface CmsUIConfig {
   title: string;
   singular: string;
   description: string;
+  /** Shown when the module has no items: where they appear on the public site. */
+  emptyHint: string;
   fields: FieldConfig[];
 }
 
@@ -64,6 +66,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Homepage Slides",
     singular: "Slide",
     description: "Manage the hero banner slides on the public homepage.",
+    emptyHint: "Slides rotate in the banner at the top of the homepage. Until there is one, the homepage shows a plain welcome banner.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, tooltip: "Large heading shown over the slide." },
       { name: "subtitle", label: "Subtitle", type: "textarea", required: false, hiddenOnList: true, tooltip: "Smaller handwritten-style text shown above the title." },
@@ -93,6 +96,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Sermons",
     singular: "Sermon",
     description: "Manage past and upcoming sermons and their YouTube links.",
+    emptyHint: "Published sermons are listed on the Sermons page, and the latest one is featured on the homepage.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
       { name: "slug", label: "URL Slug", type: "slug", required: true, tooltip: "URL path on the public site, e.g. /sermons/your-slug." },
@@ -115,6 +119,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Events",
     singular: "Event",
     description: "Manage upcoming church events and registrations.",
+    emptyHint: "Published events appear on the Events page and the church calendar, and upcoming ones on the homepage.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
       { name: "slug", label: "URL Slug", type: "slug", required: true },
@@ -186,6 +191,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Ministries",
     singular: "Ministry",
     description: "Manage church ministries and small groups.",
+    emptyHint: "Published ministries are listed on the Ministries page, each with its own page.",
     fields: [
       { name: "name", label: "Ministry Name", type: "text", required: true },
       { name: "slug", label: "URL Slug", type: "slug", required: true, tooltip: "URL path on the public site, e.g. /ministries/your-slug." },
@@ -217,6 +223,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Leaders",
     singular: "Leader",
     description: "Manage church leadership staff.",
+    emptyHint: "Leaders are shown on the Our Leaders page and the homepage, grouped by Leader Category.",
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
       { name: "title", label: "Job Title", type: "text", required: true },
@@ -246,6 +253,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Leader Categories",
     singular: "Leader Category",
     description: "Group leaders into categories (e.g. Pastors, Elders) and order them on the public page.",
+    emptyHint: "Categories such as Pastors or Elders group and order leaders on the Our Leaders page.",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, tooltip: "Heading shown above this group on the public Leaders page." },
       { name: "sortOrder", label: "Sort Order", type: "number", required: true, tooltip: "Lower numbers appear first on the public page." },
@@ -256,6 +264,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Announcements",
     singular: "Announcement",
     description: "Manage site-wide announcements and alerts.",
+    emptyHint: "Announcements can appear on the Announcements page, in the alert bar across the site, and on the homepage.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, section: "Basic Content" },
       { name: "slug", label: "URL Slug", type: "slug", required: true, section: "Basic Content", description: "Public URL: /announcements/your-slug. Suggested automatically from the title and editable before saving.", tooltip: "Lowercase letters, numbers, and hyphens only." },
@@ -306,6 +315,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Resources",
     singular: "Resource",
     description: "Manage downloadable files, forms, and external links.",
+    emptyHint: "Published resources are listed on the Resources page for visitors to open or download.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
       { name: "slug", label: "URL Slug", type: "slug", required: true, tooltip: "URL path on the public site, e.g. /resources/your-slug." },
@@ -327,6 +337,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Pages",
     singular: "Page",
     description: "Manage generic content pages.",
+    emptyHint: "Pages are built with the page builder and each gets its own address on the site.",
     fields: [
       { name: "title", label: "Page Title", type: "text", required: true },
       { name: "slug", label: "URL Slug", type: "slug", required: true },
@@ -340,6 +351,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     title: "Popups",
     singular: "Popup",
     description: "Site-wide popup modules (image or video) with scheduling and animation.",
+    emptyHint: "A popup shows an image or video to visitors across the site during the dates you schedule.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, description: "Internal label only; shown in lists, not on the public site." },
       { name: "mediaType", label: "Media Type", type: "select", required: true, defaultValue: "image", options: [

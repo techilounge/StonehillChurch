@@ -6,6 +6,9 @@ import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { listFormSubmissions } from "@/lib/data/formSubmissions";
 import { formTypeSchema, formSubmissionStatusSchema } from "@/lib/validators";
 import { AdminFormsFilter } from "@/components/admin/forms/AdminFormsFilter";
+import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
+import { Button } from "@/components/shared/Button";
+import { Inbox, SearchX } from "lucide-react";
 import type { FormSubmissionStatus } from "@/types/shared";
 
 export const dynamic = "force-dynamic";
@@ -93,15 +96,38 @@ export default async function AdminFormsPage({ searchParams }: PageParams) {
     });
   }
 
+  const isFiltered = !!(filterFormType || filterStatus || search?.trim());
+
   return (
     <AdminPageShell
       title="Form Submissions"
       description="Review and manage submissions from public forms."
     >
       <Suspense fallback={<div className="h-20 bg-slate-50 animate-pulse rounded-2xl mb-6 border border-slate-200" />}>
-        <AdminFormsFilter />
+        {/* Keyed by the query so "Clear filters" also resets the inputs. */}
+        <AdminFormsFilter key={JSON.stringify([filterFormType, filterStatus, search ?? ""])} />
       </Suspense>
 
+      {submissions.length === 0 ? (
+        isFiltered ? (
+          <AdminEmptyState
+            icon={SearchX}
+            title="No submissions match these filters"
+            description="Try another search, form type or status."
+            action={
+              <Button asChild variant="outline">
+                <Link href="/admin/forms">Clear filters</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <AdminEmptyState
+            icon={Inbox}
+            title="No form submissions yet"
+            description="Messages sent through the website's forms (contact, prayer requests, volunteering, visit plans and more) appear here."
+          />
+        )
+      ) : (
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -116,14 +142,7 @@ export default async function AdminFormsPage({ searchParams }: PageParams) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/50">
-              {submissions.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-900/65">
-                    No form submissions found.
-                  </td>
-                </tr>
-              ) : (
-                submissions.map((submission) => (
+              {submissions.map((submission) => (
                   <tr key={submission.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-slate-900/80">
                       {formatSubmissionDate(submission.createdAt)}
@@ -154,12 +173,12 @@ export default async function AdminFormsPage({ searchParams }: PageParams) {
                       </Link>
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
       </div>
+      )}
     </AdminPageShell>
   );
 }
