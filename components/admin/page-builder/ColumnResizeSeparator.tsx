@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { usePageBuilder } from "./PageBuilderContext";
+import type { PageColumn } from "@/types/pageBuilder";
 
 export function ColumnResizeSeparator({
   sectionId,
@@ -17,7 +18,7 @@ export function ColumnResizeSeparator({
   rowId?: string;
   leftIndex: number;
   rightIndex: number;
-  columns: any[];
+  columns: PageColumn[];
 }) {
   const { handleUpdateSection, handleUpdateRow, canModifyLayout } = usePageBuilder();
   const separatorRef = useRef<HTMLDivElement>(null);

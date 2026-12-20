@@ -1,21 +1,207 @@
-export type BlockType =
-  | "heading"
-  | "paragraph"
-  | "image"
-  | "button"
-  | "video"
-  | "divider"
-  | "spacer"
-  | "card"
-  | "iconText"
-  | "iconBox"
-  | "googleMap"
-  | "gallery"
-  | "carousel"
-  | "countdown"
-  | "cta"
-  | "html"
-  | "row";
+/*
+ * Page-builder document types. A stored document is sections → rows → columns
+ * → blocks. Each block's `content` shape depends on its `type`, so PageBlock
+ * is a union keyed by `type`: narrowing on `block.type` gives the matching
+ * content fields.
+ *
+ * Content fields are optional because documents saved by older versions of the
+ * builder omit fields that were added later; renderers supply the defaults.
+ * Fields marked "legacy" are only read, never written, by the current editor.
+ * `normalizePageBuilderDocument` (lib/pageBuilderDocument.ts) guarantees the
+ * structure (arrays, ids, a content object per block) before rendering.
+ */
+
+import type { ButtonVariantProps } from "@/lib/buttonVariants";
+
+type ButtonVariant = NonNullable<ButtonVariantProps["variant"]>;
+type ButtonSize = NonNullable<ButtonVariantProps["size"]>;
+
+export type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+export type ContentAlignment = "left" | "center" | "right" | "justify";
+
+/** Per-corner radius values as typed in the inspector ("8", "8px", "50%"). */
+export type CornerRadius = { tl?: string; tr?: string; br?: string; bl?: string };
+
+export type HeadingContent = {
+  text?: string;
+  level?: HeadingLevel;
+  alignment?: ContentAlignment;
+  variant?: string;
+};
+
+export type ParagraphContent = {
+  text?: string;
+  alignment?: ContentAlignment;
+  maxWidth?: string;
+};
+
+/** Media sizing written by the canvas resize handles. */
+type ResizableMediaContent = {
+  /** CSS width, e.g. "60%" or "320px". */
+  width?: string;
+  /** Pixel height, used only when lockAspectRatio is false. */
+  height?: number;
+  lockAspectRatio?: boolean;
+  cornerRadius?: CornerRadius;
+  cornerLinked?: boolean;
+};
+
+export type ImageContent = ResizableMediaContent & {
+  url?: string;
+  alt?: string;
+  caption?: string;
+  alignment?: ContentAlignment;
+  widthStyle?: string;
+  shadow?: boolean;
+  aspectRatio?: string;
+  focalPointX?: number;
+  focalPointY?: number;
+  focalPointAuto?: boolean;
+};
+
+export type ButtonPadding = { top?: string; right?: string; bottom?: string; left?: string };
+
+export type ButtonContent = {
+  label?: string;
+  /** legacy label field */
+  text?: string;
+  url?: string;
+  variant?: "primary" | "secondary" | "outline";
+  /** Not written by the editor; "md" (the render default) adds no size class. */
+  size?: ButtonSize | "md";
+  alignment?: ContentAlignment;
+  padding?: ButtonPadding;
+  paddingLinked?: boolean;
+  openInNewTab?: boolean;
+};
+
+export type VideoContent = ResizableMediaContent & {
+  url?: string;
+  title?: string;
+  thumbnailFirst?: boolean;
+};
+
+export type DividerContent = {
+  thickness?: number | string;
+  color?: string;
+  spacing?: string;
+  /** Line style in the editor preview only; the public page draws a solid line. */
+  style?: "solid" | "dashed" | "dotted";
+};
+
+export type SpacerContent = {
+  /** CSS height, e.g. "2rem" or "64px". */
+  height?: string;
+  heightDesktop?: string;
+  heightMobile?: string;
+};
+
+export type CardContent = {
+  title?: string;
+  subtitle?: string;
+  /** Sanitized HTML. */
+  description?: string;
+  /** legacy description field */
+  text?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  buttonLabel?: string;
+  /** legacy button label field */
+  buttonText?: string;
+  buttonUrl?: string;
+  /** Not written by the editor. */
+  buttonVariant?: ButtonVariant;
+};
+
+export type IconTextContent = {
+  alignment?: ContentAlignment;
+  icon?: string;
+  iconUrl?: string;
+  title?: string;
+  description?: string;
+  /** legacy description field */
+  text?: string;
+};
+
+export type IconBoxContent = {
+  variant?: "icon" | "image";
+  icon?: string;
+  iconUrl?: string;
+  alt?: string;
+  title?: string;
+  description?: string;
+  level?: HeadingLevel;
+  url?: string;
+  openInNewTab?: boolean;
+  alignment?: "left" | "center" | "right";
+  imageWidth?: string;
+  imageHeight?: string;
+  lockAspectRatio?: boolean;
+  objectFit?: "cover" | "contain" | "fill";
+  cornerRadius?: CornerRadius;
+  cornerLinked?: boolean;
+  shadowSize?: "none" | "sm" | "md" | "lg";
+  border?: boolean;
+  borderWidth?: number | string;
+  borderColor?: string;
+};
+
+export type GoogleMapContent = {
+  embedUrl?: string;
+  height?: number;
+  fullWidth?: boolean;
+};
+
+export type GalleryImage = { url: string; alt?: string; caption?: string };
+
+export type GalleryContent = {
+  images?: GalleryImage[];
+  columns?: number;
+  gutter?: "sm" | "md" | "lg";
+  rounded?: boolean;
+  lightbox?: boolean;
+};
+
+export type CarouselContent = {
+  images?: GalleryImage[];
+  autoplay?: boolean;
+  autoplaySpeedMs?: number;
+  showArrows?: boolean;
+  showDots?: boolean;
+  transition?: "slide" | "fade";
+  height?: number;
+  rounded?: boolean;
+  shadow?: boolean;
+};
+
+export type CountdownContent = {
+  /** ISO date-time. */
+  targetDateTime?: string;
+  label?: string;
+  style?: "boxed" | "inline";
+  accentColor?: string;
+  alignment?: "left" | "center" | "right";
+};
+
+export type CtaContent = {
+  title?: string;
+  subheading?: string;
+  text?: string;
+  buttonLabel?: string;
+  /** legacy button label field */
+  buttonText?: string;
+  buttonUrl?: string;
+  background?: string;
+  /** legacy mirror of background */
+  backgroundStyle?: string;
+  backgroundImage?: string;
+  padding?: "small" | "medium" | "large";
+};
+
+export type HtmlContent = {
+  /** Sanitized with an allow-list before rendering. */
+  html?: string;
+};
 
 export type RowBlockResponsive = {
   desktop?: "horizontal" | "stacked";
@@ -23,17 +209,57 @@ export type RowBlockResponsive = {
   mobile?: "horizontal" | "stacked";
 };
 
-export type RowBlockColumn = {
-  id: string;
-  width: string; // e.g. "50%", "25%"
-  blocks: PageBlock[];
-  style?: BlockStyle;
-};
+/** A column inside a row block; same shape as a section column. */
+export type RowBlockColumn = PageColumn;
 
 export type RowBlockContent = {
-  columns: RowBlockColumn[];
+  columns?: RowBlockColumn[];
   responsive?: RowBlockResponsive;
 };
+
+/** Content shape for each block type. */
+export type BlockContentMap = {
+  heading: HeadingContent;
+  paragraph: ParagraphContent;
+  image: ImageContent;
+  button: ButtonContent;
+  video: VideoContent;
+  divider: DividerContent;
+  spacer: SpacerContent;
+  card: CardContent;
+  iconText: IconTextContent;
+  iconBox: IconBoxContent;
+  googleMap: GoogleMapContent;
+  gallery: GalleryContent;
+  carousel: CarouselContent;
+  countdown: CountdownContent;
+  cta: CtaContent;
+  html: HtmlContent;
+  row: RowBlockContent;
+};
+
+export type BlockType = keyof BlockContentMap;
+
+/** Every block type, in the order the editor lists them. */
+export const BLOCK_TYPES = [
+  "heading",
+  "paragraph",
+  "image",
+  "button",
+  "video",
+  "divider",
+  "spacer",
+  "card",
+  "iconText",
+  "iconBox",
+  "googleMap",
+  "gallery",
+  "carousel",
+  "countdown",
+  "cta",
+  "html",
+  "row",
+] as const satisfies readonly BlockType[];
 
 export type BlockStyle = {
   // Common styling props
@@ -59,12 +285,22 @@ export type BlockStyle = {
   fontFamily?: string;
 };
 
-export type PageBlock = {
+/** A block of one specific type. */
+export type PageBlockOf<T extends BlockType> = {
   id: string; // Unique ID for the block instance
-  type: BlockType;
-  content: any; // Block specific content (e.g., text for heading, url for image)
+  type: T;
+  content: BlockContentMap[T];
   style?: BlockStyle;
 };
+
+/** Any block; narrow on `type` to read its content. */
+export type PageBlock = { [T in BlockType]: PageBlockOf<T> }[BlockType];
+
+/** Content of any block type, for code that edits content generically. */
+export type AnyBlockContent = BlockContentMap[BlockType];
+
+/** An edit to a block from the inspector; a block's type never changes. */
+export type BlockUpdate = { content?: AnyBlockContent; style?: BlockStyle };
 
 export type PageColumn = {
   id: string;

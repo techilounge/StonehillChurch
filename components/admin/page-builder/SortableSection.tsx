@@ -1,94 +1,19 @@
 import * as React from "react";
-import { useSortable, SortableContext, verticalListSortingStrategy, rectSortingStrategy } from "@dnd-kit/sortable";
+import { useSortable, SortableContext, rectSortingStrategy } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Plus } from "lucide-react";
-import { PageBuilderSection, BlockType } from "@/types/pageBuilder";
-import { usePageBuilder } from "./PageBuilderContext";
+import type { BlockType, PageBlock, PageBuilderSection, PageColumn } from "@/types/pageBuilder";
+import { usePageBuilder, type PageBuilderContextType } from "./PageBuilderContext";
 import { BlockRenderer } from "./BlockRenderer";
 import { ColumnResizeSeparator } from "./ColumnResizeSeparator";
 import { ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
-import { cssUrl, isValidSafeUrl } from "@/lib/pageBuilderSafety";
-
-// Live admin preview helpers. Mirrors PageBuilderRenderer's rendering so the
-// editor canvas reflects background image / gradient / overlay configuration
-// in real time. Backward-compat: when backgroundType is unset, infer from
-// whichever of image / gradient / color is populated.
-function previewBgType(style: PageBuilderSection["style"]): "none" | "color" | "image" | "gradient" {
-  if (style?.backgroundType) return style.backgroundType;
-  if (style?.backgroundGradient) return "gradient";
-  if (style?.backgroundImage) return "image";
-  if (style?.backgroundColor) return "color";
-  return "none";
-}
-function previewBgFillStyle(style: PageBuilderSection["style"]): React.CSSProperties {
-  const type = previewBgType(style);
-  if (type === "color" && style?.backgroundColor && style.backgroundColor !== "#ffffff") {
-    return { backgroundColor: style.backgroundColor };
-  }
-  if (type === "image" && style?.backgroundImage && isValidSafeUrl(style.backgroundImage)) {
-    return {
-      backgroundImage: cssUrl(style.backgroundImage),
-      backgroundSize: style.backgroundSize ?? "cover",
-      backgroundPosition: style.backgroundPosition ?? "center center",
-      backgroundRepeat: style.backgroundRepeat ?? "no-repeat",
-      // `fixed` attachment is intentionally NOT mirrored in the editor canvas —
-      // it would attach to the viewport, not the section, and confuse the preview.
-      backgroundAttachment: "scroll",
-    };
-  }
-  if (type === "gradient" && style?.backgroundGradient) {
-    const g = style.backgroundGradient;
-    return { backgroundImage: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` };
-  }
-  return {};
-}
-function spacingShorthand(
-  v: { top: number; right: number; bottom: number; left: number; unit?: string; token?: string } | undefined,
-): string | null {
-  if (!v) return null;
-  // Token mode resolves to a CSS variable so the canvas preview tracks
-  // updates from Settings → Design Tokens automatically.
-  if (v.token && ["xs", "sm", "md", "lg", "xl"].includes(v.token)) {
-    const ref = `var(--pb-space-${v.token})`;
-    return `${ref} ${ref} ${ref} ${ref}`;
-  }
-  const u = v.unit ?? "px";
-  return `${v.top}${u} ${v.right}${u} ${v.bottom}${u} ${v.left}${u}`;
-}
-type DeviceTab = "desktop" | "tablet" | "mobile";
-function effectiveSpacing(
-  device: DeviceTab,
-  desktop: any,
-  tablet: any,
-  mobile: any,
-): { top: number; right: number; bottom: number; left: number; unit?: string } | undefined {
-  if (device === "mobile") return mobile ?? tablet ?? desktop;
-  if (device === "tablet") return tablet ?? desktop;
-  return desktop;
-}
-function previewSpacingStyle(
-  device: DeviceTab,
-  style: { paddingValues?: any; paddingValuesTablet?: any; paddingValuesMobile?: any; marginValues?: any; marginValuesTablet?: any; marginValuesMobile?: any } | undefined,
-): React.CSSProperties {
-  if (!style) return {};
-  const p = spacingShorthand(
-    effectiveSpacing(device, style.paddingValues, style.paddingValuesTablet, style.paddingValuesMobile),
-  );
-  const m = spacingShorthand(
-    effectiveSpacing(device, style.marginValues, style.marginValuesTablet, style.marginValuesMobile),
-  );
-  return {
-    ...(p ? { padding: p } : {}),
-    ...(m ? { margin: m } : {}),
-  };
-}
-function previewOverlayStyle(style: PageBuilderSection["style"]): React.CSSProperties | null {
-  if (previewBgType(style) !== "image") return null;
-  const op = typeof style?.overlayOpacity === "number" ? style.overlayOpacity : 0;
-  if (op <= 0) return null;
-  return { backgroundColor: style?.overlayColor ?? "#000000", opacity: op };
-}
+import {
+  effectiveBackgroundType,
+  previewBackgroundFill,
+  previewOverlayStyle,
+  previewSpacingStyle,
+} from "@/lib/pageBuilderStyle";
 
 /** Parse a column width string ("50%", "1/2", "auto", etc.) to a percentage number. */
 function parseColWidth(width: string | undefined, numCols: number): number {
@@ -117,6 +42,19 @@ const COLUMN_ALIGN_CLASS: Record<string, string> = {
   stretch: "md:items-stretch",
 };
 
+type RenderBlockFn = (block: PageBlock, index: number, total: number, columnId: string) => React.ReactNode;
+
+type SortableColumnProps = Pick<
+  PageBuilderContextType,
+  "selectedElementId" | "setSelectedElementId" | "canModifyLayout" | "handleAddBlock" | "devicePreview"
+> & {
+  column: PageColumn;
+  colIndex: number;
+  colPct: number;
+  sectionId: string;
+  renderBlockFn: RenderBlockFn;
+};
+
 function SortableColumn({
   column,
   colIndex,
@@ -128,7 +66,7 @@ function SortableColumn({
   handleAddBlock,
   renderBlockFn,
   devicePreview,
-}: any) {
+}: SortableColumnProps) {
   const { setNodeRef } = useDroppable({
     id: column.id,
     data: { type: "column", sectionId, columnId: column.id },
@@ -160,12 +98,12 @@ function SortableColumn({
         </span>
       </div>
       <SortableContext
-        items={column.blocks?.map((b: any) => b.id) || []}
+        items={column.blocks?.map((b) => b.id) || []}
         strategy={rectSortingStrategy}
       >
         <div className="space-y-3 flex-grow mb-4">
           {column.blocks && column.blocks.length > 0 ? (
-            column.blocks.map((block: any, i: number) =>
+            column.blocks.map((block, i) =>
               renderBlockFn(block, i, column.blocks!.length, column.id)
             )
           ) : (
@@ -196,7 +134,6 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
     handleReorderSections,
     handleDuplicateSection,
     handleAddBlock,
-    handleRemoveBlock,
     handleAddRow,
     handleRemoveRow,
     handleDuplicateRow,
@@ -206,7 +143,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
   } = usePageBuilder();
   
   const renderBlockFn = React.useCallback(
-    (b: any, i: number, total: number, colId: string) => (
+    (b: PageBlock, i: number, total: number, colId: string) => (
       <SortableBlock
         key={b.id}
         block={b}
@@ -334,10 +271,10 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
         {/* Render Content */}
         <div
           data-pb-id={section.id}
-          className={`relative overflow-hidden space-y-4 ${section.style?.paddingValues ? '' : (section.style?.padding || 'py-12')} ${previewBgType(section.style) !== "none" ? '' : 'bg-slate-50 border border-slate-100 rounded-lg'} min-h-[120px] p-4`}
+          className={`relative overflow-hidden space-y-4 ${section.style?.paddingValues ? '' : (section.style?.padding || 'py-12')} ${effectiveBackgroundType(section.style) !== "none" ? '' : 'bg-slate-50 border border-slate-100 rounded-lg'} min-h-[120px] p-4`}
           style={{
             color: section.style?.textColor,
-            ...previewBgFillStyle(section.style),
+            ...previewBackgroundFill(section.style),
             ...previewSpacingStyle(devicePreview, section.style),
           }}
         >
@@ -364,7 +301,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
                 } ${row.style?.paddingValues ? "" : (row.style?.padding || "p-2")}`}
                 style={{
                   color: row.style?.textColor,
-                  ...previewBgFillStyle(row.style),
+                  ...previewBackgroundFill(row.style),
                   ...previewSpacingStyle(devicePreview, row.style),
                 }}
               >
@@ -557,7 +494,7 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   );
 }
 
-function SortableBlock({ block, sectionId, columnId, index, totalBlocks, renderBlock }: { block: any, sectionId: string, columnId?: string, index: number, totalBlocks: number, renderBlock?: any }) {
+function SortableBlock({ block, sectionId, columnId, index, totalBlocks, renderBlock }: { block: PageBlock, sectionId: string, columnId?: string, index: number, totalBlocks: number, renderBlock?: RenderBlockFn }) {
   const { 
     selectedElementId, 
     setSelectedElementId, 

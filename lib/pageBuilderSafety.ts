@@ -1,5 +1,14 @@
 import DOMPurify from "isomorphic-dompurify";
-import { PageBlock, PageBuilderSection, PageColumn } from "@/types/pageBuilder";
+import type {
+  BackgroundGradient,
+  BackgroundPosition,
+  BlockStyle,
+  PageBlock,
+  PageBuilderSection,
+  PageColumn,
+  SectionStyle,
+  StructuredPadding,
+} from "@/types/pageBuilder";
 
 // Approved style presets
 export const APPROVED_BG_COLORS = [
@@ -49,7 +58,7 @@ export const APPROVED_MARGIN = [
   ""
 ];
 
-export const APPROVED_FONT_FAMILIES = ["heading", "handwritten", "sans"];
+export const APPROVED_FONT_FAMILIES = ["heading", "handwritten", "sans"] as const;
 
 export const APPROVED_FONT_SIZES = [
   "text-xs",
@@ -74,7 +83,7 @@ export const APPROVED_FONT_WEIGHTS = [
   ""
 ];
 
-export const APPROVED_ALIGNMENTS = ["left", "center", "right", "justify"];
+export const APPROVED_ALIGNMENTS = ["left", "center", "right", "justify"] as const;
 
 /**
  * Validates whether a URL is secure/safe.
@@ -194,162 +203,127 @@ export function sanitizeHtml(html: string | null | undefined): string {
   }).toString();
 }
 
+/** A style that passed sanitizeStyle: only approved values remain. */
+export type CleanStyle = SectionStyle & Pick<BlockStyle, "textAlign" | "fontSize" | "fontWeight" | "fontFamily">;
+
+function oneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value);
+}
+
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const SPACING_UNITS = ["px", "rem", "%"] as const;
+const SPACING_TOKENS = ["xs", "sm", "md", "lg", "xl"] as const;
+const BACKGROUND_POSITIONS: readonly BackgroundPosition[] = [
+  "center center",
+  "top center",
+  "bottom center",
+  "left center",
+  "right center",
+  "top left",
+  "top right",
+  "bottom left",
+  "bottom right",
+];
+
+/**
+ * Per-side padding (clamped 0..500) or margin (clamped -500..500). All four
+ * sides must be finite numbers or the value is dropped.
+ */
+function cleanSpacing(raw: unknown, allowNegative: boolean): StructuredPadding | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const lo = allowNegative ? -500 : 0;
+  const clamp = (n: unknown): number | undefined => {
+    if (typeof n !== "number" || !Number.isFinite(n)) return undefined;
+    return Math.max(lo, Math.min(500, n));
+  };
+  const top = clamp(obj.top);
+  const right = clamp(obj.right);
+  const bottom = clamp(obj.bottom);
+  const left = clamp(obj.left);
+  if (top === undefined || right === undefined || bottom === undefined || left === undefined) {
+    return undefined;
+  }
+  const next: StructuredPadding = { top, right, bottom, left, unit: oneOf(obj.unit, SPACING_UNITS) ? obj.unit : "px" };
+  if (obj.linked === true) next.linked = true;
+  if (oneOf(obj.token, SPACING_TOKENS)) next.token = obj.token;
+  return next;
+}
+
+function cleanGradient(raw: unknown): BackgroundGradient | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const g = raw as Record<string, unknown>;
+  if (
+    typeof g.from === "string" && HEX_COLOR_RE.test(g.from) &&
+    typeof g.to === "string" && HEX_COLOR_RE.test(g.to) &&
+    typeof g.angle === "number" && Number.isFinite(g.angle) && g.angle >= 0 && g.angle <= 360
+  ) {
+    return { from: g.from, to: g.to, angle: g.angle };
+  }
+  return undefined;
+}
+
 /**
  * Validates and filters block and section styles to restrict them strictly to approved presets,
  * preventing arbitrary inline style injection.
  */
-export function sanitizeStyle(style: any, isBlock = false): any {
-  if (!style) return undefined;
-  const clean: any = {};
-  
-  if (style.padding && APPROVED_PADDING.includes(style.padding)) {
-    clean.padding = style.padding;
-  }
-  // Per-side padding (clamped 0..500) and margin (clamped -500..500). Same
-  // shape applies for the desktop + tablet + mobile variants.
-  const cleanPaddingObject = (raw: unknown, allowNegative: boolean): Record<string, unknown> | undefined => {
-    if (!raw || typeof raw !== "object") return undefined;
-    const obj = raw as Record<string, unknown>;
-    const lo = allowNegative ? -500 : 0;
-    const clamp = (n: unknown): number | undefined => {
-      if (typeof n !== "number" || !Number.isFinite(n)) return undefined;
-      return Math.max(lo, Math.min(500, n));
-    };
-    const top = clamp(obj.top);
-    const right = clamp(obj.right);
-    const bottom = clamp(obj.bottom);
-    const left = clamp(obj.left);
-    if (top === undefined || right === undefined || bottom === undefined || left === undefined) {
-      return undefined;
-    }
-    const unit = ["px", "rem", "%"].includes(obj.unit as string) ? (obj.unit as string) : "px";
-    const next: Record<string, unknown> = { top, right, bottom, left, unit };
-    if (obj.linked === true) next.linked = true;
-    if (["xs", "sm", "md", "lg", "xl"].includes(obj.token as string)) {
-      next.token = obj.token;
-    }
-    return next;
-  };
-  for (const field of [
-    "paddingValues",
-    "paddingValuesTablet",
-    "paddingValuesMobile",
-  ] as const) {
-    const v = cleanPaddingObject(style[field], false);
+export function sanitizeStyle(style: unknown, isBlock = false): CleanStyle | undefined {
+  if (!style || typeof style !== "object") return undefined;
+  const s = style as Record<string, unknown>;
+  const clean: CleanStyle = {};
+
+  if (s.padding && oneOf(s.padding, APPROVED_PADDING)) clean.padding = s.padding;
+  for (const field of ["paddingValues", "paddingValuesTablet", "paddingValuesMobile"] as const) {
+    const v = cleanSpacing(s[field], false);
     if (v) clean[field] = v;
   }
-  if (style.margin && APPROVED_MARGIN.includes(style.margin)) {
-    clean.margin = style.margin;
-  }
-  for (const field of [
-    "marginValues",
-    "marginValuesTablet",
-    "marginValuesMobile",
-  ] as const) {
-    const v = cleanPaddingObject(style[field], true);
+  if (s.margin && oneOf(s.margin, APPROVED_MARGIN)) clean.margin = s.margin;
+  for (const field of ["marginValues", "marginValuesTablet", "marginValuesMobile"] as const) {
+    const v = cleanSpacing(s[field], true);
     if (v) clean[field] = v;
   }
-  if (style.backgroundColor && APPROVED_BG_COLORS.includes(style.backgroundColor)) {
-    clean.backgroundColor = style.backgroundColor;
-  }
-  if (style.textColor && APPROVED_TEXT_COLORS.includes(style.textColor)) {
-    clean.textColor = style.textColor;
-  }
-  if (style.textAlign && APPROVED_ALIGNMENTS.includes(style.textAlign)) {
-    clean.textAlign = style.textAlign;
-  }
-  
-  if (["start", "center", "end", "stretch"].includes(style.alignItems)) {
-    clean.alignItems = style.alignItems;
-  }
+  if (s.backgroundColor && oneOf(s.backgroundColor, APPROVED_BG_COLORS)) clean.backgroundColor = s.backgroundColor;
+  if (s.textColor && oneOf(s.textColor, APPROVED_TEXT_COLORS)) clean.textColor = s.textColor;
+  if (s.textAlign && oneOf(s.textAlign, APPROVED_ALIGNMENTS)) clean.textAlign = s.textAlign;
+  if (oneOf(s.alignItems, ["start", "center", "end", "stretch"] as const)) clean.alignItems = s.alignItems;
 
   if (isBlock) {
-    if (style.fontSize && APPROVED_FONT_SIZES.includes(style.fontSize)) {
-      clean.fontSize = style.fontSize;
-    }
-    if (style.fontWeight && APPROVED_FONT_WEIGHTS.includes(style.fontWeight)) {
-      clean.fontWeight = style.fontWeight;
-    }
-    if (style.fontFamily && APPROVED_FONT_FAMILIES.includes(style.fontFamily)) {
-      clean.fontFamily = style.fontFamily;
-    }
-  } else {
-    // Section specific styles
-    if (style.layoutWidth === "full" || style.layoutWidth === "content") {
-      clean.layoutWidth = style.layoutWidth;
-    }
-    // Rendered as a class name, so only a single Tailwind gap utility passes.
-    if (typeof style.verticalSpacing === "string" && /^gap-\d{1,2}$/.test(style.verticalSpacing)) {
-      clean.verticalSpacing = style.verticalSpacing;
-    }
-    if (["stack", "reverse", "keep"].includes(style.mobileStacking)) {
-      clean.mobileStacking = style.mobileStacking;
-    }
-    if (["start", "center", "end", "between", "around"].includes(style.justifyContent)) {
-      clean.justifyContent = style.justifyContent;
-    }
-    if (["none", "color", "image", "gradient"].includes(style.backgroundType)) {
-      clean.backgroundType = style.backgroundType;
-    }
-    // Background image + rendering controls.
-    if (typeof style.backgroundImage === "string" && isValidSafeUrl(style.backgroundImage)) {
-      clean.backgroundImage = style.backgroundImage;
-    }
-    if (
-      style.backgroundGradient &&
-      typeof style.backgroundGradient.from === "string" &&
-      /^#[0-9a-fA-F]{6}$/.test(style.backgroundGradient.from) &&
-      typeof style.backgroundGradient.to === "string" &&
-      /^#[0-9a-fA-F]{6}$/.test(style.backgroundGradient.to) &&
-      typeof style.backgroundGradient.angle === "number" &&
-      Number.isFinite(style.backgroundGradient.angle) &&
-      style.backgroundGradient.angle >= 0 &&
-      style.backgroundGradient.angle <= 360
-    ) {
-      clean.backgroundGradient = {
-        from: style.backgroundGradient.from,
-        to: style.backgroundGradient.to,
-        angle: style.backgroundGradient.angle,
-      };
-    }
-    if (
-      [
-        "center center",
-        "top center",
-        "bottom center",
-        "left center",
-        "right center",
-        "top left",
-        "top right",
-        "bottom left",
-        "bottom right",
-      ].includes(style.backgroundPosition)
-    ) {
-      clean.backgroundPosition = style.backgroundPosition;
-    }
-    if (["cover", "contain", "auto"].includes(style.backgroundSize)) {
-      clean.backgroundSize = style.backgroundSize;
-    }
-    if (["no-repeat", "repeat", "repeat-x", "repeat-y"].includes(style.backgroundRepeat)) {
-      clean.backgroundRepeat = style.backgroundRepeat;
-    }
-    if (["scroll", "fixed"].includes(style.backgroundAttachment)) {
-      clean.backgroundAttachment = style.backgroundAttachment;
-    }
-    if (
-      typeof style.overlayColor === "string" &&
-      /^#[0-9a-fA-F]{6}$/.test(style.overlayColor)
-    ) {
-      clean.overlayColor = style.overlayColor;
-    }
-    if (
-      typeof style.overlayOpacity === "number" &&
-      Number.isFinite(style.overlayOpacity) &&
-      style.overlayOpacity >= 0 &&
-      style.overlayOpacity <= 1
-    ) {
-      clean.overlayOpacity = style.overlayOpacity;
-    }
+    if (s.fontSize && oneOf(s.fontSize, APPROVED_FONT_SIZES)) clean.fontSize = s.fontSize;
+    if (s.fontWeight && oneOf(s.fontWeight, APPROVED_FONT_WEIGHTS)) clean.fontWeight = s.fontWeight;
+    if (s.fontFamily && oneOf(s.fontFamily, APPROVED_FONT_FAMILIES)) clean.fontFamily = s.fontFamily;
+    return clean;
+  }
+
+  // Section, row and column styles.
+  if (s.layoutWidth === "full" || s.layoutWidth === "content") clean.layoutWidth = s.layoutWidth;
+  // Rendered as a class name, so only a single Tailwind gap utility passes.
+  if (typeof s.verticalSpacing === "string" && /^gap-\d{1,2}$/.test(s.verticalSpacing)) {
+    clean.verticalSpacing = s.verticalSpacing;
+  }
+  if (oneOf(s.mobileStacking, ["stack", "reverse", "keep"] as const)) clean.mobileStacking = s.mobileStacking;
+  if (oneOf(s.justifyContent, ["start", "center", "end", "between", "around"] as const)) {
+    clean.justifyContent = s.justifyContent;
+  }
+  if (oneOf(s.backgroundType, ["none", "color", "image", "gradient"] as const)) clean.backgroundType = s.backgroundType;
+  if (typeof s.backgroundImage === "string" && isValidSafeUrl(s.backgroundImage)) {
+    clean.backgroundImage = s.backgroundImage;
+  }
+  const gradient = cleanGradient(s.backgroundGradient);
+  if (gradient) clean.backgroundGradient = gradient;
+  if (oneOf(s.backgroundPosition, BACKGROUND_POSITIONS)) clean.backgroundPosition = s.backgroundPosition;
+  if (oneOf(s.backgroundSize, ["cover", "contain", "auto"] as const)) clean.backgroundSize = s.backgroundSize;
+  if (oneOf(s.backgroundRepeat, ["no-repeat", "repeat", "repeat-x", "repeat-y"] as const)) {
+    clean.backgroundRepeat = s.backgroundRepeat;
+  }
+  if (oneOf(s.backgroundAttachment, ["scroll", "fixed"] as const)) clean.backgroundAttachment = s.backgroundAttachment;
+  if (typeof s.overlayColor === "string" && HEX_COLOR_RE.test(s.overlayColor)) clean.overlayColor = s.overlayColor;
+  if (
+    typeof s.overlayOpacity === "number" &&
+    Number.isFinite(s.overlayOpacity) &&
+    s.overlayOpacity >= 0 &&
+    s.overlayOpacity <= 1
+  ) {
+    clean.overlayOpacity = s.overlayOpacity;
   }
   return clean;
 }

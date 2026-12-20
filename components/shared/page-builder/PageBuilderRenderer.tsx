@@ -1,12 +1,17 @@
 "use client";
 
 import React from "react";
-import {
+import type {
+  CarouselContent,
+  CountdownContent,
+  GalleryContent,
+  GalleryImage,
   PageBuilderDocument,
   PageBuilderRow,
   PageBuilderSection,
   PageColumn,
   PageBlock,
+  SectionStyle,
 } from "@/types/pageBuilder";
 import { DEFAULT_SPACING_TOKENS, type SpacingTokens, DEFAULT_MEDIA_SETTINGS, type MediaSettings } from "@/types/settings";
 import { Button } from "@/components/shared/Button";
@@ -14,6 +19,8 @@ import { Card } from "@/components/shared/Card";
 import { cssUrl, isValidSafeUrl, sanitizeHtml, sanitizeStyle, sanitizeCornerRadius, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId, getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
+import { normalizePageBuilderDocument } from "@/lib/pageBuilderDocument";
+import { effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
 
 interface PageBuilderRendererProps {
   document: PageBuilderDocument;
@@ -41,23 +48,19 @@ const COLUMN_ALIGN_CLASS: Record<string, string> = {
 
 export const MediaSettingsContext = React.createContext<MediaSettings>(DEFAULT_MEDIA_SETTINGS);
 
-export function PageBuilderRenderer({ document, spacingTokens, mediaSettings }: PageBuilderRendererProps) {
-  if (!document || !document.sections || !Array.isArray(document.sections)) {
+export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSettings }: PageBuilderRendererProps) {
+  if (!stored || !Array.isArray(stored.sections)) {
     return null;
   }
 
-  const tokens = spacingTokens ?? DEFAULT_SPACING_TOKENS;
+  // Stored documents come in several historical shapes; normalizing once here
+  // means every renderer below can rely on arrays, ids and content objects.
+  const document = normalizePageBuilderDocument(stored);
   const responsiveCss = buildResponsiveCss(document);
   // Spacing token CSS variables — scoped to the page-builder-content root so
   // they don't leak into the rest of the site. Any spacing value with a
   // `token` set resolves via `var(--pb-space-${token})`.
-  const tokenVars: React.CSSProperties = {
-    ["--pb-space-xs" as any]: `${tokens.xs}px`,
-    ["--pb-space-sm" as any]: `${tokens.sm}px`,
-    ["--pb-space-md" as any]: `${tokens.md}px`,
-    ["--pb-space-lg" as any]: `${tokens.lg}px`,
-    ["--pb-space-xl" as any]: `${tokens.xl}px`,
-  };
+  const tokenVars = spacingTokenVars(spacingTokens ?? DEFAULT_SPACING_TOKENS);
 
   return (
     <MediaSettingsContext.Provider value={mediaSettings || DEFAULT_MEDIA_SETTINGS}>
@@ -85,28 +88,12 @@ export function PageBuilderRenderer({ document, spacingTokens, mediaSettings }: 
 const BREAKPOINT_TABLET_MAX = 1024;
 const BREAKPOINT_MOBILE_MAX = 640;
 
-function spacingShorthand(
-  v:
-    | { top: number; right: number; bottom: number; left: number; unit?: string; token?: string }
-    | undefined,
-): string | null {
-  if (!v) return null;
-  // When a global spacing token is referenced, render the CSS variable so an
-  // edit in Settings → Design Tokens flows through every page automatically.
-  if (v.token && ["xs", "sm", "md", "lg", "xl"].includes(v.token)) {
-    const ref = `var(--pb-space-${v.token})`;
-    return `${ref} ${ref} ${ref} ${ref}`;
-  }
-  const u = v.unit ?? "px";
-  return `${v.top}${u} ${v.right}${u} ${v.bottom}${u} ${v.left}${u}`;
-}
-
 function buildResponsiveCss(document: PageBuilderDocument): string {
   type Rule = { id: string; padding?: string; margin?: string };
   const tablet: Rule[] = [];
   const mobile: Rule[] = [];
 
-  const visit = (id: string, style: any) => {
+  const visit = (id: string, style: SectionStyle | undefined) => {
     if (!style) return;
     const s = sanitizeStyle(style, false) || {};
     const pT = spacingShorthand(s.paddingValuesTablet);
@@ -120,7 +107,7 @@ function buildResponsiveCss(document: PageBuilderDocument): string {
   const visitBlocks = (blocks: PageBlock[]) => {
     if (!blocks) return;
     for (const b of blocks) {
-      if (b.type === "row" && b.content?.columns) {
+      if (b.type === "row" && b.content.columns) {
         for (const col of b.content.columns) {
           visit(col.id, col.style);
           visitBlocks(col.blocks || []);
@@ -241,17 +228,7 @@ function SectionRenderer({ section }: { section: PageBuilderSection }) {
   );
 }
 
-// Infer the active background type when the field isn't set, so documents
-// from before Phase 2 keep rendering the same way (image > gradient > color).
-function effectiveBackgroundType(cleanStyle: any): "none" | "color" | "image" | "gradient" {
-  if (cleanStyle.backgroundType) return cleanStyle.backgroundType;
-  if (cleanStyle.backgroundGradient) return "gradient";
-  if (cleanStyle.backgroundImage) return "image";
-  if (cleanStyle.backgroundColor) return "color";
-  return "none";
-}
-
-function backgroundFillStyles(cleanStyle: any): React.CSSProperties {
+function backgroundFillStyles(cleanStyle: SectionStyle): React.CSSProperties {
   const type = effectiveBackgroundType(cleanStyle);
   if (type === "color" && cleanStyle.backgroundColor) {
     return { backgroundColor: cleanStyle.backgroundColor };
@@ -272,15 +249,7 @@ function backgroundFillStyles(cleanStyle: any): React.CSSProperties {
   return {};
 }
 
-function paddingShorthandFromValues(
-  pv:
-    | { top: number; right: number; bottom: number; left: number; unit?: string; token?: string }
-    | undefined,
-): string | null {
-  return spacingShorthand(pv);
-}
-
-function backgroundOverlayStyles(cleanStyle: any): React.CSSProperties | null {
+function backgroundOverlayStyles(cleanStyle: SectionStyle): React.CSSProperties | null {
   // Overlay is only meaningful on top of an image background — color/gradient
   // can be authored at full opacity directly via the type's own controls.
   if (effectiveBackgroundType(cleanStyle) !== "image") return null;
@@ -296,7 +265,7 @@ function RowRenderer({ row }: { row: PageBuilderRow }) {
   const cleanStyle = sanitizeStyle(row.style || {}, false) || {};
   const bgFill = backgroundFillStyles(cleanStyle);
   const textColor = cleanStyle.textColor ? { color: cleanStyle.textColor } : {};
-  const paddingShorthand = paddingShorthandFromValues(cleanStyle.paddingValues);
+  const paddingShorthand = spacingShorthand(cleanStyle.paddingValues);
   const rowMarginShorthand = spacingShorthand(cleanStyle.marginValues);
   // When the new structured paddingValues/marginValues are set we render the
   // CSS shorthand inline and intentionally drop the legacy Tailwind class so
@@ -348,7 +317,7 @@ function ColumnRenderer({ column }: { column: PageColumn }) {
   }
 
   const cleanStyle = sanitizeStyle(column.style || {}, false) || {};
-  const colPaddingShorthand = paddingShorthandFromValues(cleanStyle.paddingValues);
+  const colPaddingShorthand = spacingShorthand(cleanStyle.paddingValues);
   const colMarginShorthand = spacingShorthand(cleanStyle.marginValues);
   // Drop the legacy Tailwind padding/margin class when the structured
   // shorthand is set, same rule the row renderer uses.
@@ -471,7 +440,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
     fontFamily: getFontFamilyVar(cleanStyle.fontFamily),
   };
 
-  const align = cleanStyle.textAlign || content?.alignment || "";
+  const align = cleanStyle.textAlign || ("alignment" in content ? content.alignment : undefined) || "";
   const textAlignClass = align ? `text-${align}` : "";
 
   switch (type) {
@@ -532,7 +501,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               isMobileStacked ? "flex-col md:flex-row" : "flex-row"
             }`}
           >
-            {cols.map((col: any, colIdx: number) => {
+            {cols.map((col, colIdx) => {
               const width = col.width || `${100 / cols.length}%`;
               const isResponsive = isMobileStacked;
               
@@ -544,7 +513,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
                 padding: col.style?.padding,
                 margin: col.style?.margin,
                 ...(isResponsive
-                  ? ({ "--col-width": width } as any)
+                  ? ({ "--col-width": width } as React.CSSProperties)
                   : { width, flexBasis: width }),
               };
               
@@ -654,7 +623,8 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               content?.variant === "outline" ? "outline" : 
               "default"
             } 
-            size={content?.size || "md"}
+            // null renders no size class, matching the long-standing "md" default.
+            size={!content.size || content.size === "md" ? null : content.size}
             style={paddingStyle}
             asChild
           >
@@ -946,11 +916,9 @@ function BlockRenderer({ block }: { block: PageBlock }) {
 
 /* ─── Gallery ──────────────────────────────────────────────────────── */
 
-interface GalleryImage { url: string; alt?: string; caption?: string; }
-
 function GalleryBlock({ images, content, inlineStyles }: {
   images: GalleryImage[];
-  content: any;
+  content: GalleryContent;
   inlineStyles: React.CSSProperties;
 }) {
   const [openIndex, setOpenIndex] = React.useState<number | null>(null);
@@ -1071,8 +1039,8 @@ function GalleryLightbox({ images, index, onChange, onClose }: {
 /* ─── Carousel ─────────────────────────────────────────────────────── */
 
 function CarouselBlock({ images, content, inlineStyles }: {
-  images: Array<{ url: string; alt?: string }>;
-  content: any;
+  images: GalleryImage[];
+  content: CarouselContent;
   inlineStyles: React.CSSProperties;
 }) {
   const [index, setIndex] = React.useState(0);
@@ -1173,7 +1141,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
 
 /* ─── Countdown ────────────────────────────────────────────────────── */
 
-function CountdownBlock({ content, inlineStyles }: { content: any; inlineStyles: React.CSSProperties; }) {
+function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; inlineStyles: React.CSSProperties; }) {
   const target = React.useMemo(() => {
     const v = content?.targetDateTime;
     if (!v) return null;

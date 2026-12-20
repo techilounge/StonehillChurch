@@ -1,52 +1,13 @@
 import * as React from "react";
-import { PageBlock, BlockType } from "@/types/pageBuilder";
-import { usePageBuilder } from "./PageBuilderContext";
+import type { PageBlock, BlockType, PageColumn } from "@/types/pageBuilder";
+import { usePageBuilder, type PageBuilderContextType } from "./PageBuilderContext";
+import { previewBackgroundFill, previewSpacingStyle } from "@/lib/pageBuilderStyle";
 import { ChevronUp, ChevronDown, Plus } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
 import { cssUrl, isValidSafeUrl, sanitizeCornerRadius, sanitizeHtml, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId, getYouTubeThumbnailUrl } from "@/lib/youtube";
 import { BlockResizer } from "./BlockResizer";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
-
-function spacingShorthand(
-  v: { top: number; right: number; bottom: number; left: number; unit?: string; token?: string } | undefined,
-): string | null {
-  if (!v) return null;
-  if (v.token && ["xs", "sm", "md", "lg", "xl"].includes(v.token)) {
-    const ref = `var(--pb-space-${v.token})`;
-    return `${ref} ${ref} ${ref} ${ref}`;
-  }
-  const u = v.unit ?? "px";
-  return `${v.top}${u} ${v.right}${u} ${v.bottom}${u} ${v.left}${u}`;
-}
-
-function effectiveSpacing(
-  device: string,
-  desktop: any,
-  tablet: any,
-  mobile: any,
-): any {
-  if (device === "mobile") return mobile ?? tablet ?? desktop;
-  if (device === "tablet") return tablet ?? desktop;
-  return desktop;
-}
-
-function previewSpacingStyle(
-  device: string,
-  style: any,
-): React.CSSProperties {
-  if (!style) return {};
-  const p = spacingShorthand(
-    effectiveSpacing(device, style.paddingValues, style.paddingValuesTablet, style.paddingValuesMobile),
-  );
-  const m = spacingShorthand(
-    effectiveSpacing(device, style.marginValues, style.marginValuesTablet, style.marginValuesMobile),
-  );
-  return {
-    ...(p ? { padding: p } : {}),
-    ...(m ? { margin: m } : {}),
-  };
-}
 
 function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -128,6 +89,24 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   );
 }
 
+type NestedDroppableColumnProps = Pick<
+  PageBuilderContextType,
+  | "selectedElementId"
+  | "setSelectedElementId"
+  | "canModifyLayout"
+  | "handleRemoveNestedColumn"
+  | "handleAddBlock"
+  | "devicePreview"
+> & {
+  col: PageColumn;
+  colIdx: number;
+  cols: PageColumn[];
+  sectionId: string;
+  rowBlockId: string;
+  renderBlock?: BlockRendererProps["renderBlock"];
+  isMobileStacked: boolean;
+};
+
 function NestedDroppableColumn({
   col,
   colIdx,
@@ -142,7 +121,7 @@ function NestedDroppableColumn({
   renderBlock,
   isMobileStacked,
   devicePreview,
-}: any) {
+}: NestedDroppableColumnProps) {
   const { setNodeRef } = useDroppable({
     id: col.id,
     data: { type: "column", sectionId, columnId: col.id },
@@ -171,7 +150,7 @@ function NestedDroppableColumn({
         flexBasis: isStackedInPreview ? undefined : width,
         color: col.style?.textColor,
         textAlign: col.style?.textAlign,
-        ...previewBgFillStyle(col.style),
+        ...previewBackgroundFill(col.style),
         ...previewSpacingStyle(devicePreview, col.style),
       } as React.CSSProperties}
     >
@@ -193,7 +172,7 @@ function NestedDroppableColumn({
 
       <div className="space-y-3 flex-grow mb-3">
         {col.blocks && col.blocks.length > 0 ? (
-          col.blocks.map((nestedBlock: any, nestedIdx: number) => (
+          col.blocks.map((nestedBlock, nestedIdx) => (
             <React.Fragment key={nestedBlock.id}>
               {renderBlock ? renderBlock(nestedBlock, nestedIdx, col.blocks.length, col.id) : null}
             </React.Fragment>
@@ -212,35 +191,6 @@ function NestedDroppableColumn({
       )}
     </div>
   );
-}
-
-function previewBgType(style: any): "none" | "color" | "image" | "gradient" {
-  if (style?.backgroundType) return style.backgroundType;
-  if (style?.backgroundGradient) return "gradient";
-  if (style?.backgroundImage) return "image";
-  if (style?.backgroundColor) return "color";
-  return "none";
-}
-
-function previewBgFillStyle(style: any): React.CSSProperties {
-  const type = previewBgType(style);
-  if (type === "color" && style?.backgroundColor && style.backgroundColor !== "#ffffff") {
-    return { backgroundColor: style.backgroundColor };
-  }
-  if (type === "image" && style?.backgroundImage && isValidSafeUrl(style.backgroundImage)) {
-    return {
-      backgroundImage: cssUrl(style.backgroundImage),
-      backgroundSize: style.backgroundSize ?? "cover",
-      backgroundPosition: style.backgroundPosition ?? "center center",
-      backgroundRepeat: style.backgroundRepeat ?? "no-repeat",
-      backgroundAttachment: "scroll",
-    };
-  }
-  if (type === "gradient" && style?.backgroundGradient) {
-    const g = style.backgroundGradient;
-    return { backgroundImage: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` };
-  }
-  return {};
 }
 
 interface BlockRendererProps {
@@ -266,20 +216,21 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
     handleAddNestedColumn,
     handleRemoveNestedColumn,
   } = usePageBuilder();
-  // Safe extraction of properties depending on the block type.
-  const { content } = block;
+  // Destructured together so checking `type` narrows `content`.
+  const { type, content } = block;
 
   // Image/video blocks support container-level drag-to-resize.
-  const isResizable = block.type === "image" || block.type === "video";
-  const locked = content?.lockAspectRatio !== false;
-  const fixedHeight = isResizable && !locked && typeof content?.height === "number";
-  const hasMedia = isResizable && !!content?.url;
-  const align = block.style?.textAlign || content?.alignment || "left";
-  const cornerCss = isResizable ? sanitizeCornerRadius(content?.cornerRadius) : undefined;
-  const containerStyle: React.CSSProperties | undefined = isResizable
+  const media = type === "image" || type === "video" ? content : undefined;
+  const isResizable = media !== undefined;
+  const locked = media?.lockAspectRatio !== false;
+  const fixedHeight = !locked && typeof media?.height === "number";
+  const hasMedia = !!media?.url;
+  const align = block.style?.textAlign || (type === "image" ? content.alignment : undefined) || "left";
+  const cornerCss = media ? sanitizeCornerRadius(media.cornerRadius) : undefined;
+  const containerStyle: React.CSSProperties | undefined = media
     ? {
-        width: typeof content?.width === "string" && content.width ? content.width : undefined,
-        height: fixedHeight ? `${content.height}px` : undefined,
+        width: typeof media.width === "string" && media.width ? media.width : undefined,
+        height: fixedHeight ? `${media.height}px` : undefined,
         marginLeft: align === "center" || align === "right" ? "auto" : undefined,
         marginRight: align === "center" || align === "left" ? "auto" : undefined,
       }
@@ -339,7 +290,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
       
       {/* Block Content (pointer-events-none so click bubbles to the container to select it) */}
       <div className={`pointer-events-none p-4 ${fixedHeight ? "h-full flex flex-col" : ""}`}>
-        {block.type === "heading" && (() => {
+        {type === "heading" && (() => {
           const hAlign = block.style?.textAlign || content.alignment || "left";
           const alignClass = hAlign === "center" ? "text-center" : hAlign === "right" ? "text-right" : "text-left";
           return (
@@ -367,7 +318,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "paragraph" && (() => {
+        {type === "paragraph" && (() => {
           const pAlign = block.style?.textAlign || content.alignment || "left";
           const alignClass = pAlign === "center" ? "text-center" : pAlign === "right" ? "text-right" : "text-left";
           const hasText = !!(content.text && content.text.trim());
@@ -392,7 +343,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "html" && (() => {
+        {type === "html" && (() => {
           const hasHtml = !!(content.html && content.html.trim());
           return (
             <div>
@@ -410,13 +361,14 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "image" && (
+        {type === "image" && (
           <div className={`relative ${fixedHeight ? "flex flex-col flex-1 min-h-0" : ""}`}>
             {content.url ? (
               <>
                 {(() => {
-                  const hasRatio = content.aspectRatio && content.aspectRatio !== "auto" && content.aspectRatio !== "default";
-                  const ratioVal = hasRatio ? content.aspectRatio.replace(":", " / ") : undefined;
+                  const ratio = content.aspectRatio;
+                  const hasRatio = !!ratio && ratio !== "auto" && ratio !== "default";
+                  const ratioVal = hasRatio ? ratio.replace(":", " / ") : undefined;
                   
                   let fx = 50;
                   let fy = 50;
@@ -484,7 +436,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           </div>
         )}
 
-        {block.type === "button" && (() => {
+        {type === "button" && (() => {
           const pad = content.padding || {};
           const paddingStyle: React.CSSProperties = {
             paddingTop: pad.top ?? "8px",
@@ -522,19 +474,19 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "spacer" && (
+        {type === "spacer" && (
           <div className="flex items-center justify-center border border-dashed border-slate-200 bg-slate-50 opacity-50 rounded" style={{ height: content.height || "2rem" }}>
             <span className="text-xs text-slate-400">{content.height || "2rem"} Spacer</span>
           </div>
         )}
 
-        {block.type === "divider" && (
+        {type === "divider" && (
           <div className="py-4">
             <hr className={`border-t-2 ${content.style === "dashed" ? "border-dashed" : content.style === "dotted" ? "border-dotted" : "border-solid"} border-stonehill-border`} />
           </div>
         )}
 
-        {block.type === "video" && (() => {
+        {type === "video" && (() => {
           const ytId = content.url ? extractYouTubeVideoId(content.url) : null;
           const thumbUrl = ytId ? getYouTubeThumbnailUrl(ytId) : null;
           return (
@@ -580,7 +532,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "card" && (
+        {type === "card" && (
           <div className="bg-white border border-stonehill-border rounded-xl p-6 shadow-soft hover:shadow-lg transition-shadow">
             {content.imageUrl && (
               <div className="h-40 bg-slate-100 -mt-6 -mx-6 mb-4 rounded-t-xl overflow-hidden border-b border-stonehill-border flex items-center justify-center">
@@ -614,7 +566,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           </div>
         )}
 
-        {block.type === "iconText" && (
+        {type === "iconText" && (
           <div className={`flex items-start gap-4 ${
             content.alignment === "center" ? "flex-col items-center text-center" : 
             content.alignment === "right" ? "flex-row-reverse text-right" : "flex-row text-left"
@@ -635,7 +587,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           </div>
         )}
 
-        {block.type === "iconBox" && (() => {
+        {type === "iconBox" && (() => {
           const align = content.alignment || "center";
           const itemsClass =
             align === "center" ? "items-center text-center" :
@@ -710,7 +662,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "gallery" && (() => {
+        {type === "gallery" && (() => {
           const images = Array.isArray(content.images) ? content.images : [];
           const columns = content.columns === 2 ? "grid-cols-2" : content.columns === 4 ? "grid-cols-4" : "grid-cols-3";
           const gutter = content.gutter === "sm" ? "gap-1" : content.gutter === "lg" ? "gap-6" : "gap-3";
@@ -741,7 +693,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "carousel" && (() => {
+        {type === "carousel" && (() => {
           const images = Array.isArray(content.images) ? content.images : [];
           const heightPx = typeof content.height === "number" ? Math.max(160, Math.min(800, content.height)) : 480;
           const rounded = content.rounded !== false;
@@ -774,7 +726,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "countdown" && (() => {
+        {type === "countdown" && (() => {
           const target = content.targetDateTime ? new Date(content.targetDateTime) : null;
           const isValid = target && !isNaN(target.getTime());
           const diffMs = isValid ? Math.max(0, target.getTime() - Date.now()) : 0;
@@ -822,7 +774,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "googleMap" && (() => {
+        {type === "googleMap" && (() => {
           const validEmbed = content.embedUrl && isValidGoogleMapsEmbedUrl(content.embedUrl);
           const height = typeof content.height === "number" ? content.height : 400;
           const previewHeight = Math.max(150, Math.min(500, height));
@@ -856,7 +808,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "cta" && (() => {
+        {type === "cta" && (() => {
           const safeBgImg = isValidSafeUrl(content.backgroundImage) ? (content.backgroundImage || "") : "";
           const padClass =
             content.padding === "small" ? "p-6 md:p-8" :
@@ -915,7 +867,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
 
-        {block.type === "row" && (() => {
+        {type === "row" && (() => {
           const cols = content.columns || [];
           const responsive = content.responsive || { desktop: "horizontal", tablet: "auto", mobile: "stacked" };
           const isMobileStacked = responsive.mobile !== "horizontal";
@@ -953,7 +905,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                   isMobileStacked ? "flex-col md:flex-row" : "flex-row"
                 }`}
               >
-                {cols.map((col: any, colIdx: number) => (
+                {cols.map((col, colIdx) => (
                   <NestedDroppableColumn
                     key={col.id || colIdx}
                     col={col}
