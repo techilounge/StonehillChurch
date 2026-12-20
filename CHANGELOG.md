@@ -5,6 +5,9 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- Page-builder buttons are at least 44px tall, an easier tap target on phones (the About page's "Learn More" button was 36px), and look the same in the editor as on the site.
+- New icon blocks start with a ⭐ instead of the word "star", the editor explains that the field takes an emoji, and older blocks with a name such as "star" show the emoji.
+- Page-builder patterns now look as designed: their handwriting-style subtitles, larger section spacing and text-size settings were silently ignored.
 - Admin lists now tell "nothing here yet" apart from "your search found nothing". An empty list explains where its items appear on the website and offers to create one (if your role allows); a search with no matches says what was searched and offers Clear search. Form submissions do the same for filters, and the media library no longer says "No media" when it failed to load. Screen readers hear how many items a search leaves, and the form-submission filters are labelled.
 - Carousels load their images as they are needed: the visible slide first, then the next one, so the page's first image no longer competes with slides nobody has seen yet. Every home-page slide is now loaded before it fades in (a slide could appear before its picture). Page-builder carousels stop animating for visitors who ask for reduced motion.
 - Keyboard access: the admin console now has a "Skip to main content" link (the first Tab on every admin page), so keyboard users no longer tab through the whole sidebar on each page. The admin menus are labelled for screen readers and announce the current page.

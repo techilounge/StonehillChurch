@@ -116,3 +116,71 @@ export function previewOverlayStyle(style: SectionStyle | undefined): CSSPropert
   if (opacity <= 0) return null;
   return { backgroundColor: style?.overlayColor ?? "#000000", opacity };
 }
+
+/*
+ * Block style presets (CMS-002). Blocks keep their style inline, so that it
+ * overrides each block's own classes (a heading's size, for example). The
+ * presets are Tailwind names, which mean nothing inside a style attribute,
+ * so each approved name is translated to the CSS Tailwind would produce.
+ */
+const PADDING_CSS: Record<string, CSSProperties> = {
+  "py-0": { paddingTop: 0, paddingBottom: 0 },
+  "py-4": { paddingTop: "1rem", paddingBottom: "1rem" },
+  "py-6": { paddingTop: "1.5rem", paddingBottom: "1.5rem" },
+  "py-8": { paddingTop: "2rem", paddingBottom: "2rem" },
+  "py-12": { paddingTop: "3rem", paddingBottom: "3rem" },
+  "py-16": { paddingTop: "4rem", paddingBottom: "4rem" },
+  "py-24": { paddingTop: "6rem", paddingBottom: "6rem" },
+  "p-0": { padding: 0 },
+  "p-2": { padding: "0.5rem" },
+  "p-4": { padding: "1rem" },
+  "p-6": { padding: "1.5rem" },
+  "p-8": { padding: "2rem" },
+};
+const MARGIN_CSS: Record<string, CSSProperties> = {
+  "my-0": { marginTop: 0, marginBottom: 0 },
+  "my-4": { marginTop: "1rem", marginBottom: "1rem" },
+  "my-8": { marginTop: "2rem", marginBottom: "2rem" },
+  "my-12": { marginTop: "3rem", marginBottom: "3rem" },
+  "m-0": { margin: 0 },
+  "m-2": { margin: "0.5rem" },
+  "m-4": { margin: "1rem" },
+  "m-6": { margin: "1.5rem" },
+  "m-8": { margin: "2rem" },
+};
+const FONT_SIZE_CSS: Record<string, CSSProperties> = {
+  "text-xs": { fontSize: "0.75rem", lineHeight: "1rem" },
+  "text-sm": { fontSize: "0.875rem", lineHeight: "1.25rem" },
+  "text-base": { fontSize: "1rem", lineHeight: "1.5rem" },
+  "text-lg": { fontSize: "1.125rem", lineHeight: "1.75rem" },
+  "text-xl": { fontSize: "1.25rem", lineHeight: "1.75rem" },
+  "text-2xl": { fontSize: "1.5rem", lineHeight: "2rem" },
+  "text-3xl": { fontSize: "1.875rem", lineHeight: "2.25rem" },
+  "text-4xl": { fontSize: "2.25rem", lineHeight: "2.5rem" },
+  "text-5xl": { fontSize: "3rem", lineHeight: "1" },
+  "text-6xl": { fontSize: "3.75rem", lineHeight: "1" },
+};
+const FONT_WEIGHT_CSS: Record<string, CSSProperties> = {
+  "font-light": { fontWeight: 300 },
+  "font-normal": { fontWeight: 400 },
+  "font-medium": { fontWeight: 500 },
+  "font-semibold": { fontWeight: 600 },
+  "font-bold": { fontWeight: 700 },
+};
+
+/** Inline CSS for a block's approved padding, margin, font-size and font-weight presets. */
+export function blockPresetStyles(style: {
+  padding?: string;
+  margin?: string;
+  fontSize?: string;
+  fontWeight?: string;
+}): CSSProperties {
+  const pick = (table: Record<string, CSSProperties>, key: string | undefined) =>
+    (key && Object.hasOwn(table, key) ? table[key] : undefined) ?? {};
+  return {
+    ...pick(PADDING_CSS, style.padding),
+    ...pick(MARGIN_CSS, style.margin),
+    ...pick(FONT_SIZE_CSS, style.fontSize),
+    ...pick(FONT_WEIGHT_CSS, style.fontWeight),
+  };
+}

@@ -938,12 +938,14 @@ function BlockInspector({
       {block.type === "iconText" && (
         <>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Name / Emoji</label>
+            <label htmlFor={`${block.id}-icon`} className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji)</label>
             <TextInput 
+              id={`${block.id}-icon`}
               value={block.content.icon || ""} 
               onChange={(e) => onChange({ content: { ...block.content, icon: e.target.value } })}
-              placeholder="e.g. star, user, or emoji"
+              placeholder="e.g. ⭐ 📅 📍"
             />
+            <p className="text-xs text-slate-500">Paste an emoji (Windows: Win + . ; Mac: Ctrl + Cmd + Space). An icon image, if set, is shown instead.</p>
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Image URL</label>
@@ -1027,12 +1029,14 @@ function BlockInspector({
           ) : (
             <>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji or text)</label>
+                <label htmlFor={`${block.id}-icon`} className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon (emoji or a letter)</label>
                 <TextInput
+                  id={`${block.id}-icon`}
                   value={block.content.icon || ""}
                   onChange={(e) => onChange({ content: { ...block.content, icon: e.target.value } })}
                   placeholder="e.g. ⭐ or A"
                 />
+                <p className="text-xs text-slate-500">Paste an emoji (Windows: Win + . ; Mac: Ctrl + Cmd + Space). An icon image, if set, is shown instead.</p>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Icon Image (optional)</label>
