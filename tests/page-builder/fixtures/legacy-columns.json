@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "sec_legacy_cols",
+      "type": "columns",
+      "layout": "left-sidebar",
+      "style": { "mobileStacking": "reverse", "alignItems": "center", "justifyContent": "between", "verticalSpacing": "gap-8" },
+      "columns": [
+        {
+          "id": "col_a",
+          "width": "1/3",
+          "style": { "padding": "p-4", "backgroundColor": "#1e3f66", "textColor": "#ffffff", "textAlign": "center" },
+          "blocks": [{ "id": "blk_a", "type": "heading", "content": { "text": "Sidebar", "level": "h3", "alignment": "center" } }]
+        },
+        {
+          "id": "col_b",
+          "width": "2/3",
+          "blocks": [
+            { "id": "blk_b", "type": "paragraph", "content": { "text": "Main column", "alignment": "justify" } },
+            { "id": "blk_c", "type": "image", "content": { "url": "/images/church.jpg", "alt": "Church", "caption": "Our building" } }
+          ]
+        },
+        { "id": "col_c", "width": "full", "blocks": [] },
+        { "id": "col_d", "blocks": [{ "id": "blk_d", "type": "spacer", "content": { "height": "3rem" } }] }
+      ]
+    },
+    {
+      "id": "sec_legacy_row_type",
+      "type": "row",
+      "style": { "mobileStacking": "keep" },
+      "columns": [
+        { "id": "col_e", "width": "1/4", "blocks": [] },
+        { "id": "col_f", "width": "3/4", "blocks": [] },
+        { "id": "col_g", "width": "1/2", "blocks": [] }
+      ]
+    }
+  ]
+}
