@@ -5,6 +5,13 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Fixed
+- Event times on the public site were shown in UTC (the live prayer meeting read "2:00 AM – 3:30 AM"). Event times are now entered, repeated and shown in Central time whatever the server's or editor's time zone, including across daylight-saving changes. Recurring events show their next occurrence on the event page, and an event no longer disappears from the list the moment it starts.
+- Editors only had "Save Draft": the Editor role had no publish permission, and the form gave no explanation. Editors can now publish and unpublish (owner decision); the form and list show the status, ask for confirmation, and link to the live page. "Save Draft" no longer silently unpublishes a live item.
+- Announcement image ratio and focal point were dropped on save. Both now save for announcements and events, the crop preview uses the same rule as the public pages, and "Original ratio" images (flyers) are shown whole on event and announcement pages and fitted, not cropped, on cards.
+- Events can be "All day" or "Time to be announced", and the end time is optional, so "after the service" events no longer need an invented time.
+- Saving failed with "This field is required." on empty SEO fields (and empty event descriptions): the form sends empty fields as null. They are optional again and fall back to the title and description. Save errors now list the fields by name.
+- Announcement action links that the public page would refuse (no https://) could be saved and then silently not shown. A bare domain now gets https:// added and other unsafe links are rejected when saving.
+- The homepage events section now shows featured events first.
 - Admin: opening a page your role cannot use (for example YouTube as an editor) no longer loops between that page and the login page until the browser gives up. You land on the dashboard with a note that your account does not have permission. The dashboard's shortcuts and "New Announcement" button now only show for pages you can open.
 - Admin: the Announcements, Events, Sermons, Ministries, Resources and Pages lists no longer throw a React hydration error. Their "Last updated" dates, form submission times, Recent Activity times and invitation expiry times are now shown in the church's time zone (Central) instead of the server's (UTC).
 - Media library: if the "where is this used?" check failed, the delete dialog said the file was unused. It now warns that usage could not be confirmed. The check also no longer skips a collection it cannot read, and it finds images referenced inside custom HTML.

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { 
   getHomepageSlides
 } from "@/lib/data/homepage";
-import { getUpcomingEvents } from "@/lib/data/events";
+import { getHomepageEvents } from "@/lib/data/events";
 import { getFeaturedMinistries } from "@/lib/data/ministries";
 import { getCachedSiteSettings, getCachedHomepageSlidesConfig, getCachedMediaSettings } from "@/lib/data/siteSettings";
 import { getLatestSermon } from "@/lib/data/sermons";
@@ -47,7 +47,7 @@ export default async function HomePage() {
   ] = await Promise.all([
     getHomepageSlides(),
     getLatestSermon(),
-    getUpcomingEvents(3),
+    getHomepageEvents(3),
     getFeaturedMinistries(4),
     getCachedSiteSettings(),
     getLeaders(),

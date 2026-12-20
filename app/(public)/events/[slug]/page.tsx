@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageHero } from "@/components/public/PageHero";
+import { ContentImage } from "@/components/public/ContentImage";
+import { formatEventDate, formatEventTime } from "@/lib/eventTime";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getEventBySlug } from "@/lib/data/events";
 import { getSiteSettings } from "@/lib/data/siteSettings";
@@ -52,17 +54,9 @@ export default async function EventDetailPage({ params }: EventPageProps) {
   }
 
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
-  const startDate = event.startDateTime ? new Date(event.startDateTime) : null;
-  const endDate = event.endDateTime ? new Date(event.endDateTime) : null;
-
-  const formattedDate = startDate
-    ? startDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
-    : "";
-
-  const formattedTime = startDate
-    ? startDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + 
-      (endDate ? ` - ${endDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : "")
-    : "";
+  // Church time (Central), whatever time zone the server runs in.
+  const formattedDate = formatEventDate(event);
+  const formattedTime = formatEventTime(event);
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50">
@@ -79,12 +73,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
           ),
         ]}
       />
-      <PageHero
-        title={event.title}
-        imageUrl={event.imageUrl}
-        imageAlt={event.imageAlt}
-        hasOverlap
-      />
+      {/* The image is shown in full below (flyers carry text), not as a darkened banner. */}
+      <PageHero title={event.title} hasOverlap />
 
       <section className="py-16 md:py-24 overflow-hidden -mt-16 md:-mt-24 relative z-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -104,6 +94,18 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             
             {/* Main Content */}
             <div className="p-8 md:p-10 flex-grow">
+              {event.imageUrl && (
+                <ContentImage
+                  imageUrl={event.imageUrl}
+                  alt={event.imageAlt || event.title}
+                  aspectRatio={event.aspectRatio}
+                  focalPointX={event.focalPointX}
+                  focalPointY={event.focalPointY}
+                  focalPointAuto={event.focalPointAuto}
+                  className="mb-8"
+                  priority
+                />
+              )}
               <h2 className="text-2xl font-bold tracking-tight mb-6 text-stonehill-primary border-b border-slate-200 pb-4">Event Details</h2>
               <div className="prose prose-lg max-w-none prose-headings:text-stonehill-primary prose-p:text-slate-900/80 prose-a:text-stonehill-accent hover:prose-a:text-stonehill-accent/80 leading-relaxed">
                 <div className="whitespace-pre-wrap">

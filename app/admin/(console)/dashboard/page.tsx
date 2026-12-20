@@ -27,6 +27,7 @@ const auditActionLabels: Record<string, string> = {
   create: "created",
   update: "updated",
   publish: "published",
+  unpublish: "unpublished",
   archive: "archived",
   delete: "deleted",
   reorder: "reordered",

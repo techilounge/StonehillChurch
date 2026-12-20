@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { resolveImageDisplay } from "@/lib/mediaHandling";
 import Link from "next/link";
 import { ArrowRight, Megaphone } from "lucide-react";
 import { Card } from "@/components/shared/Card";
@@ -64,7 +65,8 @@ export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
               alt={announcement.imageAlt || ""}
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className={`${resolveImageDisplay(announcement, announcement.imageUrl).ratio ? "object-cover" : "object-contain"} transition-transform duration-500 group-hover:scale-105`}
+              style={{ objectPosition: resolveImageDisplay(announcement, announcement.imageUrl).objectPosition }}
             />
           ) : (
             <div className="flex h-full items-center justify-center text-stonehill-primary/40">

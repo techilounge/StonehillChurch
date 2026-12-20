@@ -785,6 +785,60 @@ export async function publishCmsDocument(
   return serializeDocument(module, updated.id, updated.data);
 }
 
+/**
+ * Takes a published item off the website by returning it to draft. Needs the
+ * same permission as publishing.
+ */
+export async function unpublishCmsDocument(
+  module: CmsModule,
+  id: string,
+  actor: AdminSession,
+): Promise<CmsDocument> {
+  const config = getConfig(module);
+
+  if (config.lifecycle !== "status") {
+    throw new CmsAdminError("UNSUPPORTED_LIFECYCLE", "This module cannot be unpublished.", 400);
+  }
+
+  assertActorPermission(actor, config, "publish");
+
+  const existing = await getRawDocument(module, id);
+
+  if (!existing) {
+    throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
+  }
+
+  const db = getAdminFirestore();
+  const batch = db.batch();
+  batch.set(
+    db.collection(config.collection).doc(existing.id),
+    {
+      status: "draft",
+      publishedAt: null,
+      updatedAt: FieldValue.serverTimestamp(),
+      updatedBy: actor.uid,
+    },
+    { merge: true },
+  );
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "unpublish",
+    targetType: module,
+    targetId: existing.id,
+    targetName: auditTargetName(existing.data),
+  });
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
+
+  const updated = await getRawDocument(module, existing.id);
+
+  if (!updated) {
+    throw new CmsAdminError("UNPUBLISH_FAILED", "Document was not unpublished.", 500);
+  }
+
+  return serializeDocument(module, updated.id, updated.data);
+}
+
 export async function archiveCmsDocument(
   module: CmsModule,
   id: string,

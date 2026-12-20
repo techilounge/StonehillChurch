@@ -41,6 +41,7 @@ const EXPECTED: Record<AdminRole, readonly AdminPermission[]> = {
     "content:read",
     "content:create",
     "content:update",
+    "content:publish",
   ],
   VIEWER: ["admin:access", "media:read", "content:read"],
 };
@@ -70,10 +71,11 @@ describe("role x permission matrix", () => {
     }
   });
 
-  it("editors can upload media but cannot publish, delete or manage media", () => {
+  it("editors can upload media and publish, but cannot delete or manage media", () => {
     const editor = subject("EDITOR");
     expect(hasPermission(editor, "media:upload")).toBe(true);
-    for (const p of ["content:publish", "content:delete", "media:manage", "settings:manage"] as const) {
+    expect(hasPermission(editor, "content:publish")).toBe(true);
+    for (const p of ["content:delete", "media:manage", "settings:manage"] as const) {
       expect(hasPermission(editor, p)).toBe(false);
     }
   });

@@ -67,6 +67,8 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     "forms:manage",
     "audit_logs:read",
   ],
+  // Editors publish and unpublish directly (owner decision, 2026-12-19); every
+  // publish is recorded in the audit log. Deleting stays with admins.
   EDITOR: [
     "admin:access",
     "media:read",
@@ -74,6 +76,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     "content:read",
     "content:create",
     "content:update",
+    "content:publish",
   ],
   VIEWER: ["admin:access", "media:read", "content:read"],
 };

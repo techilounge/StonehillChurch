@@ -4,6 +4,11 @@
 // a full RRULE library because we only need to read + write the rules the
 // editor itself produces — anything more exotic is round-tripped via the
 // "custom" preset.
+//
+// All calendar math happens in the church's time zone (lib/churchTime.ts), so
+// "every Wednesday at 7 PM" stays 7 PM Central across DST changes and the
+// result does not depend on the server's or browser's time zone.
+import { CHURCH_TIME_ZONE, fromWallClock, toWallClock } from "@/lib/churchTime";
 
 export type RecurrencePreset =
   | "daily"
@@ -46,15 +51,15 @@ export type RecurrenceState = {
 const WEEKDAY_SET = new Set<Weekday>(WEEKDAYS.map((d) => d.value));
 
 export function defaultRecurrenceState(startDate?: Date): RecurrenceState {
-  const anchor = startDate ?? new Date();
+  const anchor = toNaive(startDate ?? new Date());
   return {
     preset: "weekly",
     interval: 1,
-    byDay: [WEEKDAYS[anchor.getDay()].value],
+    byDay: [WEEKDAYS[anchor.getUTCDay()].value],
     monthlyMode: "byDate",
-    byMonthDay: anchor.getDate(),
-    bySetPos: Math.min(4, Math.ceil(anchor.getDate() / 7)),
-    byDayMonthly: WEEKDAYS[anchor.getDay()].value,
+    byMonthDay: anchor.getUTCDate(),
+    bySetPos: Math.min(4, Math.ceil(anchor.getUTCDate() / 7)),
+    byDayMonthly: WEEKDAYS[anchor.getUTCDay()].value,
     end: { kind: "never" },
   };
 }
@@ -286,43 +291,55 @@ const WEEKDAY_INDEX: Record<Weekday, number> = {
   SA: 6,
 };
 
-function untilToDate(until: string): Date | null {
-  // RRULE UNTIL can be YYYYMMDD or YYYYMMDDTHHMMSSZ. Treat the date-only form
-  // as end-of-day UTC so equality comparisons with same-day occurrences pass.
-  const dateOnly = until.match(/^(\d{4})(\d{2})(\d{2})$/);
-  if (dateOnly) {
-    return new Date(Date.UTC(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 23, 59, 59));
-  }
-  const datetime = until.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z?$/);
-  if (datetime) {
-    return new Date(
-      Date.UTC(
-        Number(datetime[1]),
-        Number(datetime[2]) - 1,
-        Number(datetime[3]),
-        Number(datetime[4]),
-        Number(datetime[5]),
-        Number(datetime[6]),
-      ),
-    );
-  }
-  return null;
+/**
+ * Occurrence math works on "naive" dates: Date objects whose UTC fields hold
+ * the church's wall-clock time. Calendar steps (next day, next month) are then
+ * plain UTC arithmetic with no DST surprises, and each candidate is converted
+ * back to a real instant with fromWallClock.
+ */
+function toNaive(date: Date, timeZone = CHURCH_TIME_ZONE): Date {
+  const w = toWallClock(date, timeZone);
+  return new Date(Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute, w.second));
+}
+
+function fromNaive(naive: Date, timeZone = CHURCH_TIME_ZONE): Date {
+  return fromWallClock(
+    {
+      year: naive.getUTCFullYear(),
+      month: naive.getUTCMonth() + 1,
+      day: naive.getUTCDate(),
+      hour: naive.getUTCHours(),
+      minute: naive.getUTCMinutes(),
+    },
+    timeZone,
+  );
+}
+
+function untilToNaive(until: string): Date | null {
+  // RRULE UNTIL can be YYYYMMDD or YYYYMMDDTHHMMSSZ. The editor writes the
+  // chosen last day as YYYYMMDDT235959Z; treat both forms as the end of that
+  // day in church time so same-day occurrences are included.
+  const m = until.match(/^(\d{4})(\d{2})(\d{2})/);
+  if (!m) return null;
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59));
 }
 
 function cloneDateWithTimeOfDay(template: Date, year: number, month: number, day: number): Date {
   return new Date(
-    year,
-    month,
-    day,
-    template.getHours(),
-    template.getMinutes(),
-    template.getSeconds(),
-    template.getMilliseconds(),
+    Date.UTC(
+      year,
+      month,
+      day,
+      template.getUTCHours(),
+      template.getUTCMinutes(),
+      template.getUTCSeconds(),
+      template.getUTCMilliseconds(),
+    ),
   );
 }
 
 function daysInMonth(year: number, month: number): number {
-  return new Date(year, month + 1, 0).getDate();
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
 function nthWeekdayOfMonth(
@@ -333,7 +350,7 @@ function nthWeekdayOfMonth(
   anchor: Date,
 ): Date | null {
   if (n > 0) {
-    const first = new Date(year, month, 1).getDay();
+    const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
     const offset = (weekday - first + 7) % 7;
     const day = 1 + offset + (n - 1) * 7;
     if (day < 1 || day > daysInMonth(year, month)) return null;
@@ -341,7 +358,7 @@ function nthWeekdayOfMonth(
   }
   if (n < 0) {
     const last = daysInMonth(year, month);
-    const lastWeekday = new Date(year, month, last).getDay();
+    const lastWeekday = new Date(Date.UTC(year, month, last)).getUTCDay();
     const offset = (lastWeekday - weekday + 7) % 7;
     const day = last - offset + (n + 1) * 7;
     if (day < 1 || day > last) return null;
@@ -351,11 +368,8 @@ function nthWeekdayOfMonth(
 }
 
 function startOfWeek(d: Date): Date {
-  // Treat Sunday as the week start to match getDay()'s indexing.
-  const out = new Date(d);
-  out.setDate(out.getDate() - out.getDay());
-  out.setHours(0, 0, 0, 0);
-  return out;
+  // Treat Sunday as the week start to match getUTCDay()'s indexing.
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay()));
 }
 
 const MAX_ITERATIONS = 1500;
@@ -364,25 +378,28 @@ const MAX_ITERATIONS = 1500;
  * Walk RRULE occurrences forward from `anchor` and return the first occurrence
  * at or after `after`. Returns null when the rule is invalid, the series has
  * ended (COUNT/UNTIL exhausted), or no occurrence is found within an
- * iteration safety cap.
+ * iteration safety cap. Occurrences keep the anchor's wall-clock time in
+ * `timeZone` (default: the church's).
  *
  * Supports the subset produced by RecurrenceEditor: DAILY, WEEKLY (with
  * BYDAY), MONTHLY (BYMONTHDAY or BYDAY with positional prefix), YEARLY.
  */
 export function nextOccurrence(
   rule: string | null | undefined,
-  anchor: Date,
+  realAnchor: Date,
   after: Date = new Date(),
+  timeZone: string = CHURCH_TIME_ZONE,
 ): Date | null {
   if (!rule) return null;
-  if (Number.isNaN(anchor.getTime())) return null;
+  if (Number.isNaN(realAnchor.getTime())) return null;
 
   const parsed = parseRRuleString(rule);
   if (!parsed.FREQ) return null;
 
+  const anchor = toNaive(realAnchor, timeZone);
   const interval = Math.max(1, parsed.INTERVAL ?? 1);
   const count = parsed.COUNT ?? null;
-  const until = parsed.UNTIL ? untilToDate(parsed.UNTIL) : null;
+  const until = parsed.UNTIL ? untilToNaive(parsed.UNTIL) : null;
   const byDayTokens = parsed.BYDAY ?? [];
 
   let occurrenceIndex = 0;
@@ -395,7 +412,8 @@ export function nextOccurrence(
     if (until && candidate > until) return "stop";
     occurrenceIndex++;
     if (count !== null && occurrenceIndex > count) return "stop";
-    if (candidate >= after) return candidate;
+    const real = fromNaive(candidate, timeZone);
+    if (real >= after) return real;
     return "skip";
   };
 
@@ -403,7 +421,7 @@ export function nextOccurrence(
     case "DAILY": {
       for (let i = 0; i < MAX_ITERATIONS; i++) {
         const candidate = new Date(anchor);
-        candidate.setDate(anchor.getDate() + i * interval);
+        candidate.setUTCDate(anchor.getUTCDate() + i * interval);
         const result = check(candidate);
         if (result === "stop") return null;
         if (result instanceof Date) return result;
@@ -416,7 +434,7 @@ export function nextOccurrence(
         .map((t) => splitDayPrefix(t).day)
         .filter((d): d is Weekday => !!d);
       const days = plainDays.length > 0 ? plainDays : [
-        (Object.keys(WEEKDAY_INDEX) as Weekday[])[anchor.getDay()],
+        (Object.keys(WEEKDAY_INDEX) as Weekday[])[anchor.getUTCDay()],
       ];
       const dayNums = days.map((d) => WEEKDAY_INDEX[d]).sort((a, b) => a - b);
 
@@ -425,9 +443,9 @@ export function nextOccurrence(
         for (const dayNum of dayNums) {
           const candidate = cloneDateWithTimeOfDay(
             anchor,
-            week0.getFullYear(),
-            week0.getMonth(),
-            week0.getDate() + cycle * interval * 7 + dayNum,
+            week0.getUTCFullYear(),
+            week0.getUTCMonth(),
+            week0.getUTCDate() + cycle * interval * 7 + dayNum,
           );
           if (candidate < anchor) continue;
           const result = check(candidate);
@@ -443,30 +461,21 @@ export function nextOccurrence(
       const prefixed = byDayTokens.length === 1 ? splitDayPrefix(byDayTokens[0]) : null;
 
       for (let i = 0; i < MAX_ITERATIONS; i++) {
-        const year = anchor.getFullYear();
-        const month = anchor.getMonth() + i * interval;
+        const ym = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + i * interval, 1));
+        const year = ym.getUTCFullYear();
+        const month = ym.getUTCMonth();
         let candidate: Date | null = null;
         if (byMonthDay) {
-          const ym = new Date(year, month, 1);
-          if (byMonthDay > daysInMonth(ym.getFullYear(), ym.getMonth())) {
-            candidate = null;
-          } else {
-            candidate = cloneDateWithTimeOfDay(anchor, ym.getFullYear(), ym.getMonth(), byMonthDay);
-          }
+          candidate =
+            byMonthDay > daysInMonth(year, month)
+              ? null
+              : cloneDateWithTimeOfDay(anchor, year, month, byMonthDay);
         } else if (prefixed && prefixed.day && prefixed.prefix !== null) {
-          const ym = new Date(year, month, 1);
-          candidate = nthWeekdayOfMonth(
-            ym.getFullYear(),
-            ym.getMonth(),
-            WEEKDAY_INDEX[prefixed.day],
-            prefixed.prefix,
-            anchor,
-          );
+          candidate = nthWeekdayOfMonth(year, month, WEEKDAY_INDEX[prefixed.day], prefixed.prefix, anchor);
         } else {
           // Default to anchor's day-of-month.
-          const ym = new Date(year, month, 1);
-          const day = Math.min(anchor.getDate(), daysInMonth(ym.getFullYear(), ym.getMonth()));
-          candidate = cloneDateWithTimeOfDay(anchor, ym.getFullYear(), ym.getMonth(), day);
+          const day = Math.min(anchor.getUTCDate(), daysInMonth(year, month));
+          candidate = cloneDateWithTimeOfDay(anchor, year, month, day);
         }
         const result = check(candidate);
         if (result === "stop") return null;
@@ -479,9 +488,9 @@ export function nextOccurrence(
       for (let i = 0; i < 200; i++) {
         const candidate = cloneDateWithTimeOfDay(
           anchor,
-          anchor.getFullYear() + i * interval,
-          anchor.getMonth(),
-          anchor.getDate(),
+          anchor.getUTCFullYear() + i * interval,
+          anchor.getUTCMonth(),
+          anchor.getUTCDate(),
         );
         const result = check(candidate);
         if (result === "stop") return null;

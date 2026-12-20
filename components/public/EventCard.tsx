@@ -5,6 +5,8 @@ import { Serialized } from "@/lib/data/utils";
 import { ChurchEvent } from "@/types/content";
 import { Calendar, MapPin, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/shared/Card";
+import { eventDateBadge, formatEventDate, formatEventTime } from "@/lib/eventTime";
+import { resolveImageDisplay } from "@/lib/mediaHandling";
 
 interface EventCardProps {
   event: Serialized<ChurchEvent>;
@@ -30,22 +32,14 @@ function getSafeEventImageUrl(imageUrl: string | null | undefined) {
 }
 
 export function EventCard({ event }: EventCardProps) {
-  const startDate = event.startDateTime ? new Date(event.startDateTime) : null;
-  const endDate = event.endDateTime ? new Date(event.endDateTime) : null;
   const imageUrl = getSafeEventImageUrl(event.imageUrl);
-
-  const formattedMonth = startDate
-    ? startDate.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
-    : "";
-  const formattedDay = startDate
-    ? startDate.toLocaleDateString("en-US", { day: "2-digit" })
-    : "";
-    
-  const startTimeStr = startDate ? startDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
-  const endTimeStr = endDate ? endDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
-  const formattedTime = startDate
-    ? (endTimeStr && startTimeStr !== endTimeStr ? `${startTimeStr} - ${endTimeStr}` : startTimeStr)
-    : "";
+  // Church time (Central), whatever time zone the server runs in.
+  const badge = eventDateBadge(event);
+  const formattedDate = formatEventDate(event);
+  const formattedTime = formatEventTime(event);
+  // Original-ratio images (flyers) are fitted whole; cropped ratios fill the
+  // box around the focal point, matching the editor's preview.
+  const display = imageUrl ? resolveImageDisplay(event, imageUrl) : null;
 
   return (
     <Link
@@ -59,7 +53,9 @@ export function EventCard({ event }: EventCardProps) {
               src={imageUrl}
               alt={event.imageAlt || event.title}
               fill
-              className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+              sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+              className={`${display?.ratio ? "object-cover" : "object-contain"} motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105`}
+              style={display?.ratio ? { objectPosition: display.objectPosition } : undefined}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-slate-500/50">
@@ -67,10 +63,10 @@ export function EventCard({ event }: EventCardProps) {
             </div>
           )}
           {/* Date Badge */}
-          {startDate && (
+          {badge && (
             <div className="absolute top-4 left-4 bg-white/95 backdrop-blur rounded-xl shadow-sm flex flex-col items-center justify-center w-14 h-16 text-center border border-slate-200/50">
-              <span className="text-xs font-bold text-stonehill-primary leading-none uppercase">{formattedMonth}</span>
-              <span className="text-xl font-bold text-slate-900 leading-none mt-1">{formattedDay}</span>
+              <span className="text-xs font-bold text-stonehill-primary leading-none uppercase">{badge?.month}</span>
+              <span className="text-xl font-bold text-slate-900 leading-none mt-1">{badge?.day}</span>
             </div>
           )}
         </div>
@@ -81,6 +77,12 @@ export function EventCard({ event }: EventCardProps) {
           </h3>
           
           <div className="mt-auto space-y-2 text-sm text-slate-500">
+            {formattedDate && (
+              <div className="flex items-start gap-2">
+                <Calendar className="w-4 h-4 mt-0.5 shrink-0" />
+                <span className="line-clamp-1">{formattedDate}</span>
+              </div>
+            )}
             {formattedTime && (
               <div className="flex items-start gap-2">
                 <Clock className="w-4 h-4 mt-0.5 shrink-0" />
