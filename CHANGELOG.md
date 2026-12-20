@@ -33,6 +33,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Activated the dashboard's Recent Activity feed with immutable audit records for CMS create/update/publish/archive/delete/reorder operations, admin role and access changes, and invitation create/resend/accept/revoke events. Audit records are committed atomically with their mutation and use Firestore server timestamps.
 
 ### Changed
+- Icons: lucide-react 1.94. Version 1 no longer ships brand logos, so the Facebook, Instagram and YouTube icons (footer, live page, admin) now come from `components/shared/BrandIcons.tsx`, drawn exactly as before. Lucide redrew a few icons, such as the megaphone and tags in the admin menu.
 - Development tools: Vitest 5, ESLint 10, and Node type definitions for Node 24 (the version Vercel runs).
 - Upgraded to Next.js 16.5. Production builds use Turbopack. `middleware.ts` is now `proxy.ts` (same CSP and sign-in redirect behaviour). Cache invalidation after admin edits keeps its immediate effect (`revalidateTag(tag, { expire: 0 })`). The `postcss` override is retired because Next now ships a fixed release. ESLint uses eslint-config-next's native flat configs, and its new React Compiler hook rules report 16 findings as warnings until they are fixed (BACKLOG QA-008).
 - Page-builder blocks are typed by block type, and stored documents are cleaned up in one place (`lib/pageBuilderDocument.ts`) before the editor or the public page uses them. The codebase no longer uses `any`, and new uses fail lint.

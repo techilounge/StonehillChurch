@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { ExternalLink, Save, Youtube } from "lucide-react";
+import { ExternalLink, Save } from "lucide-react";
+import { Youtube } from "@/components/shared/BrandIcons";
 import { CheckboxField } from "@/components/forms/CheckboxField";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
