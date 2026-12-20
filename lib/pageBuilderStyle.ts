@@ -5,7 +5,7 @@
  * editor's working copy (canvas); nothing here validates values.
  */
 import type { CSSProperties } from "react";
-import { cssUrl, isValidSafeUrl } from "@/lib/pageBuilderSafety";
+import { cssUrl, isValidSafeUrl, sanitizeStyle } from "@/lib/pageBuilderSafety";
 import type { BackgroundType, DevicePreview, SectionStyle, StructuredPadding } from "@/types/pageBuilder";
 import type { SpacingTokens } from "@/types/settings";
 
@@ -182,5 +182,30 @@ export function blockPresetStyles(style: {
     ...pick(MARGIN_CSS, style.margin),
     ...pick(FONT_SIZE_CSS, style.fontSize),
     ...pick(FONT_WEIGHT_CSS, style.fontWeight),
+  };
+}
+
+/** CSS font stack for a block's approved font-family preset. */
+export function blockFontFamily(family: string | undefined): string | undefined {
+  switch (family) {
+    case "heading": return "var(--font-display)";
+    case "handwritten": return "var(--font-handwritten)";
+    case "sans": return "var(--font-sans)";
+    default: return undefined;
+  }
+}
+
+/**
+ * Inline CSS for a block's stored style: presets, text colour, background and
+ * font. Shared by the public renderer and the editor preview so they match.
+ * Unapproved values are dropped by sanitizeStyle.
+ */
+export function blockInlineStyles(style: unknown): CSSProperties {
+  const clean = sanitizeStyle(style, true) || {};
+  return {
+    ...blockPresetStyles(clean),
+    color: clean.textColor,
+    backgroundColor: clean.backgroundColor,
+    fontFamily: blockFontFamily(clean.fontFamily),
   };
 }

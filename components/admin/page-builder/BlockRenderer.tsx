@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { PageBlock, BlockType, PageColumn, CountdownContent } from "@/types/pageBuilder";
 import { usePageBuilder, type PageBuilderContextType } from "./PageBuilderContext";
-import { previewBackgroundFill, previewSpacingStyle } from "@/lib/pageBuilderStyle";
+import { blockInlineStyles, previewBackgroundFill, previewSpacingStyle } from "@/lib/pageBuilderStyle";
 import { ChevronUp, ChevronDown, Plus } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
 import { cssUrl, isValidSafeUrl, safeCssColor, sanitizeCornerRadius, sanitizeHtml, formatParagraphHtml, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
@@ -281,6 +281,11 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
   const hasMedia = !!media?.url;
   const align = block.style?.textAlign || (type === "image" ? content.alignment : undefined) || "left";
   const cornerCss = media ? sanitizeCornerRadius(media.cornerRadius) : undefined;
+  // The block's colour, background, font and preset styles, exactly as the
+  // public page applies them. Text blocks take them on the text element (so
+  // they beat the default classes); other blocks on a wrapper.
+  const previewStyle = blockInlineStyles(block.style);
+  const stylesOnText = type === "heading" || type === "paragraph" || type === "html";
   const containerStyle: React.CSSProperties | undefined = media
     ? {
         width: typeof media.width === "string" && media.width ? media.width : undefined,
@@ -344,6 +349,10 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
       
       {/* Block Content (pointer-events-none so click bubbles to the container to select it) */}
       <div className={`pointer-events-none p-4 ${fixedHeight ? "h-full flex flex-col" : ""}`}>
+      <div
+        style={stylesOnText ? undefined : previewStyle}
+        className={fixedHeight ? "flex flex-col flex-1 min-h-0" : undefined}
+      >
         {type === "heading" && (() => {
           const hAlign = block.style?.textAlign || content.alignment || "left";
           const alignClass = hAlign === "center" ? "text-center" : hAlign === "right" ? "text-right" : "text-left";
@@ -359,7 +368,8 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
                     content.level === "h4" ? "text-xl md:text-2xl" :
                     content.level === "h5" ? "text-lg md:text-xl" :
                     "text-base md:text-lg"
-                  } ${alignClass}`
+                  } ${alignClass}`,
+                  style: previewStyle,
                 }, 
                 content.text || "Heading Text"
               )}
@@ -381,10 +391,11 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
               {hasText ? (
                 <div
                   className={`text-slate-700 leading-relaxed font-sans paragraph-content ${alignClass}`}
+                  style={previewStyle}
                   dangerouslySetInnerHTML={{ __html: formatParagraphHtml(content.text) }}
                 />
               ) : (
-                <p className={`text-slate-700 leading-relaxed font-sans ${alignClass}`}>
+                <p className={`text-slate-700 leading-relaxed font-sans ${alignClass}`} style={previewStyle}>
                   Paragraph text goes here.
                 </p>
               )}
@@ -404,6 +415,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
               {hasHtml ? (
                 <div
                   className="prose prose-sm max-w-none custom-html-content"
+                  style={previewStyle}
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.html) }}
                 />
               ) : (
@@ -935,6 +947,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             </div>
           );
         })()}
+      </div>
       </div>
     </div>
   );
