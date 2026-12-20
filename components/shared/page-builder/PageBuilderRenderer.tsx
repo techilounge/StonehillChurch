@@ -33,6 +33,7 @@ import { normalizePageBuilderDocument } from "@/lib/pageBuilderDocument";
 import { useNow } from "@/lib/hooks/useNow";
 import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
 import { displayIcon } from "@/lib/pageBuilderIcons";
+import { PB_SIZES, pbImageProps } from "@/lib/pageBuilderImage";
 import { blockPresetStyles, effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
 
 interface PageBuilderRendererProps {
@@ -408,7 +409,7 @@ function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: s
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img 
-        src={thumbnailUrl} 
+        {...pbImageProps(thumbnailUrl, PB_SIZES.content)}
         alt={title || "Play video"} 
         className="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"
       />
@@ -595,7 +596,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
                 }}
               >
                 <img
-                  src={safeImgUrl}
+                  {...pbImageProps(safeImgUrl, PB_SIZES.content)}
                   alt={content?.alt || ""}
                   className={`block w-full ${imgHeight || hasRatio ? 'h-full object-cover' : 'h-auto'}`}
                   style={{
@@ -779,7 +780,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
         <Card className="h-full overflow-hidden flex flex-col" style={inlineStyles}>
           {safeImgUrl && (
             <div className="aspect-video w-full relative overflow-hidden">
-              <img src={safeImgUrl} alt={content?.imageAlt || content?.title || ""} className="object-cover w-full h-full" />
+              <img {...pbImageProps(safeImgUrl, PB_SIZES.half)} alt={content?.imageAlt || content?.title || ""} className="object-cover w-full h-full" />
             </div>
           )}
           <div className={`p-6 flex flex-col flex-1 ${textAlignClass}`}>
@@ -873,7 +874,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
             >
               {isImage && safeIconUrl ? (
                 <img
-                  src={safeIconUrl}
+                  {...pbImageProps(safeIconUrl, PB_SIZES.third)}
                   alt={content?.alt || ""}
                   className={`block w-full ${lockAspect ? "h-auto" : "h-full"}`}
                   style={lockAspect ? undefined : { objectFit: fitVal }}
@@ -954,7 +955,7 @@ function GalleryBlock({ images, content, inlineStyles }: {
           const tile = (
             <div className={`relative ${roundedClass} overflow-hidden bg-slate-100 aspect-square group`}>
               <img
-                src={img.url}
+                {...pbImageProps(img.url, PB_SIZES.third)}
                 alt={img.alt || ""}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
@@ -1046,7 +1047,7 @@ function GalleryLightbox({ images, index, onChange, onClose }: {
         </>
       )}
       <div className="max-w-6xl max-h-full flex flex-col items-center gap-3">
-        <img src={img.url} alt={img.alt || ""} className="max-w-full max-h-[85vh] object-contain" />
+        <img {...pbImageProps(img.url, PB_SIZES.screen)} alt={img.alt || ""} className="max-w-full max-h-[85vh] object-contain" />
         {img.caption && <p className="text-white/90 text-sm max-w-2xl text-center">{img.caption}</p>}
       </div>
     </div>
@@ -1090,7 +1091,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
       <img
         key={i}
         ref={slideImgRef(i)}
-        src={img.url}
+        {...pbImageProps(img.url, PB_SIZES.content)}
         alt={img.alt || ""}
         // The first image may be on screen at load (and the LCP image), so it
         // stays eager as before; later ones only load once requested above.

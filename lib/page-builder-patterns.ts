@@ -94,7 +94,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 id: "blk_hero_img",
                 type: "image",
                 content: {
-                  url: "/images/hero-welcome.jpg",
+                  url: "",
                   alt: "Stonehill Church family gathered outdoors laughing and studying the Bible together",
                   caption: "Worshipping together under grace"
                 }
@@ -201,7 +201,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 id: "blk_pastor_photo",
                 type: "image",
                 content: {
-                  url: "/images/pastor-greg.jpg",
+                  url: "",
                   alt: "Pastor Greg Thompson of Stonehill Seventh-day Adventist Church smiling and holding a Bible"
                 }
               }
@@ -333,7 +333,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   title: "Kids & Family Ministry",
                   text: "Nurturing lasting faith in the hearts of children through engaging, interactive Sabbath School classes, Pathfinders, and fun-filled family worship events.",
-                  imageUrl: "/images/ministries-kids.jpg",
+                  imageUrl: "",
                   buttonText: "Learn More",
                   buttonUrl: "/ministries/kids"
                 }
@@ -350,7 +350,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   title: "Youth & Young Adults",
                   text: "A safe, dynamic space for junior high, high school, and college students to ask big questions, build lifelong friendships, and put their faith into action.",
-                  imageUrl: "/images/ministries-youth.jpg",
+                  imageUrl: "",
                   buttonText: "Explore Youth",
                   buttonUrl: "/ministries/youth"
                 }
@@ -367,7 +367,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   title: "Community Support",
                   text: "Sharing Christ's love in highly practical ways through our weekly food pantry distributions, neighborhood cleanups, and local health check clinics.",
-                  imageUrl: "/images/ministries-community.jpg",
+                  imageUrl: "",
                   buttonText: "Get Involved",
                   buttonUrl: "/volunteer"
                 }
@@ -494,7 +494,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 id: "blk_event_photo",
                 type: "image",
                 content: {
-                  url: "/images/event-promo.jpg",
+                  url: "",
                   alt: "Stonehill Church community picnic tables lined with fresh fruit and baked breads"
                 }
               }
@@ -752,7 +752,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 id: "blk_contact_image",
                 type: "image",
                 content: {
-                  url: "/images/location-church-front.jpg",
+                  url: "",
                   alt: "Exterior front entrance view of Stonehill Seventh-day Adventist Church surrounded by lush trees"
                 }
               }
@@ -789,7 +789,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   title: "Jesus at the Center",
                   text: "We believe salvation is a free gift of grace received through faith in Jesus Christ—our Savior, our Creator, and our soon-coming King.",
-                  imageUrl: "/images/beliefs-jesus.jpg",
+                  imageUrl: "",
                   buttonText: "Discover Grace",
                   buttonUrl: "/about"
                 }
@@ -806,7 +806,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   title: "The Bible as Truth",
                   text: "The Holy Scriptures are the inspired, infallible word of God, serving as our ultimate guide for faith, daily living, and eternal hope.",
-                  imageUrl: "/images/beliefs-bible.jpg",
+                  imageUrl: "",
                   buttonText: "Study Scripture",
                   buttonUrl: "/about"
                 }
@@ -823,7 +823,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   title: "The Sabbath Gift",
                   text: "We celebrate the biblical seventh-day Sabbath (Saturday) as a holy sanctuary in time, created for rest, fellowship, and worship.",
-                  imageUrl: "/images/beliefs-sabbath.jpg",
+                  imageUrl: "",
                   buttonText: "Learn More",
                   buttonUrl: "/about"
                 }
@@ -859,7 +859,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 id: "blk_youth_photo",
                 type: "image",
                 content: {
-                  url: "/images/youth-campfire.jpg",
+                  url: "",
                   alt: "Pathfinder camp gather round a blazing fire pit during evening worship under the stars"
                 }
               }
