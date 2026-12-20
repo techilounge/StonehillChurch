@@ -45,7 +45,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **A11Y-001:** Complete admin skip navigation and desktop About-menu keyboard behavior.
 - [x] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
 - [x] **UI-002:** Improve admin empty and filtered-no-results states.
-- [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
+- [x] **UI-001:** Replace the placeholder favicon with the official brand asset.
 - [x] **CMS-002:** Page-builder block style presets (padding, margin, font size, font weight) have no effect on the public page.
 - [x] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
 - [x] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
@@ -186,7 +186,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### UI-001 — Replace placeholder favicon with the official brand asset
 
-- **Status:** Open — needs the brand asset
+- **Status:** Done 2026-12-20. The brand asset was already in the media library: the owner had set Settings → Favicon to the church logo (a 1481 px, 85 KB WebP that every first visit downloaded). `scripts/generate-icons.mjs` turns the logo into a real `favicon.ico` (16/32/48; the old one was Next's globe SVG with an .ico name), 192/512 px PNGs, and an Apple touch icon on white; `app/manifest.ts` adds a web manifest for home screens. A favicon set in Settings still wins and is now served through the image optimizer at 64/256 px (1.5 KB). To change the bundled icons, rerun the script with the new logo.
 
 ### UI-002 — Improve empty states in admin data views
 
@@ -215,6 +215,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| UI-001 site icons from the church logo; Apple touch icon and web manifest | 2026-12-20 | branch `ui/favicon` | `tests/site/icons.test.ts` (real ICO and PNGs, default vs Settings favicon, optimizer only for allowed hosts, manifest icons exist); production build: icon links, files and manifest return 200 with the right types, Settings favicon served at 1.5 KB; admin check 30/30, smoke 12/12 |
 | PERF-003 page-builder images resized by Next.js; missing pattern images removed | 2026-12-20 | branch `perf/page-builder-images` | `tests/page-builder/images.test.ts` (hosts in step with next.config, resized vs original URL cases); pattern-image existence test; production snapshot diffs are image attributes only; browser comparison against production on 4 CMS pages at desktop and mobile (same image boxes, all loaded, fewer bytes); admin check 30/30, smoke 12/12 |
 | CMS-002, A11Y-002, UI-003 page-builder style presets, 44px buttons, emoji icons | 2026-12-20 | branch `fix/page-builder-buttons-icons` | `tests/page-builder/style-presets.test.ts`, `buttons-icons.test.tsx`; snapshot changes reviewed line by line (production page snapshots unchanged apart from the button size class); built CSS contains the new responsive classes; browser check 10/10 (/about button 44px at desktop and mobile, was 36px in production; pastors-corner icons unchanged); admin check 30/30, smoke 12/12 |
 | UI-002 admin empty and no-results states | 2026-12-20 | branch `ui/admin-empty-states` | `tests/admin-ui/empty-states.test.tsx` (empty with/without create permission, no-match, Clear search, Escape, count announcement); signed-in check on a production build 48/48 (no-match, count, Clear search and focus on all 10 CMS lists against live data; forms filter message, label, Clear filters; media); admin check 30/30, smoke 12/12 |

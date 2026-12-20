@@ -7,6 +7,7 @@ import {
   normalizeSiteUrl,
 } from "@/lib/seo";
 import "./globals.css";
+import { siteIcons } from "@/lib/siteIcons";
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -32,9 +33,6 @@ const reenieBeanie = Reenie_Beanie({
 export async function generateMetadata(): Promise<Metadata> {
   const { getCachedSiteSettings } = await import("@/lib/data/siteSettings");
   const siteSettings = await getCachedSiteSettings();
-  const faviconUrl = typeof siteSettings?.["general.favicon_url"] === "string" 
-    ? siteSettings["general.favicon_url"] 
-    : "/favicon.ico";
 
   return {
     title: {
@@ -46,9 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/",
     },
-    icons: {
-      icon: faviconUrl,
-    },
+    icons: siteIcons(siteSettings?.["general.favicon_url"]),
     openGraph: {
       title: DEFAULT_SITE_NAME,
       description: DEFAULT_SITE_DESCRIPTION,
