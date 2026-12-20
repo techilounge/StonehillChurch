@@ -1,15 +1,10 @@
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { FlatCompat } from "@eslint/eslintrc";
 import { defineConfig, globalIgnores } from "eslint/config";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
 
 const eslintConfig = defineConfig([
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...nextVitals,
+  ...nextTs,
   {
     rules: {
       // The codebase has no `any` (QA-004, 2026-12-19). Use `unknown` and
@@ -18,6 +13,17 @@ const eslintConfig = defineConfig([
       // Purely stylistic: React escapes text content, so apostrophes and
       // quotes in JSX text are safe.
       "react/no-unescaped-entities": "off",
+    },
+  },
+  {
+    // New React Compiler rules in eslint-config-next 16 (react-hooks v7).
+    // Warnings until the 16 existing findings are fixed (BACKLOG QA-008).
+    // Same file pattern as eslint-config-next, which registers the plugin.
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+    rules: {
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/immutability": "warn",
+      "react-hooks/purity": "warn",
     },
   },
   {

@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
           },
-          // Content-Security-Policy is set per-request in middleware.ts so it
+          // Content-Security-Policy is set per-request in proxy.ts so it
           // can carry a fresh nonce for script-src instead of 'unsafe-inline'.
         ],
       },

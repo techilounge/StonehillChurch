@@ -36,6 +36,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
 - [x] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [ ] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
+- [ ] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
 - [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
 ### P3 — Accessibility, performance, and polish
@@ -133,10 +134,16 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 ### QA-007 — Dependency majors still pending
 
 - **Status:** Open (in progress)
-- **Progress (2026-12-19):** In-range refresh and `npm audit fix` cleared all 14 advisories (0 remaining, dev included). Retired the `dompurify` and `websocket-driver` overrides; added a scoped `@tailwindcss/typography` → `postcss-selector-parser` 6.1.6 override (typography 0.5.20 still pins 6.0.10). firebase 13.5 done, grpc-js override retired. Next: Next.js 16 (retires the postcss override), then the smaller majors (`@types/node` 24 to match the Node 24 runtime, isomorphic-dompurify, lucide-react, tailwind-merge, eslint 10, vitest 5, Tailwind 4, TypeScript 7).
+- **Progress (2026-12-19):** In-range refresh and `npm audit fix` cleared all 14 advisories (0 remaining, dev included). Retired the `dompurify` and `websocket-driver` overrides; added a scoped `@tailwindcss/typography` → `postcss-selector-parser` 6.1.6 override (typography 0.5.20 still pins 6.0.10). firebase 13.5 done, grpc-js override retired. Next.js 16.5 done: postcss override retired, `middleware.ts` → `proxy.ts`, Turbopack builds, `revalidateTag(tag, { expire: 0 })` (same behaviour as before), ESLint native flat config. Next: the smaller majors (`@types/node` 24 to match the Node 24 runtime, isomorphic-dompurify, lucide-react, tailwind-merge, eslint 10, vitest 5, Tailwind 4, TypeScript 7).
 - **Note:** Remaining overrides — remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31); plus `dompurify` 3.5.1 and `websocket-driver` 0.8.3 for advisories published after the 2026-12-05 QA-005 deployment.
 - **Evidence:** Audit is clean via overrides (2026-11-14). 2026-12-19: new moderate advisory GHSA-rfgr-cjwv-66j6 in `semver` under `jsonwebtoken` (below the CI high threshold; `npm audit fix` available). Note: firebase 13 does NOT clear the grpc-js advisory (still pins ~1.9). Next.js 16 is the remaining major; it would let the `postcss` override go.
 - **Resolution:** Upgrade deliberately, one major per change, with a preview deployment check.
+
+### QA-008 — React Compiler hook-rule findings
+
+- **Status:** Open
+- **Evidence:** eslint-config-next 16 enables react-hooks v7 rules. They flag 16 places (set to warnings in `eslint.config.mjs` so the Next 16 upgrade stayed a dependency-only change): `set-state-in-effect` ×12 (prop-to-state syncing in CmsModuleList, PendingInvitesTable, AnnouncementBannerCarousel and LiveStatusProvider; "mounted" flags in BuilderCanvas and InfoIcon; fetch-on-mount in MediaManager; dialog reset in InviteUserDialog; storage and media-query reads in DynamicPopup and HeroCarousel; countdown ticks), `immutability` ×2 (MenuManager compares against refs that an effect reads), `purity` ×2 (`Date.now()` during render in LiveStatusProvider and the editor countdown preview).
+- **Resolution:** Derive values during render instead of copying them into state; use `useSyncExternalStore` for client-only reads; adjust state while rendering when a prop changes (React docs pattern). Then set the three rules back to error.
 
 ### PERF-002 — Revisit `force-dynamic` on the `[slug]` catch-all route
 

@@ -164,8 +164,8 @@ export async function POST(request: NextRequest) {
 
   await saveYoutubeSettings(parsed.settings, authResult.session.uid);
 
-  revalidateTag("youtube-settings");
-  revalidateTag("youtube-live");
+  revalidateTag("youtube-settings", { expire: 0 });
+  revalidateTag("youtube-live", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/live");
   revalidatePath("/sermons");
