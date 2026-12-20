@@ -101,7 +101,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
           <div className="bg-white rounded-3xl shadow-lg border border-slate-200 flex flex-col md:flex-row">
             
             {/* Main Content */}
-            <div className="p-8 md:p-10 flex-grow overflow-hidden">
+            <div className="p-8 md:p-10 grow overflow-hidden">
               {ministry.builderData?.sections?.length ? (
                 <PageBuilderRenderer document={ministry.builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
               ) : (
@@ -132,7 +132,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
               
               {ministry.meetingTime && (
                 <div className="flex items-start gap-4">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                  <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <Clock className="w-6 h-6" />
                   </div>
                   <div>
@@ -144,7 +144,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
 
               {ministry.leaderName && (
                 <div className="flex items-start gap-4">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                  <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <User className="w-6 h-6" />
                   </div>
                   <div>
@@ -156,7 +156,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
 
               {ministry.leaderEmail && (
                 <div className="flex items-start gap-4">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                  <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <Mail className="w-6 h-6" />
                   </div>
                   <div>
@@ -169,7 +169,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
               )}
 
               <div className="flex items-start gap-4">
-                 <div className="bg-white p-3 rounded-full shadow-sm text-stonehill-primary ring-1 ring-slate-200">
+                 <div className="bg-white p-3 rounded-full shadow-xs text-stonehill-primary ring-1 ring-slate-200">
                     <Users className="w-6 h-6" />
                   </div>
                   <div>
@@ -184,7 +184,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
                     href={ministry.ctaHref}
                     target={ministry.openInNewTab ? "_blank" : undefined}
                     rel={ministry.openInNewTab ? "noopener noreferrer" : undefined}
-                    className="w-full flex items-center justify-center gap-2 bg-stonehill-accent hover:bg-stonehill-accent/90 text-slate-900 py-3.5 px-6 rounded-xl transition-all font-semibold shadow-sm hover:-translate-y-0.5 text-center"
+                    className="w-full flex items-center justify-center gap-2 bg-stonehill-accent hover:bg-stonehill-accent/90 text-slate-900 py-3.5 px-6 rounded-xl transition-all font-semibold shadow-xs hover:-translate-y-0.5 text-center"
                   >
                     {ministry.ctaLabel || "Get Involved"}
                   </Link>

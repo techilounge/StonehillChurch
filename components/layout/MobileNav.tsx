@@ -51,7 +51,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
       {isOpen && (
         <div className="fixed inset-0 z-50">
           <div 
-            className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm" 
+            className="fixed inset-0 bg-slate-900/20 backdrop-blur-xs" 
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
@@ -59,7 +59,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
             <div className="flex items-center justify-between">
               <Link
                 href="/"
-                className="-m-1.5 rounded-sm p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                className="-m-1.5 rounded-xs p-1.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                 onClick={() => setIsOpen(false)}
               >
                 <div className="flex items-center gap-3">
@@ -98,7 +98,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-stonehill-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                          className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-stonehill-dark transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                           onClick={() => setIsOpen(false)}
                         >
                           {item.label}
@@ -107,7 +107,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                         <Link
                           href={item.href}
                           aria-current={pathname === item.href ? "page" : undefined}
-                          className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-stonehill-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                          className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-stonehill-dark transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                           onClick={() => setIsOpen(false)}
                         >
                           {item.label}
@@ -122,7 +122,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                                 href={subItem.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="-mx-3 block rounded-lg px-3 py-2 text-base font-medium leading-7 text-slate-600 hover:bg-slate-50 hover:text-stonehill-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                                className="-mx-3 block rounded-lg px-3 py-2 text-base font-medium leading-7 text-slate-600 hover:bg-slate-50 hover:text-stonehill-primary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                                 onClick={() => setIsOpen(false)}
                               >
                                 {subItem.label}
@@ -132,7 +132,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                                 key={subItem.href}
                                 href={subItem.href}
                                 aria-current={pathname === subItem.href ? "page" : undefined}
-                                className="-mx-3 block rounded-lg px-3 py-2 text-base font-medium leading-7 text-slate-600 hover:bg-slate-50 hover:text-stonehill-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+                                className="-mx-3 block rounded-lg px-3 py-2 text-base font-medium leading-7 text-slate-600 hover:bg-slate-50 hover:text-stonehill-primary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
                                 onClick={() => setIsOpen(false)}
                               >
                                 {subItem.label}

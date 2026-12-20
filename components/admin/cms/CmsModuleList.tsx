@@ -501,7 +501,7 @@ export function CmsModuleList({
               onDragEnd={handleDragEnd}
               modifiers={[restrictToVerticalAxis, restrictToParentElement]}
             >
-              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-xs">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50/40">
                     <tr>
@@ -559,11 +559,11 @@ export function CmsModuleList({
                       return (
                         <article
                           key={doc.id}
-                          className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                          className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
                         >
                           <div className="flex min-w-0 flex-col gap-3">
                             <div className="min-w-0">
-                              <h2 className="break-words text-base font-semibold text-slate-900">
+                              <h2 className="wrap-break-word text-base font-semibold text-slate-900">
                                 {title}
                               </h2>
                               <p className="mt-1 text-xs text-slate-500">
@@ -611,7 +611,7 @@ export function CmsModuleList({
                   }
                 </div>
               )}
-            <div className={`${isAnnouncementModule ? "hidden xl:block" : ""} overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm`}>
+            <div className={`${isAnnouncementModule ? "hidden xl:block" : ""} overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-xs`}>
               <table className="min-w-full divide-y divide-slate-200">
                 <thead className="bg-slate-50/40">
                   <tr>
@@ -680,7 +680,7 @@ export function CmsModuleList({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           {/* Backdrop */}
           <div 
-            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
             onClick={() => !isMutating && setConfirmDialog(null)}
           />
           

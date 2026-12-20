@@ -416,12 +416,12 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
               >
                 <div className="aspect-video bg-slate-200" />
                 <div className="p-4 flex flex-col gap-2">
-                  <div className="h-4 w-3/4 bg-slate-200 rounded" />
-                  <div className="h-3 w-1/4 bg-slate-200 rounded mt-2" />
+                  <div className="h-4 w-3/4 bg-slate-200 rounded-sm" />
+                  <div className="h-3 w-1/4 bg-slate-200 rounded-sm mt-2" />
                 </div>
               </div>
             ))}

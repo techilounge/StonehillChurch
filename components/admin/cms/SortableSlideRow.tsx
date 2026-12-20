@@ -50,7 +50,7 @@ export function SortableSlideRow({ id, children, disabled }: SortableSlideRowPro
             flex items-center justify-center w-8 h-8 rounded
             text-slate-900/30 hover:text-slate-900/70
             hover:bg-slate-50/60
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent
+            focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent
             transition-colors
             ${disabled ? "opacity-30 cursor-not-allowed" : "cursor-grab active:cursor-grabbing"}
           `}

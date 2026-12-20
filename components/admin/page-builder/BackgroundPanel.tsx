@@ -144,7 +144,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
               onClick={() => setType(opt.value)}
               className={`px-2 py-1.5 rounded-md border text-xs font-medium transition-colors ${
                 activeType === opt.value
-                  ? "border-stonehill-accent bg-white text-slate-900 shadow-sm"
+                  ? "border-stonehill-accent bg-white text-slate-900 shadow-xs"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
               }`}
             >
@@ -179,7 +179,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
               type="color"
               value={style.backgroundColor && /^#[0-9a-fA-F]{6}$/.test(style.backgroundColor) ? style.backgroundColor : "#ffffff"}
               onChange={(e) => update({ backgroundColor: e.target.value })}
-              className="h-8 w-10 rounded border border-slate-200 cursor-pointer bg-white"
+              className="h-8 w-10 rounded-sm border border-slate-200 cursor-pointer bg-white"
               aria-label="Custom color"
             />
           </div>
@@ -203,7 +203,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
           {hasImage && (
             <>
               <div
-                className="h-20 w-full rounded border border-slate-200 bg-slate-100"
+                className="h-20 w-full rounded-sm border border-slate-200 bg-slate-100"
                 style={{
                   backgroundImage: `url(${style.backgroundImage})`,
                   backgroundSize: style.backgroundSize ?? "cover",
@@ -270,7 +270,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                     type="color"
                     value={style.overlayColor ?? "#000000"}
                     onChange={(e) => update({ overlayColor: e.target.value })}
-                    className="h-8 w-12 rounded border border-slate-200 cursor-pointer bg-white"
+                    className="h-8 w-12 rounded-sm border border-slate-200 cursor-pointer bg-white"
                     aria-label="Overlay color"
                   />
                   <span className="text-xs text-slate-600 w-16">{style.overlayColor ?? "#000000"}</span>
@@ -292,7 +292,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                 </div>
                 {overlayOn && (
                   <div
-                    className="h-6 w-full rounded"
+                    className="h-6 w-full rounded-sm"
                     style={{ backgroundColor: style.overlayColor ?? "#000000", opacity: style.overlayOpacity }}
                     aria-hidden="true"
                   />
@@ -306,7 +306,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
       {activeType === "gradient" && (
         <div className="space-y-2">
           <div
-            className="h-20 w-full rounded border border-slate-200"
+            className="h-20 w-full rounded-sm border border-slate-200"
             style={{ background: `linear-gradient(${gradient.angle}deg, ${gradient.from}, ${gradient.to})` }}
             aria-hidden="true"
           />
@@ -318,7 +318,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                   type="color"
                   value={gradient.from}
                   onChange={(e) => update({ backgroundGradient: { ...gradient, from: e.target.value } })}
-                  className="h-8 w-12 rounded border border-slate-200 cursor-pointer bg-white"
+                  className="h-8 w-12 rounded-sm border border-slate-200 cursor-pointer bg-white"
                   aria-label="Gradient from color"
                 />
                 <span className="text-xs text-slate-600">{gradient.from}</span>
@@ -331,7 +331,7 @@ export function BackgroundPanel({ value, onChange }: BackgroundPanelProps) {
                   type="color"
                   value={gradient.to}
                   onChange={(e) => update({ backgroundGradient: { ...gradient, to: e.target.value } })}
-                  className="h-8 w-12 rounded border border-slate-200 cursor-pointer bg-white"
+                  className="h-8 w-12 rounded-sm border border-slate-200 cursor-pointer bg-white"
                   aria-label="Gradient to color"
                 />
                 <span className="text-xs text-slate-600">{gradient.to}</span>

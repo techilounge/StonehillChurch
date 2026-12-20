@@ -21,7 +21,7 @@ export function LinkProblem({ message }: { message: string }) {
       </p>
       <Link
         href="/admin/login"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-stonehill-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-stonehill-dark hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
       >
         Go to sign in
       </Link>

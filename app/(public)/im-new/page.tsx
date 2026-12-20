@@ -44,7 +44,7 @@ export default async function ImNewPage() {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left max-w-5xl mx-auto">
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
               <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-4">
                 <Coffee className="w-6 h-6" />
               </div>
@@ -54,7 +54,7 @@ export default async function ImNewPage() {
               </p>
             </div>
             
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
               <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-4">
                 <Users className="w-6 h-6" />
               </div>
@@ -64,7 +64,7 @@ export default async function ImNewPage() {
               </p>
             </div>
 
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
               <div className="w-12 h-12 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mb-4">
                 <Heart className="w-6 h-6" />
               </div>
@@ -79,7 +79,7 @@ export default async function ImNewPage() {
 
       <section className="py-16 md:py-24 bg-slate-50 overflow-hidden">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-3xl shadow-sm p-8 md:p-12 border border-slate-200 flex flex-col md:flex-row items-center gap-12">
+          <div className="bg-white rounded-3xl shadow-xs p-8 md:p-12 border border-slate-200 flex flex-col md:flex-row items-center gap-12">
             <div className="flex-1">
               <h2 className="text-3xl font-bold tracking-tight mb-6 text-stonehill-primary">Join Us This Sabbath</h2>
               

@@ -322,7 +322,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
         </div>
       )}
 
-      <form className="bg-white border border-slate-200 shadow-sm rounded-xl" onSubmit={(e) => handleSubmit(e)}>
+      <form className="bg-white border border-slate-200 shadow-xs rounded-xl" onSubmit={(e) => handleSubmit(e)}>
         <div className="flex flex-col gap-6 p-4 sm:p-8">
           {config.fields.map((field, fieldIndex) => {
             if (field.showWhen && !field.showWhen(formData)) return null;
@@ -590,7 +590,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
                             <Image src={asText(value)} alt="Selected media" fill className="object-contain" />
                           ) : (
                             <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-50/50 text-center break-all text-xs font-medium text-slate-900">
-                              <span className="mb-2 p-2 bg-white rounded-full shadow-sm">
+                              <span className="mb-2 p-2 bg-white rounded-full shadow-xs">
                                 📄 Document
                               </span>
                               {asText(value).split('/').pop()}

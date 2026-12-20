@@ -41,9 +41,9 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
               </p>
             </div>
 
-            <div className="space-y-6 bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-white/20">
+            <div className="space-y-6 bg-white/10 p-6 rounded-2xl backdrop-blur-xs border border-white/20">
               <div className="flex items-start">
-                <MapPin className="w-6 h-6 mr-4 text-stonehill-accent flex-shrink-0 mt-1" />
+                <MapPin className="w-6 h-6 mr-4 text-stonehill-accent shrink-0 mt-1" />
                 <div>
                   <h3 className="font-bold text-lg">Address</h3>
                   <p className="text-white/80 mt-1">{address}</p>
@@ -51,7 +51,7 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
               </div>
 
               <div className="flex items-start">
-                <Clock className="w-6 h-6 mr-4 text-stonehill-accent flex-shrink-0 mt-1" />
+                <Clock className="w-6 h-6 mr-4 text-stonehill-accent shrink-0 mt-1" />
                 <div>
                   <h3 className="font-bold text-lg">Service Times</h3>
                   <div className="text-white/80 mt-1 space-y-1">
@@ -65,12 +65,12 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
               </div>
 
               <div className="flex items-center">
-                <Phone className="w-6 h-6 mr-4 text-stonehill-accent flex-shrink-0" />
+                <Phone className="w-6 h-6 mr-4 text-stonehill-accent shrink-0" />
                 <p className="text-white/80">{phone}</p>
               </div>
 
               <div className="flex items-center">
-                <Mail className="w-6 h-6 mr-4 text-stonehill-accent flex-shrink-0" />
+                <Mail className="w-6 h-6 mr-4 text-stonehill-accent shrink-0" />
                 <a href={`mailto:${email}`} className="text-white/80 hover:text-white hover:underline transition-all">
                   {email}
                 </a>
@@ -91,7 +91,7 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
           </div>
 
           {/* Interactive Map Lazy Load Area */}
-          <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-white/5 border border-white/10 flex items-center justify-center">
+          <div className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-white/5 border border-white/10 flex items-center justify-center">
             {!mapLoaded ? (
               <div className="text-center p-6">
                 <MapPin className="w-12 h-12 mx-auto text-white/40 mb-4" />

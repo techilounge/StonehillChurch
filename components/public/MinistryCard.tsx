@@ -14,7 +14,7 @@ export function MinistryCard({ ministry }: MinistryCardProps) {
   return (
     <Link
       href={`/ministries/${ministry.slug}`}
-      className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+      className="group block rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
     >
       <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-300">
         <div className="relative h-48 w-full bg-slate-50 overflow-hidden">
@@ -32,7 +32,7 @@ export function MinistryCard({ ministry }: MinistryCardProps) {
           )}
         </div>
 
-        <CardContent className="p-6 flex flex-col flex-grow text-center items-center">
+        <CardContent className="p-6 flex flex-col grow text-center items-center">
           <h3 className="text-xl font-bold font-display text-slate-900 mb-3 group-hover:text-stonehill-primary transition-colors">
             {ministry.name}
           </h3>

@@ -13,21 +13,21 @@ const roboto = Roboto({
   weight: ["400", "500", "700"],
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-roboto",
 });
 
 const yesevaOne = Yeseva_One({
   weight: "400",
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-display",
+  variable: "--font-yeseva",
 });
 
 const reenieBeanie = Reenie_Beanie({
   weight: "400",
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-handwritten",
+  variable: "--font-reenie",
 });
 
 export async function generateMetadata(): Promise<Metadata> {

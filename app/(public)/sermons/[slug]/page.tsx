@@ -113,7 +113,7 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
             
             {/* Video Player */}
             {sermon.youtubeVideoId ? (
-              <div className="rounded-2xl overflow-hidden shadow-sm mb-8 ring-1 ring-slate-200 bg-slate-900">
+              <div className="rounded-2xl overflow-hidden shadow-xs mb-8 ring-1 ring-slate-200 bg-slate-900">
                 <YouTubeLiteEmbed
                   videoId={sermon.youtubeVideoId}
                   title={sermon.title}
@@ -122,7 +122,7 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
                 />
               </div>
             ) : sermon.thumbnailUrl ? (
-              <div className="aspect-video w-full rounded-2xl overflow-hidden mb-8 relative shadow-sm ring-1 ring-slate-200 bg-slate-50">
+              <div className="aspect-video w-full rounded-2xl overflow-hidden mb-8 relative shadow-xs ring-1 ring-slate-200 bg-slate-50">
                 <Image
                   src={sermon.thumbnailUrl}
                   alt={sermon.thumbnailAlt || sermon.title}
@@ -150,7 +150,7 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
 
             <div className="prose prose-lg max-w-none prose-headings:text-stonehill-primary prose-p:text-slate-900/80 leading-relaxed">
               {sermon.scripture && (
-                <blockquote className="border-l-4 border-stonehill-accent pl-6 italic text-slate-900 bg-slate-50 p-6 rounded-r-2xl mb-10 shadow-sm">
+                <blockquote className="border-l-4 border-stonehill-accent pl-6 italic text-slate-900 bg-slate-50 p-6 rounded-r-2xl mb-10 shadow-xs">
                   <p className="m-0 text-xl leading-relaxed">{sermon.scripture}</p>
                 </blockquote>
               )}

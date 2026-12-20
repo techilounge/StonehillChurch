@@ -61,10 +61,10 @@ const actions: QuickAction[] = [
 ];
 
 const DEFAULT_CARD_CLASS =
-  "group relative flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center shadow-sm transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-stonehill-accent hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
+  "group relative flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center shadow-xs transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-stonehill-accent hover:bg-white hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
 
 const LIVE_CARD_CLASS =
-  "group relative flex flex-col items-center justify-center rounded-2xl border border-red-700 bg-gradient-to-br from-red-600 to-red-700 p-6 text-center shadow-md shadow-red-500/30 transition-all duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 motion-safe:animate-pulse-glow";
+  "group relative flex flex-col items-center justify-center rounded-2xl border border-red-700 bg-linear-to-br from-red-600 to-red-700 p-6 text-center shadow-md shadow-red-500/30 transition-all duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 motion-safe:animate-pulse-glow";
 
 export interface QuickActionsProps {
   isLive?: boolean;
@@ -132,7 +132,7 @@ function LiveBadge() {
     <span
       role="status"
       aria-label="Live stream currently active"
-      className="absolute top-2 right-2 inline-flex items-center gap-1.5 rounded-full bg-red-900/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ring-1 ring-white/30"
+      className="absolute top-2 right-2 inline-flex items-center gap-1.5 rounded-full bg-red-900/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs ring-1 ring-white/30"
     >
       <span className="relative inline-flex h-2 w-2">
         <span

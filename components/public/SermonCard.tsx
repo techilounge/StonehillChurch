@@ -22,7 +22,7 @@ export function SermonCard({ sermon }: SermonCardProps) {
   return (
     <Link
       href={`/sermons/${sermon.slug}`}
-      className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
+      className="group block rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
     >
       <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-300">
         <div className="relative aspect-video w-full bg-slate-50 overflow-hidden">
@@ -47,12 +47,12 @@ export function SermonCard({ sermon }: SermonCardProps) {
             </div>
           )}
 
-          <div className="absolute bottom-3 right-3 bg-black/70 text-white rounded-full p-2 backdrop-blur-sm">
+          <div className="absolute bottom-3 right-3 bg-black/70 text-white rounded-full p-2 backdrop-blur-xs">
             <PlayCircle className="w-5 h-5" />
           </div>
         </div>
 
-        <CardContent className="p-5 flex flex-col flex-grow">
+        <CardContent className="p-5 flex flex-col grow">
           {sermon.series && (
             <span className="text-xs font-semibold text-stonehill-primary uppercase tracking-wider mb-2">
               {sermon.series}

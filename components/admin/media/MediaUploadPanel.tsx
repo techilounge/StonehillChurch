@@ -125,7 +125,7 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
   };
 
   return (
-    <Card className="border-slate-200 shadow-sm overflow-hidden bg-white">
+    <Card className="border-slate-200 shadow-xs overflow-hidden bg-white">
       <CardContent className="p-6">
         <h2 className="text-lg font-semibold text-slate-900 mb-4">Upload New Media</h2>
         <form onSubmit={handleSubmit} className="space-y-6">

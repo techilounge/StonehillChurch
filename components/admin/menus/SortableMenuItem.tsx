@@ -65,7 +65,7 @@ export function SortableMenuItem({
         group flex items-center gap-3 rounded-xl border px-3 py-3 transition-all
         ${isDragging
           ? "bg-white shadow-lg shadow-stonehill-primary/10 ring-2 ring-stonehill-accent/40 border-stonehill-accent/40"
-          : "bg-white border-slate-200 hover:border-slate-300 hover:shadow-sm"
+          : "bg-white border-slate-200 hover:border-slate-300 hover:shadow-xs"
         }
         ${isSorting && !isDragging ? "transition-transform duration-200" : ""}
         ${depth === 1 ? "ml-10 border-l-4 border-l-stonehill-primary/20" : ""}
@@ -77,7 +77,7 @@ export function SortableMenuItem({
         className={`
           flex items-center justify-center w-8 h-8 rounded-lg shrink-0
           text-slate-300 hover:text-slate-500 hover:bg-slate-50
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent
+          focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent
           transition-colors
           ${disabled ? "opacity-30 cursor-not-allowed" : "cursor-grab active:cursor-grabbing"}
         `}
@@ -112,7 +112,7 @@ export function SortableMenuItem({
             type="button"
             onClick={() => onOutdent(item.id)}
             disabled={disabled}
-            className="flex items-center justify-center w-7 h-7 rounded-full border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-30"
+            className="flex items-center justify-center w-7 h-7 rounded-full border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-30"
             title="Move to top level"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -123,7 +123,7 @@ export function SortableMenuItem({
             type="button"
             onClick={() => onIndent(item.id)}
             disabled={disabled}
-            className="flex items-center justify-center w-7 h-7 rounded-full border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-30"
+            className="flex items-center justify-center w-7 h-7 rounded-full border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-30"
             title="Nest under previous item"
           >
             <ChevronRight className="h-3.5 w-3.5" />

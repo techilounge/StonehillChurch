@@ -58,7 +58,7 @@ export function LatestSermonSection({ sermon }: LatestSermonSectionProps) {
                 )}
               >
                 {isLive ? (
-                  <span className="mr-1.5 inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                  <span className="mr-1.5 inline-flex items-center gap-1 rounded-sm bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>

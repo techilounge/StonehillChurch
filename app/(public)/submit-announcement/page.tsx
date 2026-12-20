@@ -26,14 +26,14 @@ export default function SubmitAnnouncementPage() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold tracking-tight mb-4 text-stonehill-primary">Announcement Request</h2>
-            <div className="bg-white border-l-4 border-stonehill-accent p-6 rounded-r-2xl shadow-sm text-left">
+            <div className="bg-white border-l-4 border-stonehill-accent p-6 rounded-r-2xl shadow-xs text-left">
               <p className="text-lg text-slate-900/80 leading-relaxed m-0">
                 Please submit announcements by <span className="font-semibold text-slate-900">Wednesday evening</span> to be included in that weekend&apos;s bulletin and slides. All submissions are subject to review and approval by the church staff.
               </p>
             </div>
           </div>
           
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+          <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200">
             <AnnouncementRequestForm />
           </div>
         </div>

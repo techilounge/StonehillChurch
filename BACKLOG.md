@@ -36,7 +36,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
 - [x] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [x] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
-- [ ] **QA-009:** Tailwind CSS 4 migration (with tailwind-merge 3); track the majors blocked upstream (TypeScript 7, isomorphic-dompurify 4).
+- [x] **QA-009:** Tailwind CSS 4 migration with tailwind-merge 3 (done 2026-12-20). Still blocked upstream: TypeScript 7, isomorphic-dompurify 4 (see QA-009 below).
 - [x] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
 - [x] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
@@ -53,7 +53,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### Optional maintenance
 
-- [ ] **OPS-004:** Preview and optionally apply the idempotent announcement-field backfill.
+- [x] **OPS-004:** Announcement-field backfill applied 2026-12-20 (2 legacy documents; re-run dry run reports 0).
 
 ## Needs owner action (not code)
 
@@ -64,8 +64,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### OPS-004 — Optional: backfill announcement fields
 
-- **Status:** Optional
-- **How:** `npm run migrate:announcement-channels` (dry run), then `-- --apply`. Not required: legacy documents are normalized at read time.
+- **Status:** Complete — 2026-12-20
+- **Evidence:** `--apply` filled slug, summary, category and channel flags on `potluck-this-sabbath` and `vbs-volunteers` with their read-time values; a second dry run scanned 3, changed 0. Neither was publicly visible, so no page changed.
 
 ### OPS-005 — Enforce App Check on public forms
 
@@ -142,21 +142,15 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### QA-009 — Tailwind CSS 4 and upstream-blocked majors
 
-- **Status:** Open
-- **Tailwind 4 (with tailwind-merge 3, which targets Tailwind 4):** new CSS-first config replaces `tailwind.config`, the PostCSS plugin moves to `@tailwindcss/postcss`, and several utilities are renamed or rescaled (shadow, rounded, ring, outline defaults). Run the official upgrade tool on a branch, then compare screenshots of every public page and admin screen at desktop and mobile sizes against production before merging. Tailwind 3.4 still works with Next 16, so this is not urgent.
-- **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
-- **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
-
-### QA-009 — Tailwind CSS 4 and upstream-blocked majors
-
-- **Status:** Open
-- **Tailwind 4 (with tailwind-merge 3, which targets Tailwind 4):** new CSS-first config replaces `tailwind.config`, the PostCSS plugin moves to `@tailwindcss/postcss`, and several utilities are renamed or rescaled (shadow, rounded, ring, outline defaults). Run the official upgrade tool on a branch, then compare screenshots of every public page and admin screen at desktop and mobile sizes against production before merging. Tailwind 3.4 still works with Next 16, so this is not urgent.
+- **Status:** Tailwind part done 2026-12-20; the two majors below remain blocked upstream.
+- **Tailwind 4 (done):** upgrade tool, then manual fixes: the generated `@theme` referenced itself (brand colours and fonts), so colours are literal and next/font now sets `--font-roboto/--font-yeseva/--font-reenie`; element styles moved into `@layer base` (unlayered CSS beats all Tailwind 4 utilities, e.g. `a { color: inherit }` beat `text-white`); restored v3 border, placeholder and button-cursor defaults; reverted tool edits to stored values (`outline`, `blur`) and prose; `block` added to 84 inline labels inside `space-y` stacks (v4 puts the gap on the label as margin-bottom, which inline elements ignore); hidden-last-child stack switched to `gap`. Verified with 112 desktop/mobile screenshots (public and admin) against Tailwind 3: remaining differences are styles v3 never generated (`stonehill-*/NN` opacity tints: v3 could not apply opacity to `var()` colours) and `leading-*` now beating responsive `text-*` line heights.
+- **Watch for:** in `space-y-*` stacks, a hidden last child or an inline child loses or adds spacing; prefer `flex flex-col gap-*`.
 - **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
 - **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
 
 ### QA-008 — React Compiler hook-rule findings
 
-- **Status:** Open
+- **Status:** Done 2026-12-19 (see Completed).
 - **Evidence:** eslint-config-next 16 enables react-hooks v7 rules. They flag 16 places (set to warnings in `eslint.config.mjs` so the Next 16 upgrade stayed a dependency-only change): `set-state-in-effect` ×12 (prop-to-state syncing in CmsModuleList, PendingInvitesTable, AnnouncementBannerCarousel and LiveStatusProvider; "mounted" flags in BuilderCanvas and InfoIcon; fetch-on-mount in MediaManager; dialog reset in InviteUserDialog; storage and media-query reads in DynamicPopup and HeroCarousel; countdown ticks), `immutability` ×2 (MenuManager compares against refs that an effect reads), `purity` ×2 (`Date.now()` during render in LiveStatusProvider and the editor countdown preview).
 - **Resolution:** Derive values during render instead of copying them into state; use `useSyncExternalStore` for client-only reads; adjust state while rendering when a prop changes (React docs pattern). Then set the three rules back to error.
 

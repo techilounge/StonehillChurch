@@ -85,7 +85,7 @@ export function WelcomeSection({ settings = {}, leaders = [] }: WelcomeSectionPr
             <div className="space-y-6 text-slate-900/80 text-base md:text-lg leading-relaxed w-full max-w-xl text-center lg:text-left flex flex-col items-center lg:items-start">
               <p className="whitespace-pre-wrap">{rightParagraph1}</p>
               <p className="whitespace-pre-wrap">{rightParagraph2}</p>
-              <Link href="/about" className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
+              <Link href="/about" className={buttonVariants({ variant: "outline" })}>
                 Read More
               </Link>
             </div>

@@ -57,7 +57,7 @@ export function MediaGrid({
         return (
           <div
             key={asset.id}
-            className={`group flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm motion-safe:transition-all ${
+            className={`group flex flex-col overflow-hidden rounded-xl border bg-white shadow-xs motion-safe:transition-all ${
               selected
                 ? "border-stonehill-accent ring-2 ring-stonehill-accent/40"
                 : "border-slate-200 hover:shadow-md hover:border-stonehill-accent/30"
@@ -84,7 +84,7 @@ export function MediaGrid({
               {isBulkMode && (
                 <div className="absolute top-2 left-2 z-10">
                   <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 shadow-sm ${
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border-2 shadow-xs ${
                       selected
                         ? "bg-stonehill-accent border-stonehill-accent text-white"
                         : "bg-white/90 border-slate-300"
@@ -133,7 +133,7 @@ export function MediaGrid({
                         href={asset.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 bg-white/90 rounded-md hover:bg-white text-slate-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent"
+                        className="p-2 bg-white/90 rounded-md hover:bg-white text-slate-900 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
                         aria-label="Open in new tab"
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -142,7 +142,7 @@ export function MediaGrid({
                         <button
                           type="button"
                           onClick={() => onRequestDelete(asset.id)}
-                          className="p-2 bg-white/90 rounded-md hover:bg-red-50 text-red-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                          className="p-2 bg-white/90 rounded-md hover:bg-red-50 text-red-600 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500"
                           aria-label={`Delete ${asset.originalFileName}`}
                         >
                           <Trash2 className="h-4 w-4" />

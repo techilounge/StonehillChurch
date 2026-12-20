@@ -108,7 +108,7 @@ function InviteUserForm({ onClose, onCreated }: Omit<Props, "open">) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-900/60 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent"
+            className="rounded-md p-1 text-slate-900/60 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

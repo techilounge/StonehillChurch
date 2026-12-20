@@ -421,7 +421,7 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
             onClick={() => setActiveTab(tab.key)}
             className={`flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all ${
               activeTab === tab.key
-                ? "bg-white text-stonehill-primary shadow-sm"
+                ? "bg-white text-stonehill-primary shadow-xs"
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
@@ -441,7 +441,7 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
       </div>
 
       {/* Active tab content */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         {activeTab === "header" ? (
           <MenuTab
             location="header"
@@ -465,7 +465,7 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           {/* Backdrop */}
           <div 
-            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
             onClick={() => !isResetting && setConfirmResetLocation(null)}
           />
           

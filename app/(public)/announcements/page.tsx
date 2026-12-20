@@ -36,7 +36,7 @@ export default async function AnnouncementsIndexPage() {
               ))}
             </div>
           ) : (
-            <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+            <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
               <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-stonehill-primary/10 text-stonehill-primary">
                 <Megaphone className="h-8 w-8" aria-hidden="true" />
               </div>

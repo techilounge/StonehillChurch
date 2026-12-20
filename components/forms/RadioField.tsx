@@ -22,7 +22,7 @@ const RadioField = React.forwardRef<HTMLInputElement, RadioFieldProps>(
           id={fieldId}
           ref={ref}
           className={cn(
-            "mt-0.5 h-4 w-4 shrink-0 rounded-full border border-slate-200 accent-stonehill-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors",
+            "mt-0.5 h-4 w-4 shrink-0 rounded-full border border-slate-200 accent-stonehill-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors",
             hasError && "border-red-600 focus-visible:ring-red-600",
             className
           )}

@@ -407,7 +407,7 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
           title="Drag to resize width"
           onMouseDown={(e) => startResize(e, "e")}
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-auto absolute top-1/2 right-0 z-20 h-10 w-3 -translate-y-1/2 translate-x-1/2 rounded-full border border-white bg-stonehill-accent shadow cursor-ew-resize transition-transform hover:scale-125"
+          className="pointer-events-auto absolute top-1/2 right-0 z-20 h-10 w-3 -translate-y-1/2 translate-x-1/2 rounded-full border border-white bg-stonehill-accent shadow-sm cursor-ew-resize transition-transform hover:scale-125"
         />
         <button
           type="button"
@@ -415,7 +415,7 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
           title="Drag to resize height"
           onMouseDown={(e) => startResize(e, "s")}
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-auto absolute bottom-0 left-1/2 z-20 h-3 w-10 -translate-x-1/2 translate-y-1/2 rounded-full border border-white bg-stonehill-accent shadow cursor-ns-resize transition-transform hover:scale-125"
+          className="pointer-events-auto absolute bottom-0 left-1/2 z-20 h-3 w-10 -translate-x-1/2 translate-y-1/2 rounded-full border border-white bg-stonehill-accent shadow-sm cursor-ns-resize transition-transform hover:scale-125"
         />
         <button
           type="button"
@@ -423,7 +423,7 @@ export function BlockResizer({ block, sectionId, columnId, isSelected }: BlockRe
           title="Drag to resize"
           onMouseDown={(e) => startResize(e, "se")}
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-auto absolute bottom-0 right-0 z-20 h-4 w-4 translate-x-1/2 translate-y-1/2 rounded-sm border-2 border-stonehill-accent bg-white shadow cursor-nwse-resize transition-transform hover:scale-125"
+          className="pointer-events-auto absolute bottom-0 right-0 z-20 h-4 w-4 translate-x-1/2 translate-y-1/2 rounded-xs border-2 border-stonehill-accent bg-white shadow-sm cursor-nwse-resize transition-transform hover:scale-125"
         />
       </div>
     </div>

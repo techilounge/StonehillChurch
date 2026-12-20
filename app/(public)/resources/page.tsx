@@ -76,7 +76,7 @@ export default async function ResourcesPage() {
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {groupedResources[category].map((resource) => (
-                      <div key={resource.id} className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 flex flex-col h-full hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                      <div key={resource.id} className="bg-white rounded-2xl p-8 shadow-xs border border-slate-200 flex flex-col h-full hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                         <div className="flex items-start gap-4 mb-6">
                           <div className="bg-stonehill-primary/10 p-3 rounded-full text-stonehill-primary shrink-0">
                             <FileText className="w-6 h-6" />
@@ -118,7 +118,7 @@ export default async function ResourcesPage() {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-3xl mx-auto">
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-xs max-w-3xl mx-auto">
               <div className="w-16 h-16 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mx-auto mb-6">
                 <FileText className="w-8 h-8" />
               </div>

@@ -37,7 +37,7 @@ export default async function EventsIndexPage() {
               ))}
             </div>
           ) : (
-             <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-3xl mx-auto">
+             <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-xs max-w-3xl mx-auto">
                <div className="w-16 h-16 bg-stonehill-primary/10 text-stonehill-primary rounded-full flex items-center justify-center mx-auto mb-6">
                  <CalendarDays className="w-8 h-8" />
                </div>

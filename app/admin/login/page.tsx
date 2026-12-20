@@ -53,7 +53,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
       <div className="absolute left-4 top-4 sm:left-8 sm:top-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-950 hover:bg-slate-200/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stonehill-accent"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-950 hover:bg-slate-200/50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to website</span>
@@ -79,7 +79,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
         {/* Form Card */}
         <div className="rounded-xl border border-slate-200/60 bg-white px-6 py-10 shadow-xl shadow-stone-200/40 sm:px-10">
           {message && (
-            <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 shadow-sm">
+            <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 shadow-xs">
               {message}
             </div>
           )}

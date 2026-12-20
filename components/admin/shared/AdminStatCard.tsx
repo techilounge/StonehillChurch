@@ -17,7 +17,7 @@ interface AdminStatCardProps {
 
 export function AdminStatCard({ title, value, icon: Icon, trend, className }: AdminStatCardProps) {
   return (
-    <Card className={cn("overflow-hidden border-slate-200 shadow-sm hover:shadow-md hover:border-stonehill-accent/30 motion-safe:transition-all", className)}>
+    <Card className={cn("overflow-hidden border-slate-200 shadow-xs hover:shadow-md hover:border-stonehill-accent/30 motion-safe:transition-all", className)}>
       <CardContent className="p-6">
         <div className="flex items-center">
           <div className="flex-1">

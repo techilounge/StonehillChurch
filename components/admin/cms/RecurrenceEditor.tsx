@@ -172,7 +172,7 @@ export function RecurrenceEditor({
               key={opt.value}
               className={`flex items-start gap-2 rounded-md border p-2 cursor-pointer text-sm transition-colors ${
                 state.preset === opt.value
-                  ? "border-stonehill-accent bg-white shadow-sm"
+                  ? "border-stonehill-accent bg-white shadow-xs"
                   : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
@@ -249,7 +249,7 @@ export function RecurrenceEditor({
               return (
                 <label
                   key={d.value}
-                  className={`inline-flex items-center justify-center px-3 py-1.5 rounded-md text-sm cursor-pointer border transition-colors min-w-[3.25rem] ${
+                  className={`inline-flex items-center justify-center px-3 py-1.5 rounded-md text-sm cursor-pointer border transition-colors min-w-13 ${
                     checked
                       ? "bg-stonehill-accent text-white border-stonehill-accent"
                       : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
