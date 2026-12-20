@@ -35,7 +35,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-003:** Add media-validation, page-builder migration, and end-to-end smoke coverage.
 - [x] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
 - [x] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
-- [ ] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
+- [x] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
+- [ ] **QA-009:** Tailwind CSS 4 migration (with tailwind-merge 3); track the majors blocked upstream (TypeScript 7, isomorphic-dompurify 4).
 - [ ] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
 - [ ] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
@@ -133,11 +134,17 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### QA-007 — Dependency majors still pending
 
-- **Status:** Open (in progress)
-- **Progress (2026-12-19):** In-range refresh and `npm audit fix` cleared all 14 advisories (0 remaining, dev included). Retired the `dompurify` and `websocket-driver` overrides; added a scoped `@tailwindcss/typography` → `postcss-selector-parser` 6.1.6 override (typography 0.5.20 still pins 6.0.10). firebase 13.5 done, grpc-js override retired. Next.js 16.5 done: postcss override retired, `middleware.ts` → `proxy.ts`, Turbopack builds, `revalidateTag(tag, { expire: 0 })` (same behaviour as before), ESLint native flat config. Dev tools done: `@types/node` 24 (matches the Node 24 runtime), Vitest 5, ESLint 10. lucide-react 1 done (brand icons it dropped are kept in `components/shared/BrandIcons.tsx`). Remaining: Tailwind 4 together with tailwind-merge 3 (v3 targets Tailwind 4) — a CSS migration that needs a visual check of every page; isomorphic-dompurify 4 (needs jsdom 31, which hits the same Vercel ESM problem as the jsdom pin); TypeScript 7 (blocked: typescript-eslint and eslint-config-next accept TypeScript below 6.1).
-- **Note:** Remaining overrides — remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31); plus `dompurify` 3.5.1 and `websocket-driver` 0.8.3 for advisories published after the 2026-12-05 QA-005 deployment.
-- **Evidence:** Audit is clean via overrides (2026-11-14). 2026-12-19: new moderate advisory GHSA-rfgr-cjwv-66j6 in `semver` under `jsonwebtoken` (below the CI high threshold; `npm audit fix` available). Note: firebase 13 does NOT clear the grpc-js advisory (still pins ~1.9). Next.js 16 is the remaining major; it would let the `postcss` override go.
-- **Resolution:** Upgrade deliberately, one major per change, with a preview deployment check.
+- **Status:** Done 2026-12-19 (PRs #18–#22, each merged after CI and checked on production)
+- **Result:** `npm audit` 14 → 0 (dev included). Upgraded Firebase 13.5, Next.js 16.5 (`middleware.ts` → `proxy.ts`, Turbopack builds, native ESLint flat config), Vitest 5, ESLint 10, `@types/node` 24, lucide-react 1 (dropped brand icons kept in `components/shared/BrandIcons.tsx`), plus in-range updates (React 19.3, Firebase Admin 14.7). Retired 4 of 6 overrides: `dompurify`, `websocket-driver`, `@grpc/grpc-js`, `postcss` under `next`.
+- **Overrides still in place:** `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions failed with ERR_REQUIRE_ESM on the ESM-only versions, commit 86d78c6); `postcss-selector-parser` 6.1.6 under `@tailwindcss/typography` (added: typography 0.5.20 pins 6.0.10, which has a moderate advisory; Tailwind 3.4.19 already uses 6.1.6).
+- **Moved to QA-009:** Tailwind 4 + tailwind-merge 3, isomorphic-dompurify 4, TypeScript 7.
+
+### QA-009 — Tailwind CSS 4 and upstream-blocked majors
+
+- **Status:** Open
+- **Tailwind 4 (with tailwind-merge 3, which targets Tailwind 4):** new CSS-first config replaces `tailwind.config`, the PostCSS plugin moves to `@tailwindcss/postcss`, and several utilities are renamed or rescaled (shadow, rounded, ring, outline defaults). Run the official upgrade tool on a branch, then compare screenshots of every public page and admin screen at desktop and mobile sizes against production before merging. Tailwind 3.4 still works with Next 16, so this is not urgent.
+- **isomorphic-dompurify 4:** needs jsdom 31 (ESM-only dependencies). Retry when a preview can confirm a Vercel function that sanitizes HTML still loads, then drop the `jsdom` pin. Same check would let the `jose` pin go with `jwks-rsa` 4.
+- **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
 
 ### QA-008 — React Compiler hook-rule findings
 
@@ -194,6 +201,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| QA-007 dependency majors: audit 14 → 0, Firebase 13.5, Next.js 16.5, Vitest 5, ESLint 10, lucide-react 1; 4 of 6 overrides retired | 2026-12-19 | PRs #18–#22 | Each step: CI green, then production smoke test (12 public pages) and signed-in admin check (30 pages); Next 16 also checked locally (route modes identical, CSP/nonce/redirect headers); lucide icon classes identical on public pages |
 | QA-004 typed page-builder blocks, central normalization, save schema per block type, CSS value guards; no `any` left and the lint rule is an error | 2026-12-19 | branch `refactor/page-builder-types` | 872 tests pass in Central, UTC and Tokyo; render snapshots of 7 fixtures and 12 patterns unchanged by the refactor; editor check on a production build (all 17 block types added, saved, reopened, published, viewed; test page deleted) |
 | EVT-001 event times in church time; CMS-001 editor publishing, image crop persistence, all-day/TBA events, optional SEO, CTA links | 2026-12-19 | branch `fix/events-publishing-media` | 783 tests pass in Central, UTC and Tokyo; editor acceptance run (38 checks) on a UTC build; test items deleted |
 | Signed-in console check: fixed redirect loop on pages a role cannot open, React hydration errors on six admin lists, UTC times in admin views | 2026-12-19 | branch `fix/console-permission-redirects` | Signed in as an editor: all 26 console pages and 4 item pages load with no errors, also with the server in UTC; 37 new tests fail on the old code |
