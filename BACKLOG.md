@@ -132,8 +132,9 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### QA-007 — Dependency majors still pending
 
-- **Status:** Open
-- **Note:** `package.json` has six overrides. Remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31); plus `dompurify` 3.5.1 and `websocket-driver` 0.8.3 for advisories published after the 2026-12-05 QA-005 deployment.
+- **Status:** Open (in progress)
+- **Progress (2026-12-19):** In-range refresh and `npm audit fix` cleared all 14 advisories (0 remaining, dev included). Retired the `dompurify` and `websocket-driver` overrides; added a scoped `@tailwindcss/typography` → `postcss-selector-parser` 6.1.6 override (typography 0.5.20 still pins 6.0.10). Next: firebase 13.5 (its firestore 4.21 needs `~1.14.7`, so the grpc-js override can go), then Next.js 16 (retires the postcss override), then the smaller majors (`@types/node` 24 to match the Node 24 runtime, isomorphic-dompurify, lucide-react, tailwind-merge, eslint 10, vitest 5, Tailwind 4, TypeScript 7).
+- **Note:** Remaining overrides — remove each once upstream catches up (CI smoke test and audit catch regressions): `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions cannot `require()` ESM); `@grpc/grpc-js` 1.14.7 under `@firebase/firestore` (firebase 13.3 still pins ~1.9); `postcss` 8.5.33 under `next` (Next 15 bundles 8.4.31); plus `dompurify` 3.5.1 and `websocket-driver` 0.8.3 for advisories published after the 2026-12-05 QA-005 deployment.
 - **Evidence:** Audit is clean via overrides (2026-11-14). 2026-12-19: new moderate advisory GHSA-rfgr-cjwv-66j6 in `semver` under `jsonwebtoken` (below the CI high threshold; `npm audit fix` available). Note: firebase 13 does NOT clear the grpc-js advisory (still pins ~1.9). Next.js 16 is the remaining major; it would let the `postcss` override go.
 - **Resolution:** Upgrade deliberately, one major per change, with a preview deployment check.
 
