@@ -42,7 +42,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### P3 — Accessibility, performance, and polish
 
-- [ ] **A11Y-001:** Complete admin skip navigation and desktop About-menu keyboard behavior.
+- [x] **A11Y-001:** Complete admin skip navigation and desktop About-menu keyboard behavior.
 - [ ] **PERF-001:** Lazy-load off-screen carousel media without layout or motion regressions.
 - [ ] **UI-002:** Improve admin empty and filtered-no-results states.
 - [ ] **UI-001:** Replace the placeholder favicon with the official brand asset.
@@ -169,7 +169,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### A11Y-001 — Complete keyboard navigation polish
 
-- **Status:** Open
+- **Status:** Done 2026-12-19. Admin: a "Skip to main content" link is the first tab stop and moves focus to `<main id="admin-main">`; sidebar and mobile navs are labelled "Admin" and mark the current page with `aria-current`. Public header: submenus follow the WAI-ARIA disclosure-navigation pattern. The parent stays a link, and a separate toggle button (`aria-expanded`/`aria-controls`) opens the submenu. Enter/Space toggle; Arrow Down/Up open and focus the first/last item; inside, arrows wrap and Home/End jump; Escape closes and returns focus to the button; tabbing away closes; closed submenus are out of the tab order (previously `focus-within` opened them for every Tab). Hover still works. Only opacity animates, because a transitioned `visibility` is still hidden on the first frame and `focus()` would fail.
 - **Acceptance:** Keyboard users can skip repeated admin navigation and operate the desktop About dropdown with expected focus, arrow, Escape and activation behavior.
 
 ### PERF-001 — Audit public carousel media loading
@@ -208,6 +208,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| A11Y-001 admin skip link and keyboard-operable header submenus | 2026-12-19 | branch `a11y/skip-nav-about-menu` | `tests/a11y/desktop-nav.test.tsx` (markup); keyboard check on a production build 30/30 (About menu: Tab order, Enter, arrows with wrap, Home/End, Escape returns focus, Tab-away closes, hover and click; admin: skip link first, visible, moves focus to main, `aria-current`); admin check 30/30, smoke 12/12 |
 | PERF-002 public site cached again (ISR) | 2026-12-19 | branch `perf/slug-caching` | Build: all public pages static/ISR except `/live`; local `next start`: repeat visits `x-nextjs-cache: HIT`; disposable page and event: published, cached, edit visible on next visit, archive/unpublish gives 404 at once; regeneration after flush has no errors; smoke 12/12; guard test fails on the old code (4 dead patterns + noStore) |
 | QA-008 React Compiler hook rules: 16 findings fixed, rules are errors; countdown hydration mismatch fixed | 2026-12-19 | branch `fix/react-hooks-rules` | Browser check on a production build 21/21 (menus unsaved state, invite dialog resets, media library loads, editor and public countdown tick, no hydration errors, info popover); old code showed React #418 on the same page in production; disposable page deleted; admin check 30/30, smoke 12/12 |
 | QA-007 dependency majors: audit 14 → 0, Firebase 13.5, Next.js 16.5, Vitest 5, ESLint 10, lucide-react 1; 4 of 6 overrides retired | 2026-12-19 | PRs #18–#22 | Each step: CI green, then production smoke test (12 public pages) and signed-in admin check (30 pages); Next 16 also checked locally (route modes identical, CSP/nonce/redirect headers); lucide icon classes identical on public pages |
