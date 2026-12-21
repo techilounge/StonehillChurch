@@ -1,4 +1,4 @@
-import type { AuditFields, ContentStatus, FirestoreTimestampLike } from "./shared";
+import type { AuditFields, ContentStatus, EndAction, FirestoreTimestampLike } from "./shared";
 import type {
   BackgroundAttachment,
   BackgroundGradient,
@@ -109,6 +109,8 @@ export type ChurchEvent = AuditFields & {
   recurrenceEndTime?: string | null;
   category: EventCategory;
   featured: boolean;
+  /** What happens once the event is over; see lib/endActionRules.ts. */
+  endAction?: EndAction | null;
   status: ContentStatus;
   seoTitle: string;
   seoDescription: string;
@@ -216,6 +218,8 @@ export type Announcement = {
   focalPointY?: number | null;
   focalPointAuto?: boolean | null;
   aspectRatio?: string | null;
+  /** What happens once the End Date is over; see lib/endActionRules.ts. */
+  endAction?: EndAction | null;
   status: ContentStatus;
   seoTitle?: string;
   seoDescription?: string;

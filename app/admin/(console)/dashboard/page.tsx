@@ -7,6 +7,7 @@ import { AdminStatCard } from "@/components/admin/shared/AdminStatCard";
 import { Button } from "@/components/shared/Button";
 import { getDashboardMetrics } from "@/lib/data/dashboardMetrics";
 import { getRecentAuditEntries } from "@/lib/data/auditLogs";
+import { END_ACTION_ACTOR_UID } from "@/lib/data/endActions";
 import Link from "next/link";
 import {
   Mic2,
@@ -29,6 +30,9 @@ const auditActionLabels: Record<string, string> = {
   publish: "published",
   unpublish: "unpublished",
   archive: "archived",
+  trash: "moved to the Trash",
+  restore: "restored",
+  end_action: "applied the end action to",
   delete: "deleted",
   reorder: "reordered",
   role_change: "changed the role for",
@@ -158,7 +162,7 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
                 {recentActivity.map((entry) => (
                   <li key={entry.id} className="flex flex-col gap-1 border-b border-slate-100 pb-4 last:border-0 last:pb-0">
                     <p className="text-sm text-slate-900 font-medium">
-                      {entry.actorEmail ?? entry.actorUid}{" "}
+                      {entry.actorUid === END_ACTION_ACTOR_UID ? "Automatic" : entry.actorEmail ?? entry.actorUid}{" "}
                       <span className="font-normal text-slate-600">
                         {auditActionLabels[entry.action] ?? entry.action}
                       </span>{" "}

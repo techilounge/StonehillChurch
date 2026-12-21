@@ -39,6 +39,7 @@ const PUBLIC_HANDLERS = new Set([
   "app/api/auth/route.ts DELETE", // sign-out
   "app/api/forms/route.ts POST", // public form submissions
   "app/api/live-status/route.ts GET",
+  "app/api/cron/end-actions/route.ts GET", // Vercel cron; checks CRON_SECRET (tests/events/end-actions.test.ts)
 ]);
 
 /** Splits a route file into its exported handlers and their bodies. */

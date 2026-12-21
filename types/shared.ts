@@ -2,9 +2,18 @@ import type { FieldValue, Timestamp } from "firebase-admin/firestore";
 
 export const PUBLISHED = "published";
 
-export const CONTENT_STATUSES = ["draft", PUBLISHED, "archived"] as const;
+// "trashed": in the admin Trash, hidden everywhere until restored or deleted.
+export const CONTENT_STATUSES = ["draft", PUBLISHED, "archived", "trashed"] as const;
 
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+
+/**
+ * What happens to a published event or announcement once it has ended.
+ * "none" (or no value) leaves it as it is.
+ */
+export const END_ACTIONS = ["none", "draft", "archive", "trash"] as const;
+
+export type EndAction = (typeof END_ACTIONS)[number];
 
 export const FORM_SUBMISSION_STATUSES = [
   "new",

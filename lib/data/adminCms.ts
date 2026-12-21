@@ -27,6 +27,7 @@ import {
 import { PUBLISHED } from "@/types/shared";
 import type { SiteSettingDoc } from "@/types/settings";
 import { normalizeAnnouncement } from "@/lib/announcements";
+import { endScheduleChanged, isEndActionModule } from "@/lib/endActionRules";
 import { isCriticalSiteSetting } from "@/lib/siteSettingsPermissions";
 import { prepareAuditLogWrite } from "./auditLogs";
 import { serializeData, type Serialized, withReadTimeout } from "./utils";
@@ -530,7 +531,7 @@ export async function listCmsDocuments(
   if (
     config.lifecycle === "status" &&
     options?.status &&
-    ["draft", "published", "archived"].includes(options.status)
+    ["draft", "published", "archived", "trashed"].includes(options.status)
   ) {
     query = query.where("status", "==", options.status);
   }
@@ -700,6 +701,14 @@ export async function updateCmsDocument(
     await assertUniqueAnnouncementSlug(merged.slug, existing.id);
   }
 
+  // An end action that already ran runs again only if the end has changed.
+  const endActionReset =
+    isEndActionModule(module) &&
+    existing.data.endActionAppliedAt &&
+    endScheduleChanged(module, existing.data, merged)
+      ? { endActionAppliedAt: null }
+      : {};
+
   const db = getAdminFirestore();
   const docRef = db.collection(config.collection).doc(existing.id);
   const batch = db.batch();
@@ -708,6 +717,7 @@ export async function updateCmsDocument(
     {
       ...updatedAuditPatch(actor, normalizedPatch),
       ...publishAuditPatch(config, existing.data, merged),
+      ...endActionReset,
     },
     { merge: true },
   );
@@ -882,6 +892,60 @@ export async function archiveCmsDocument(
 
   if (!updated) {
     throw new CmsAdminError("ARCHIVE_FAILED", "Document was not archived.", 500);
+  }
+
+  return serializeDocument(module, updated.id, updated.data);
+}
+
+/**
+ * Takes an item out of the Trash (or the archive) and returns it to draft, so
+ * it can be checked before it is published again. Needs the same permission
+ * as archiving.
+ */
+export async function restoreCmsDocument(
+  module: CmsModule,
+  id: string,
+  actor: AdminSession,
+): Promise<CmsDocument> {
+  const config = getConfig(module);
+  assertActorPermission(actor, config, "archive");
+
+  if (config.lifecycle !== "status") {
+    throw new CmsAdminError("UNSUPPORTED_LIFECYCLE", "This module cannot be restored.", 400);
+  }
+
+  const existing = await getRawDocument(module, id);
+
+  if (!existing) {
+    throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
+  }
+
+  if (existing.data.status !== "trashed" && existing.data.status !== "archived") {
+    throw new CmsAdminError("NOT_RESTORABLE", "Only trashed or archived items can be restored.", 400);
+  }
+
+  const db = getAdminFirestore();
+  const batch = db.batch();
+  batch.set(
+    db.collection(config.collection).doc(existing.id),
+    updatedAuditPatch(actor, { status: "draft", publishedAt: null }),
+    { merge: true },
+  );
+  const audit = prepareAuditLogWrite({
+    actor,
+    action: "restore",
+    targetType: module,
+    targetId: existing.id,
+    targetName: auditTargetName(existing.data),
+    metadata: { from: existing.data.status },
+  });
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
+
+  const updated = await getRawDocument(module, existing.id);
+
+  if (!updated) {
+    throw new CmsAdminError("RESTORE_FAILED", "Document was not restored.", 500);
   }
 
   return serializeDocument(module, updated.id, updated.data);
