@@ -2,7 +2,7 @@
 
 The single living engineering backlog. It replaces `TASKS.md` (security review of 2026-08-25) and the earlier architecture-review backlog; open items from both are carried over here. Priorities reflect risk, not implementation order. When a change touches an affected area, address the item in the same change when practical, or leave it here explicitly.
 
-Last reviewed: 2026-12-12.
+Last reviewed: 2026-12-20.
 
 ## Prioritized checklist
 
@@ -50,12 +50,21 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **A11Y-002:** Page-builder button blocks render below the 44px touch-target size.
 - [x] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
 - [x] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
+- [x] **CMS-003:** End actions for events and announcements (draft, archive or Trash when they end) and a restorable Trash.
+- [ ] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
 
 ### Optional maintenance
 
 - [x] **OPS-004:** Announcement-field backfill applied 2026-12-20 (2 legacy documents; re-run dry run reports 0).
 
 ## Needs owner action (not code)
+
+### OPS-007 — Set CRON_SECRET for the daily end-actions job
+
+- **Status:** Open — needs the owner (Vercel environment variable).
+- **Why:** `vercel.json` runs `/api/cron/end-actions` daily at 06:05 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET`; without the variable the job returns 401 and changes nothing.
+- **Impact while unset:** none on the website (ended items with an end action are hidden at their end time anyway). Their stored status changes only when someone opens the Events or Announcements admin list.
+- **How:** Vercel → Project → Settings → Environment Variables → add `CRON_SECRET` (Production) with a random value of at least 16 characters, then redeploy. Check: Vercel → Project → Cron Jobs lists `/api/cron/end-actions`; after a run its log shows `[cron/end-actions] applied N end action(s)`.
 
 ### OPS-003 — Require CI before merging to `main`
 
@@ -205,10 +214,17 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 - **Evidence:** New icon-text and icon-box blocks start with `icon: "star"`, and the icon field is rendered as text, so the page shows "star".
 - **Resolution:** Default to an emoji or leave it empty, and say in the inspector that the field takes an emoji.
 
+### EVT-002 — Old recurring series drop off the public site
+
+- **Status:** Open (found 2026-12-20 while building end actions; no live event is affected yet).
+- **Evidence:** `nextOccurrence` in `lib/recurrence.ts` stops after 1,500 steps, so a weekly series started more than about four years ago (daily: 1,500 days) gets no next date and drops off the Events page and calendar. End actions guard against this (a series without COUNT/UNTIL never ends), so it cannot trash such a series.
+- **Resolution:** Start the search near `after` instead of at the anchor (jump whole intervals), keeping COUNT exact.
+
 ## Completed
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| CMS-003 end actions for events and announcements; Trash with restore | 2026-12-20 | branch `feat/end-actions` | `tests/events/end-actions.test.ts` (27: end rules incl. recurring COUNT/UNTIL and never-ending series, run-once and reset on date change, public hiding, cron auth, restore permissions); local production build against production Firestore with two disposable items: public pages 404 at once, cron 401 without/with wrong secret, applied exactly the 2 test items and 0 on re-run, admin list catch-up, Trash view, restore sticks, dashboard "Automatic"; found and fixed a crash (Firestore timestamp sent to the client); test items deleted |
 | UI-001 site icons from the church logo; Apple touch icon and web manifest | 2026-12-20 | branch `ui/favicon` | `tests/site/icons.test.ts` (real ICO and PNGs, default vs Settings favicon, optimizer only for allowed hosts, manifest icons exist); production build: icon links, files and manifest return 200 with the right types, Settings favicon served at 1.5 KB; admin check 30/30, smoke 12/12 |
 | PERF-003 page-builder images resized by Next.js; missing pattern images removed | 2026-12-20 | branch `perf/page-builder-images` | `tests/page-builder/images.test.ts` (hosts in step with next.config, resized vs original URL cases); pattern-image existence test; production snapshot diffs are image attributes only; browser comparison against production on 4 CMS pages at desktop and mobile (same image boxes, all loaded, fewer bytes); admin check 30/30, smoke 12/12 |
 | CMS-002, A11Y-002, UI-003 page-builder style presets, 44px buttons, emoji icons | 2026-12-20 | branch `fix/page-builder-buttons-icons` | `tests/page-builder/style-presets.test.ts`, `buttons-icons.test.tsx`; snapshot changes reviewed line by line (production page snapshots unchanged apart from the button size class); built CSS contains the new responsive classes; browser check 10/10 (/about button 44px at desktop and mobile, was 36px in production; pastors-corner icons unchanged); admin check 30/30, smoke 12/12 |

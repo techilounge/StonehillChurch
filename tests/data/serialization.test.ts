@@ -25,4 +25,18 @@ describe("Firestore data serialization", () => {
       lastResentByUid: "admin-1",
     });
   });
+
+  it("serializes the end-action timestamp and any other top-level Firestore timestamp", () => {
+    const at = new Date("2026-12-21T06:05:00.000Z");
+    const serialized = serializeData({
+      id: "event-1",
+      endActionAppliedAt: { toDate: () => at },
+      someFutureTimestamp: { toDate: () => at },
+      nested: { keep: true },
+    }) as Record<string, unknown>;
+
+    expect(serialized.endActionAppliedAt).toBe(at.toISOString());
+    expect(serialized.someFutureTimestamp).toBe(at.toISOString());
+    expect(serialized.nested).toEqual({ keep: true });
+  });
 });

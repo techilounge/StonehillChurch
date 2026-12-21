@@ -72,6 +72,10 @@ Integration values:
 - `YOUTUBE_CHANNEL_ID`
 - `RESEND_API_KEY`
 
+Scheduled jobs:
+
+- `CRON_SECRET` — protects the daily end-actions job (see "Event and Announcement End Actions"). At least 16 random characters.
+
 Seed values:
 
 - `ADMIN_SEED_EMAIL`
@@ -164,6 +168,18 @@ The reCAPTCHA v3 key must list every domain the site is served from, including `
 
 Rollout: deploy with the default and watch Vercel function logs for `[appCheck] forms:`. Verified submissions log `valid token.` and others log a warning, so an empty result means no submissions, not success. Then set `APPCHECK_FORMS_MODE=enforce` in Vercel production once real visitors' submissions are consistently verified. A few warnings from bots are expected and are the point.
 
+### Event and Announcement End Actions
+
+Events and announcements have a "When it ends" setting: *Keep as is* (default), *Set as draft*, *Archive* or *Move to Trash*.
+
+- **When an item ends:** a single event at its end time, or at the end of its day (Central) when it has none; a recurring event after its last occurrence (a series with no end date never ends); an announcement when its End Date is over.
+- **Website:** an ended item with an end action leaves the website at once (lists, its own page, the sitemap), before its status changes.
+- **Status:** `GET /api/cron/end-actions` changes the stored status. Vercel runs it daily at 06:05 UTC (shortly after midnight Central) from `vercel.json`, with `Authorization: Bearer $CRON_SECRET`; without `CRON_SECRET` it returns 401 and changes nothing. Opening the Events or Announcements list in the admin also applies anything overdue.
+- **Once only:** each end action runs once and is logged (Dashboard → Recent Activity, by "Automatic"). Restoring or republishing an item keeps it as the editor left it; changing its dates, repeat rule or end action lets the action run again at the new end.
+- **Trash:** trashed items are hidden everywhere and listed under the Trash filter of the admin list, with Restore (back to draft) and Delete permanently. Nothing is deleted automatically.
+
+To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/end-actions`.
+
 ## Firebase Emulator Setup
 
 Install the Firebase CLI if you do not already have it:
@@ -196,6 +212,7 @@ For emulator seeding, `FIREBASE_ADMIN_PROJECT_ID`, `ADMIN_SEED_EMAIL`, and `ADMI
 4. Keep `FIREBASE_ADMIN_*`, `YOUTUBE_API_KEY`, `RESEND_API_KEY`, and seed credentials server-only.
 5. Set `NEXT_PUBLIC_SITE_URL` to the deployed public site URL so canonical URLs and the sitemap use the correct domain.
 6. While the admin console is hosted at a different address, set `ADMIN_APP_URL` to that deployment (for example, `https://stonehill-church.vercel.app`).
+7. Set `CRON_SECRET` (Production) so the daily end-actions job can run.
 
 Vercel automatically provides `VERCEL_URL`, but the project prefers `NEXT_PUBLIC_SITE_URL` when it is set.
 

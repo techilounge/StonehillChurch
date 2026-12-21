@@ -1,6 +1,14 @@
 import { z } from "zod";
 import type { CmsModule } from "@/lib/data/adminCms";
 
+/** Choices for the "When it ends" field (see lib/endActionRules.ts). */
+const END_ACTION_OPTIONS = [
+  { label: "Keep as is", value: "none" },
+  { label: "Set as draft (off the website, kept in Events)", value: "draft" },
+  { label: "Archive", value: "archive" },
+  { label: "Move to Trash", value: "trash" },
+];
+
 export type FieldType =
   | "text"
   | "textarea"
@@ -181,6 +189,17 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
         showWhen: (data) => data.recurring === true,
         tooltip: "Choose a preset; the schedule rule is generated automatically.",
       },
+      {
+        name: "endAction",
+        label: "When the Event Ends",
+        type: "select",
+        required: true,
+        defaultValue: "none",
+        hiddenOnList: true,
+        options: END_ACTION_OPTIONS,
+        description: "What happens once the event is over: at its end time, or at the end of its day if it has none. A recurring event ends after its last date; a series with no end date never ends. The event leaves the website when it ends, and its status changes within a day.",
+        tooltip: "Keep as is: stays published (it already drops off the upcoming lists). Draft, Archive and Trash also take its page off the website. Trash can be restored.",
+      },
       { name: "featured", label: "Featured", type: "boolean", required: true, tooltip: "Highlights this event in featured sections (e.g. priority placement on listings)." },
       { name: "seoTitle", label: "SEO Title", type: "text", required: false, hiddenOnList: true, tooltip: "Browser tab and search-result title. Falls back to the event title if blank. Aim for ≤ 70 chars." },
       { name: "seoDescription", label: "SEO Description", type: "textarea", required: false, hiddenOnList: true, tooltip: "Search-result snippet. Aim for 150–160 characters." },
@@ -286,6 +305,20 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
       { name: "imageAlt", label: "Image Alt Text", type: "text", required: false, section: "Basic Content", hiddenOnList: true, description: "Describe the image for screen readers (required when an image is attached).", tooltip: "Required when an image is attached. Describes it for screen readers." },
       { name: "startDate", label: "Start Date", type: "date", required: true, section: "Display Window", tooltip: "First day the announcement can appear on time-sensitive surfaces." },
       { name: "endDate", label: "End Date", type: "date", required: true, section: "Display Window", tooltip: "Last day the announcement can appear on time-sensitive surfaces." },
+      {
+        name: "endAction",
+        label: "When the End Date Passes",
+        type: "select",
+        required: true,
+        section: "Display Window",
+        defaultValue: "none",
+        hiddenOnList: true,
+        options: END_ACTION_OPTIONS.map((option) =>
+          option.value === "draft" ? { ...option, label: "Set as draft (off the website, kept in Announcements)" } : option,
+        ),
+        description: "What happens once the End Date is over. The announcement leaves the website when it ends, and its status changes within a day.",
+        tooltip: "Keep as is: stays published and its page stays reachable, marked as ended. Draft, Archive and Trash take it off the website. Trash can be restored.",
+      },
       { name: "priority", label: "Priority", type: "select", required: true, section: "Display Window", defaultValue: "normal", tooltip: "Sets banner color and stacking order. Urgent shows first and in red.", options: [
         { label: "Low", value: "low" }, { label: "Normal", value: "normal" },
         { label: "High", value: "high" }, { label: "Urgent", value: "urgent" }

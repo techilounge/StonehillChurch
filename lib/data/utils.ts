@@ -37,6 +37,7 @@ const TIMESTAMP_FIELDS = [
   "revokedAt",
   "emailSentAt",
   "lastResentAt",
+  "endActionAppliedAt",
 ] as const;
 
 type TimestampField = (typeof TIMESTAMP_FIELDS)[number];
@@ -84,6 +85,12 @@ export function serializeData<T extends object>(data: T): Serialized<T> {
     if (Object.prototype.hasOwnProperty.call(serialized, field)) {
       serialized[field] = serializeFirestoreTimestamp(serialized[field]);
     }
+  }
+
+  // Any other top-level Firestore Timestamp (a field added later and not
+  // listed above) would crash a page that hands it to a client component.
+  for (const [key, value] of Object.entries(serialized)) {
+    if (hasToDate(value)) serialized[key] = serializeFirestoreTimestamp(value);
   }
 
   return serialized as Serialized<T>;

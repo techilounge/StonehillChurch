@@ -123,7 +123,8 @@ export const httpsUrlSchema = z
 export const userRoleSchema = z.enum(["SUPER_ADMIN", "ADMIN", "EDITOR", "VIEWER"]);
 export const invitableUserRoleSchema = z.enum(["ADMIN", "EDITOR", "VIEWER"]);
 export const userInviteStatusSchema = z.enum(["pending", "accepted", "expired", "revoked"]);
-export const contentStatusSchema = z.enum(["draft", "published", "archived"]);
+export const contentStatusSchema = z.enum(["draft", "published", "archived", "trashed"]);
+export const endActionSchema = z.enum(["none", "draft", "archive", "trash"]);
 export const formSubmissionStatusSchema = z.enum(["new", "in_review", "completed", "archived"]);
 export const formTypeSchema = z.enum([
   "contact",
@@ -193,6 +194,9 @@ export const auditActionSchema = z.enum([
   "publish",
   "unpublish",
   "archive",
+  "trash",
+  "restore",
+  "end_action",
   "reorder",
   "login",
   "logout",
@@ -294,6 +298,7 @@ export const eventSchema = z
       .optional(),
     category: eventCategorySchema,
     featured: z.boolean().optional(),
+    endAction: endActionSchema.nullable().optional(),
     status: contentStatusSchema,
     seoTitle: optionalText(70),
     seoDescription: optionalText(160),
@@ -351,6 +356,7 @@ export const announcementSchema = z
     startDate: isoOrDate,
     endDate: isoOrDate,
     priority: announcementPrioritySchema,
+    endAction: endActionSchema.nullable().optional(),
     publishToWebsite: z.boolean().optional(),
     showInAnnouncementBar: z.boolean().optional(),
     showOnHomepage: z.boolean().optional(),

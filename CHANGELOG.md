@@ -4,6 +4,10 @@ All notable changes to the Stonehill Church website will be documented in this f
 
 ## [Unreleased]
 
+### Added
+- Events and announcements have a "When it ends" setting: keep as is (the default, so existing items behave as before), set as draft, archive, or move to the Trash. An ended item with an end action leaves the website straight away; its status changes overnight (a daily job) or as soon as someone opens the Events or Announcements list. A recurring event ends after its last date; a series with no end date never ends. Each change shows in Recent Activity as "Automatic".
+- A Trash for events and announcements: trashed items are hidden from the website and listed under "Trash" in the admin list, where they can be restored as drafts or deleted permanently. Archived items can be restored too.
+
 ### Changed
 - Upgraded the styling framework to Tailwind CSS 4 (with tailwind-merge 3). Pages look the same, except where Tailwind 3 had silently skipped a style that the code asked for: soft brand-coloured circles behind icons (Contact, Give, home quick links, admin dashboard), the highlighted current page in the admin sidebar, and a brand-coloured ring instead of a stray blue one on the admin login. The home page welcome heading uses its intended line spacing, and the public forms lost a stray 32px gap above their first section.
 

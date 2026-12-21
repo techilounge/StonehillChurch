@@ -61,6 +61,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
         const normalized = normalizeAnnouncement(initialData);
         return {
           ...normalized,
+          endAction: normalized.endAction ?? "none",
           seoTitle: typeof normalized.seoTitle === "string" ? normalized.seoTitle : "",
           seoDescription:
             typeof normalized.seoDescription === "string" ? normalized.seoDescription : "",
@@ -68,7 +69,11 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
       }
       if (module === "events") {
         // Events saved before time modes existed are timed.
-        return { ...initialData, timeMode: initialData.timeMode ?? "timed" };
+        return {
+          ...initialData,
+          timeMode: initialData.timeMode ?? "timed",
+          endAction: initialData.endAction ?? "none",
+        };
       }
       return initialData;
     }
@@ -302,7 +307,7 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
           role="status"
         >
           <p>
-            <span className="font-semibold">Status: {isPublished ? "Published" : currentStatus === "archived" ? "Archived" : "Draft"}</span>
+            <span className="font-semibold">Status: {isPublished ? "Published" : currentStatus === "archived" ? "Archived" : currentStatus === "trashed" ? "In Trash" : "Draft"}</span>
             {" — "}
             {isPublished
               ? "visible on the website. Saving keeps it published."

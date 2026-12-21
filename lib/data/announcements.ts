@@ -11,6 +11,7 @@ import {
   ANNOUNCEMENT_END_GRACE_MS,
   type NormalizedAnnouncement,
 } from "@/lib/announcements";
+import { endActionOf } from "@/lib/endActionRules";
 
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
 
@@ -128,9 +129,14 @@ export async function getAnnouncementBySlug(slug: string): Promise<AnnouncementD
     const { start, end } = getAnnouncementWindow(announcement);
     if (!start || start > now) return null;
 
+    const hasEnded = Boolean(end && end < now);
+    // An end action takes the announcement off the website once it is over,
+    // even before the scheduled job has changed its status.
+    if (hasEnded && endActionOf(announcement)) return null;
+
     return {
       announcement: serializeData(announcement),
-      hasEnded: Boolean(end && end < now),
+      hasEnded,
     };
   } catch (error) {
     logDataFallback("getAnnouncementBySlug", error);

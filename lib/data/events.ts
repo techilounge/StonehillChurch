@@ -7,6 +7,7 @@ import { PUBLISHED } from "@/types/shared";
 import { nextOccurrence } from "@/lib/recurrence";
 import { fromWallClock, toWallClock } from "@/lib/churchTime";
 import { eventVisibleUntil } from "@/lib/eventTime";
+import { endActionOf } from "@/lib/endActionRules";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
 
 const SITEMAP_PAST_EVENT_GRACE_DAYS = 30;
@@ -70,6 +71,31 @@ export function upcomingInstance<T extends Serialized<ChurchEvent>>(event: T, no
     after = new Date(next.getTime() + 1);
   }
   return null;
+}
+
+/**
+ * True once `event` is over: a single event after it stops being upcoming, a
+ * recurring one after the last occurrence its rule allows. Items without a
+ * valid start never end.
+ */
+export function eventHasEnded(event: Serialized<ChurchEvent>, now: Date): boolean {
+  const start = event.startDateTime ? new Date(event.startDateTime as string) : null;
+  if (!start || Number.isNaN(start.getTime())) return false;
+
+  if (event.recurring === true && event.recurrenceRule) {
+    // A series ends only when its rule says so. nextOccurrence gives up after
+    // a fixed number of steps (about four years of a weekly series), and that
+    // must not read as "over" for a series that never ends.
+    if (event.endsNever === true) return false;
+    const rule = String(event.recurrenceRule).toUpperCase().replace(/^RRULE:/, "");
+    if (!/(^|;)\s*(COUNT|UNTIL)=/.test(rule)) return false;
+    const until = rule.match(/UNTIL=(\d{4})(\d{2})(\d{2})/);
+    if (until && now.getTime() < Date.UTC(Number(until[1]), Number(until[2]) - 1, Number(until[3]))) {
+      return false;
+    }
+  }
+
+  return upcomingInstance(event, now) === null;
 }
 
 function dateFromValue(value: unknown): Date | null {
@@ -157,12 +183,15 @@ export async function getPublishedEventsForSitemap(): Promise<Serialized<ChurchE
         .get(),
     );
 
-    const cutoff = new Date();
+    const now = new Date();
+    const cutoff = new Date(now);
     cutoff.setDate(cutoff.getDate() - SITEMAP_PAST_EVENT_GRACE_DAYS);
 
     return snapshot.docs
       .map((doc) => serializeData({ id: doc.id, ...doc.data() } as unknown as ChurchEvent))
       .filter((event) => {
+        // Ended events with an end action are off the website.
+        if (endActionOf(event) && eventHasEnded(event, now)) return false;
         const eventEnd = dateFromValue(event.endDateTime) ?? dateFromValue(event.startDateTime);
         return eventEnd ? eventEnd >= cutoff : true;
       });
@@ -189,8 +218,11 @@ export async function getEventBySlug(slug: string): Promise<Serialized<ChurchEve
       { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as unknown as ChurchEvent,
     );
     // Recurring events show their current or next occurrence; past events
-    // keep their own dates so shared links still work.
-    return upcomingInstance(event, new Date()) ?? event;
+    // keep their own dates so shared links still work, unless an end action
+    // takes them off the website once they are over.
+    const now = new Date();
+    if (endActionOf(event) && eventHasEnded(event, now)) return null;
+    return upcomingInstance(event, now) ?? event;
   } catch (error) {
     logDataFallback("getEventBySlug", error);
     return null;

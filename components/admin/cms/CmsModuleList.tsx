@@ -16,6 +16,7 @@ import {
   EyeOff,
   Inbox,
   SearchX,
+  RotateCcw,
 } from "lucide-react";
 import {
   DndContext,
@@ -46,6 +47,7 @@ import type { CmsModule, CmsDocument } from "@/lib/data/adminCms";
 import {
   archiveDocumentAction,
   deleteDocumentAction,
+  restoreDocumentAction,
   publishDocumentAction,
   unpublishDocumentAction,
   reorderDocumentsAction,
@@ -56,6 +58,9 @@ import { CHURCH_TIME_ZONE } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
 import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { getAnnouncementWindow } from "@/lib/announcements";
+import { END_ACTION_LABELS, endActionOf, isEndActionModule } from "@/lib/endActionRules";
+
+const STATUS_LABELS: Record<string, string> = { trashed: "In Trash" };
 
 /**
  * Why a published announcement is not on the website right now, or null when
@@ -107,6 +112,12 @@ export function CmsModuleList({
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const dndContextId = useId();
+
+  /* ─── Trash view (events and announcements) ───────────────────── */
+  const hasTrash = isEndActionModule(module);
+  const [view, setView] = React.useState<"active" | "trash">("active");
+  const trashedCount = data.filter((doc) => doc.status === "trashed").length;
+  const showingTrash = hasTrash && view === "trash";
 
   // Reset local order when server data changes (e.g. after revalidation).
   // Adjusting state during render avoids an extra render pass with stale rows.
@@ -171,7 +182,10 @@ export function CmsModuleList({
 
   /* ─── Filtering ───────────────────────────────────────────────── */
   const filteredData = React.useMemo(() => {
-    const source = isSortable ? items : data;
+    const all = isSortable ? items : data;
+    const source = hasTrash
+      ? all.filter((doc) => (doc.status === "trashed") === showingTrash)
+      : all;
     if (!searchQuery.trim()) return source;
     const query = searchQuery.toLowerCase();
     return source.filter((doc) => {
@@ -182,10 +196,10 @@ export function CmsModuleList({
           return typeof val === "string" && val.toLowerCase().includes(query);
         });
     });
-  }, [data, items, searchQuery, config.fields, isSortable]);
+  }, [data, items, searchQuery, config.fields, isSortable, hasTrash, showingTrash]);
 
   const handleAction = async (
-    action: "publish" | "unpublish" | "archive" | "delete",
+    action: "publish" | "unpublish" | "archive" | "restore" | "delete",
     id: string,
     confirmMessage?: string
   ) => {
@@ -202,6 +216,8 @@ export function CmsModuleList({
         result = await unpublishDocumentAction(module, id);
       } else if (action === "archive") {
         result = await archiveDocumentAction(module, id);
+      } else if (action === "restore") {
+        result = await restoreDocumentAction(module, id);
       } else if (action === "delete") {
         result = await deleteDocumentAction(module, id, true);
       }
@@ -260,6 +276,19 @@ export function CmsModuleList({
     </span>
   );
 
+  // Published or draft items with an end action say what will happen to them.
+  const endActionNote = (doc: CmsDocument) => {
+    const action = hasTrash ? endActionOf({ endAction: doc.endAction }) : null;
+    if (!action || (doc.status !== PUBLISHED && doc.status !== "draft")) return null;
+    return (
+      <p className="mt-1 text-xs text-slate-500">
+        {doc.endActionAppliedAt
+          ? `End action already ran (${END_ACTION_LABELS[action]}); change the dates to run it again`
+          : `When it ends: ${END_ACTION_LABELS[action]}`}
+      </p>
+    );
+  };
+
   const renderActionButtons = (
     doc: CmsDocument,
     status: string,
@@ -314,7 +343,20 @@ export function CmsModuleList({
           <span className="sr-only">Unpublish {primaryValue}</span>
         </Button>
       )}
-      {canDelete && status !== "archived" && status !== "inactive" && (
+      {canDelete && (status === "archived" || status === "trashed") && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 px-2"
+          disabled={isMutating}
+          onClick={() => handleAction("restore", doc.id)}
+          title="Restore as draft"
+        >
+          <RotateCcw className="h-4 w-4" />
+          <span className="sr-only">Restore {primaryValue} as draft</span>
+        </Button>
+      )}
+      {canDelete && status !== "archived" && status !== "trashed" && status !== "inactive" && (
         <Button
           variant="outline"
           size="sm"
@@ -327,7 +369,7 @@ export function CmsModuleList({
           <span className="sr-only">Archive {primaryValue}</span>
         </Button>
       )}
-      {canDelete && (status === "archived" || status === "inactive") && (
+      {canDelete && (status === "archived" || status === "trashed" || status === "inactive") && (
         <Button
           variant="outline"
           size="sm"
@@ -366,10 +408,12 @@ export function CmsModuleList({
             status === PUBLISHED || status === "active" ? "bg-green-100 text-green-800" :
             status === "draft" ? "bg-yellow-100 text-yellow-800" :
             status === "archived" || status === "inactive" ? "bg-gray-100 text-gray-800" :
+            status === "trashed" ? "bg-red-50 text-red-700" :
             "bg-blue-100 text-blue-800"
           }`}>
-            {status}
+            {STATUS_LABELS[status] ?? status}
           </span>
+          {endActionNote(doc)}
           {isAnnouncementModule && announcementHiddenReason(doc) && (
             <p className="mt-1 text-xs text-amber-700">{announcementHiddenReason(doc)}</p>
           )}
@@ -402,7 +446,11 @@ export function CmsModuleList({
 
   /* ─── Render ──────────────────────────────────────────────────── */
   const isSearching = !!searchQuery.trim();
-  const isEmptyModule = data.length === 0;
+  // With a Trash, each view is empty on its own terms.
+  const viewCount = hasTrash
+    ? showingTrash ? trashedCount : data.length - trashedCount
+    : data.length;
+  const isEmptyModule = viewCount === 0;
   const plural = config.title.toLowerCase();
   const newItemLink = (
     <Button asChild>
@@ -418,7 +466,13 @@ export function CmsModuleList({
   };
   // UI-002: a module with nothing in it and a search that matched nothing
   // need different words and a different next step.
-  const emptyState = isEmptyModule ? (
+  const emptyState = isEmptyModule && showingTrash ? (
+    <AdminEmptyState
+      icon={Trash2}
+      title="Trash is empty"
+      description={`${config.title} moved to the Trash appear here. Restore one to edit it again, or delete it permanently.`}
+    />
+  ) : isEmptyModule ? (
     <AdminEmptyState
       icon={Inbox}
       title={`No ${plural} yet`}
@@ -447,6 +501,27 @@ export function CmsModuleList({
         </div>
 
         <div className="flex flex-col gap-4">
+          {hasTrash && (
+            <div role="group" aria-label={`Show ${plural}`} className="flex flex-wrap gap-2">
+              <Button
+                variant={showingTrash ? "outline" : "default"}
+                size="sm"
+                aria-pressed={!showingTrash}
+                onClick={() => setView("active")}
+              >
+                All {plural}
+              </Button>
+              <Button
+                variant={showingTrash ? "default" : "outline"}
+                size="sm"
+                aria-pressed={showingTrash}
+                onClick={() => setView("trash")}
+              >
+                <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                Trash ({trashedCount})
+              </Button>
+            </div>
+          )}
           {!isEmptyModule && (
             <div className="relative max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-900/50" aria-hidden="true" />
@@ -574,9 +649,10 @@ export function CmsModuleList({
                               <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
                                 status === PUBLISHED ? "bg-green-100 text-green-800" :
                                 status === "draft" ? "bg-yellow-100 text-yellow-800" :
+                                status === "trashed" ? "bg-red-50 text-red-700" :
                                 "bg-gray-100 text-gray-800"
                               }`}>
-                                Status: {status}
+                                Status: {STATUS_LABELS[status] ?? status}
                               </span>
                               {announcementHiddenReason(doc) && (
                                 <span className="text-xs text-amber-700">{announcementHiddenReason(doc)}</span>
