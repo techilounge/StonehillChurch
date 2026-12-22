@@ -1,4 +1,4 @@
-import DOMPurify from "isomorphic-dompurify";
+import sanitize from "sanitize-html";
 import type {
   BackgroundGradient,
   BackgroundPosition,
@@ -184,7 +184,7 @@ export function isValidGoogleMapsEmbedUrl(url: string | null | undefined): boole
 
 // Allow-list for CMS-authored "custom HTML" and rich-text blocks. Deliberately
 // excludes script/style/iframe/object/embed/form/svg and all event-handler
-// attributes — DOMPurify strips anything not on this list rather than trying
+// attributes — the sanitizer strips anything not on this list rather than trying
 // to blocklist dangerous patterns (the previous regex-based approach here was
 // bypassable via HTML-entity-encoded attribute values, e.g. `jav&#97;script:`).
 const CUSTOM_HTML_ALLOWED_TAGS = [
@@ -201,17 +201,22 @@ const CUSTOM_HTML_ALLOWED_ATTR = [
 
 /**
  * Sanitizes CMS-authored HTML before it is injected via
- * `dangerouslySetInnerHTML`. Uses DOMPurify against an explicit tag/attribute
+ * `dangerouslySetInnerHTML`. Uses an explicit tag/attribute and URL-scheme
  * allow-list rather than trying to blocklist dangerous patterns.
  */
 export function sanitizeHtml(html: string | null | undefined): string {
   if (!html) return "";
 
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: CUSTOM_HTML_ALLOWED_TAGS,
-    ALLOWED_ATTR: CUSTOM_HTML_ALLOWED_ATTR,
-    ALLOW_DATA_ATTR: false,
-  }).toString();
+  return sanitize(html, {
+    allowedTags: CUSTOM_HTML_ALLOWED_TAGS,
+    allowedAttributes: { "*": CUSTOM_HTML_ALLOWED_ATTR },
+    allowedSchemesByTag: {
+      a: ["https", "mailto", "tel"],
+      img: ["https"],
+    },
+    allowedSchemesAppliedToAttributes: ["href", "src"],
+    allowProtocolRelative: false,
+  });
 }
 
 /**
