@@ -2,7 +2,7 @@
 
 The single living engineering backlog. It replaces `TASKS.md` (security review of 2026-08-25) and the earlier architecture-review backlog; open items from both are carried over here. Priorities reflect risk, not implementation order. When a change touches an affected area, address the item in the same change when practical, or leave it here explicitly.
 
-Last reviewed: 2026-12-20.
+Last reviewed: 2026-12-22.
 
 ## Prioritized checklist
 
@@ -36,7 +36,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **QA-006:** Standardize admin session helpers and remove or implement unused permissions.
 - [x] **QA-004:** Replace page-builder `any` usage with discriminated block types and compatibility fixtures.
 - [x] **QA-007:** Upgrade remaining dependency majors deliberately and retire overrides when upstream permits.
-- [x] **QA-009:** Tailwind CSS 4 migration with tailwind-merge 3 (done 2026-12-20). Still blocked upstream: TypeScript 7, isomorphic-dompurify 4 (see QA-009 below).
+- [x] **QA-009:** Tailwind CSS 4 migration with tailwind-merge 3 (done 2026-12-20). TypeScript 7 remains blocked upstream (see QA-009 below); the sanitizer blocker was removed 2026-12-22.
 - [x] **QA-008:** Fix the 16 React Compiler hook-rule findings from eslint-config-next 16, then make those rules errors again.
 - [x] **PERF-002:** Restore safe caching on the public `[slug]` route.
 
@@ -51,7 +51,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
 - [x] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 - [x] **CMS-003:** End actions for events and announcements (draft, archive or Trash when they end) and a restorable Trash.
-- [ ] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
+- [x] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
 
 ### Optional maintenance
 
@@ -107,7 +107,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 ### SEC-008 — Public-site CSP still allows inline scripts
 
 - **Status:** Open (accepted trade-off)
-- **Evidence:** The admin console uses a per-request nonce; the public site keeps `'unsafe-inline'` in `script-src` to preserve ISR caching. Public HTML sinks are sanitized server-side with DOMPurify, which is the primary defense.
+- **Evidence:** The admin console uses a per-request nonce; the public site keeps `'unsafe-inline'` in `script-src` to preserve ISR caching. Public HTML sinks are sanitized server-side with an explicit `sanitize-html` allow-list, which is the primary defense.
 - **Resolution:** Revisit with hashed inline scripts or Next.js SRI support if it becomes practical.
 
 ### EVT-001 — Event times are shown and repeated in UTC
@@ -146,15 +146,15 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 - **Status:** Done 2026-12-19 (PRs #18–#22, each merged after CI and checked on production)
 - **Result:** `npm audit` 14 → 0 (dev included). Upgraded Firebase 13.5, Next.js 16.5 (`middleware.ts` → `proxy.ts`, Turbopack builds, native ESLint flat config), Vitest 5, ESLint 10, `@types/node` 24, lucide-react 1 (dropped brand icons kept in `components/shared/BrandIcons.tsx`), plus in-range updates (React 19.3, Firebase Admin 14.7). Retired 4 of 6 overrides: `dompurify`, `websocket-driver`, `@grpc/grpc-js`, `postcss` under `next`.
-- **Overrides still in place:** `jose` 4.15.9 under `jwks-rsa` and `jsdom` 26.1.0 under `isomorphic-dompurify` (Vercel functions failed with ERR_REQUIRE_ESM on the ESM-only versions, commit 86d78c6); `postcss-selector-parser` 6.1.6 under `@tailwindcss/typography` (added: typography 0.5.20 pins 6.0.10, which has a moderate advisory; Tailwind 3.4.19 already uses 6.1.6).
-- **Moved to QA-009:** Tailwind 4 + tailwind-merge 3, isomorphic-dompurify 4, TypeScript 7.
+- **Overrides still in place:** `jose` 4.15.9 under `jwks-rsa` (Vercel functions failed with ERR_REQUIRE_ESM on the ESM-only version, commit 86d78c6); `htmlparser2` 10.0.0 under `sanitize-html` (12 is ESM-only and fails the same Vercel runtime guard; 10 is the latest dual CJS/ESM major and the full audit is clean); `postcss-selector-parser` 6.1.6 under `@tailwindcss/typography` (added: typography 0.5.20 pins 6.0.10, which has a moderate advisory; Tailwind 3.4.19 already uses 6.1.6).
+- **Moved to QA-009:** Tailwind 4 + tailwind-merge 3 and TypeScript 7. The isomorphic-dompurify/jsdom constraint was retired by replacing that server sanitizer with `sanitize-html` on 2026-12-22.
 
 ### QA-009 — Tailwind CSS 4 and upstream-blocked majors
 
-- **Status:** Tailwind part done 2026-12-20; the two majors below remain blocked upstream.
+- **Status:** Tailwind part done 2026-12-20; the sanitizer dependency blocker was removed 2026-12-22; TypeScript 7 remains blocked upstream.
 - **Tailwind 4 (done):** upgrade tool, then manual fixes: the generated `@theme` referenced itself (brand colours and fonts), so colours are literal and next/font now sets `--font-roboto/--font-yeseva/--font-reenie`; element styles moved into `@layer base` (unlayered CSS beats all Tailwind 4 utilities, e.g. `a { color: inherit }` beat `text-white`); restored v3 border, placeholder and button-cursor defaults; reverted tool edits to stored values (`outline`, `blur`) and prose; `block` added to 84 inline labels inside `space-y` stacks (v4 puts the gap on the label as margin-bottom, which inline elements ignore); hidden-last-child stack switched to `gap`. Verified with 112 desktop/mobile screenshots (public and admin) against Tailwind 3: remaining differences are styles v3 never generated (`stonehill-*/NN` opacity tints: v3 could not apply opacity to `var()` colours) and `leading-*` now beating responsive `text-*` line heights.
 - **Watch for:** in `space-y-*` stacks, a hidden last child or an inline child loses or adds spacing; prefer `flex flex-col gap-*`.
-- **isomorphic-dompurify 4:** tried 2026-12-20 and verified on a Vercel preview (automation bypass secret in `.env.local`): with jsdom 31, `/pastors-corner`, unknown CMS slugs and announcement pages return 500, because Vercel functions still cannot `require()` the ESM-only `@exodus/bytes` that `html-encoding-sniffer` loads. Likewise `jwks-rsa` 4.1 cannot require `jose` 6 (CI smoke test fails). Keep the jsdom 26 and jose 4 pins; CI now loads the sanitizer under the same rule so a future attempt fails in CI. Retry when jsdom's dependency tree is CommonJS again or Vercel supports require(esm).
+- **Server sanitizer (done 2026-12-22):** isomorphic-dompurify 4 with jsdom 31 could not run in Vercel functions, and the jsdom 26 compatibility pin later pulled a high-severity `parse5` advisory. Replaced the browser-emulation stack with `sanitize-html`, retained the explicit tag/attribute allow-list, restricted links and images to safe schemes, and kept the CI `require(esm)` smoke guard. The `jsdom` override is gone; `sanitize-html` uses `htmlparser2` 10 because 12 is ESM-only. `jwks-rsa` 4.1 still cannot require `jose` 6, so the jose 4 pin remains.
 - **TypeScript 7:** blocked until typescript-eslint (and eslint-config-next) accept it; both currently require TypeScript below 6.1.
 
 ### QA-008 — React Compiler hook-rule findings
@@ -216,14 +216,16 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### EVT-002 — Old recurring series drop off the public site
 
-- **Status:** Open (found 2026-12-20 while building end actions; no live event is affected yet).
+- **Status:** Done 2026-12-22.
 - **Evidence:** `nextOccurrence` in `lib/recurrence.ts` stops after 1,500 steps, so a weekly series started more than about four years ago (daily: 1,500 days) gets no next date and drops off the Events page and calendar. End actions guard against this (a series without COUNT/UNTIL never ends), so it cannot trash such a series.
-- **Resolution:** Start the search near `after` instead of at the anchor (jump whole intervals), keeping COUNT exact.
+- **Resolution:** Daily and weekly searches now jump to the cycle nearest `after` and calculate the exact occurrence ordinal from the original anchor, preserving `COUNT` and `UNTIL`. Regression tests cover old daily and weekly rules plus counted series beyond the former cap.
 
 ## Completed
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| Server HTML sanitizer no longer depends on vulnerable `parse5`/jsdom compatibility pin | 2026-12-22 | branch `fix/old-recurring-events` | 977 tests including sanitizer security regressions; audit 0; CommonJS/Vercel load smoke; lint 0 errors; typecheck and production build pass |
+| EVT-002 long-running daily and weekly recurring events remain visible | 2026-12-22 | branch `fix/old-recurring-events` | 973 tests; new coverage for old unbounded and counted rules beyond 1,500 occurrences; lint 0 errors; typecheck and production build pass |
 | CMS-003 end actions for events and announcements; Trash with restore | 2026-12-20 | branch `feat/end-actions` | `tests/events/end-actions.test.ts` (27: end rules incl. recurring COUNT/UNTIL and never-ending series, run-once and reset on date change, public hiding, cron auth, restore permissions); local production build against production Firestore with two disposable items: public pages 404 at once, cron 401 without/with wrong secret, applied exactly the 2 test items and 0 on re-run, admin list catch-up, Trash view, restore sticks, dashboard "Automatic"; found and fixed a crash (Firestore timestamp sent to the client); test items deleted |
 | UI-001 site icons from the church logo; Apple touch icon and web manifest | 2026-12-20 | branch `ui/favicon` | `tests/site/icons.test.ts` (real ICO and PNGs, default vs Settings favicon, optimizer only for allowed hosts, manifest icons exist); production build: icon links, files and manifest return 200 with the right types, Settings favicon served at 1.5 KB; admin check 30/30, smoke 12/12 |
 | PERF-003 page-builder images resized by Next.js; missing pattern images removed | 2026-12-20 | branch `perf/page-builder-images` | `tests/page-builder/images.test.ts` (hosts in step with next.config, resized vs original URL cases); pattern-image existence test; production snapshot diffs are image attributes only; browser comparison against production on 4 CMS pages at desktop and mobile (same image boxes, all loaded, fewer bytes); admin check 30/30, smoke 12/12 |
@@ -240,7 +242,7 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 | QA-006 Admin session convention, `(console)` route group, dead permissions removed | 2026-12-19 | branch `refactor/admin-session-permissions` | 639 tests pass; built app: forged cookie redirected on all console pages, CSP nonce on login/invite/reset |
 | OPS-006 TTL policy on `passwordResetTokens.expiresAt` | 2026-12-19 | owner | Serving in Firestore console |
 | QA-003 phase 3: media upload and page-builder tests, browser smoke test; fixed 9 bugs they found (see CHANGELOG) | 2026-12-19 | branch `test/media-builder-e2e` | 597 tests pass; 19 new tests fail on the old code; browser check passes on a production build |
-| SEC-001 Sanitize CMS-authored HTML (DOMPurify allow-list on all `dangerouslySetInnerHTML` sinks) | 2026-08-29 | `071f35f` | Merged in `5e9ac42` |
+| SEC-001 Sanitize CMS-authored HTML (explicit allow-list on all `dangerouslySetInnerHTML` sinks) | 2026-08-29 | `071f35f` | Merged in `5e9ac42`; sanitizer dependency replaced 2026-12-22 |
 | Close direct client writes to `formSubmissions` | 2026-08-29 | `071f35f` | Rule now `allow create: if false` |
 | Admin console CSP with per-request nonce | 2026-08-29 | `071f35f` | Public site: see SEC-008 |
 | QA-003 phase 1: authorization tests; fixed `/admin` prefix match gating public slugs like `/administration` | 2026-11-14 | branch `test/auth-permissions` | 370 tests pass; built app: `/administration` 404, `/admin/*` 307 to login |

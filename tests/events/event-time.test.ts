@@ -90,6 +90,58 @@ describe("recurring events repeat in church time", () => {
     expect(daily).toBeNull();
   });
 
+  it("keeps old daily and weekly series visible without walking from their anchor", () => {
+    const dailyAnchor = new Date(churchLocalToIso("2019-01-01T07:00")!);
+    const daily = nextOccurrence(
+      "FREQ=DAILY",
+      dailyAnchor,
+      new Date(churchLocalToIso("2026-12-22T08:00")!),
+    );
+    expect(isoToChurchDatetimeLocal(daily!.toISOString())).toBe("2026-12-23T07:00");
+
+    const weeklyAnchor = new Date(churchLocalToIso("2019-01-05T10:00")!);
+    const weekly = nextOccurrence(
+      "FREQ=WEEKLY;BYDAY=SA",
+      weeklyAnchor,
+      new Date(churchLocalToIso("2026-12-22T08:00")!),
+    );
+    expect(isoToChurchDatetimeLocal(weekly!.toISOString())).toBe("2026-12-26T10:00");
+  });
+
+  it("keeps COUNT exact when a daily search jumps past 1,500 occurrences", () => {
+    const anchor = new Date(churchLocalToIso("2020-01-01T07:00")!);
+    const withinCount = nextOccurrence(
+      "FREQ=DAILY;COUNT=1800",
+      anchor,
+      new Date(churchLocalToIso("2024-11-01T08:00")!),
+    );
+    expect(isoToChurchDatetimeLocal(withinCount!.toISOString())).toBe("2024-11-02T07:00");
+
+    expect(
+      nextOccurrence(
+        "FREQ=DAILY;COUNT=1800",
+        anchor,
+        new Date(churchLocalToIso("2025-01-01T08:00")!),
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps COUNT exact for an old weekly rule with several weekdays", () => {
+    const anchor = new Date(churchLocalToIso("2020-01-01T07:00")!); // Wednesday
+    const after = new Date(churchLocalToIso("2025-01-01T08:00")!);
+    const unlimited = nextOccurrence("FREQ=WEEKLY;BYDAY=MO,FR", anchor, after);
+    const counted = nextOccurrence("FREQ=WEEKLY;BYDAY=MO,FR;COUNT=600", anchor, after);
+    expect(counted?.toISOString()).toBe(unlimited?.toISOString());
+
+    expect(
+      nextOccurrence(
+        "FREQ=WEEKLY;BYDAY=MO,FR;COUNT=600",
+        anchor,
+        new Date(churchLocalToIso("2026-01-01T08:00")!),
+      ),
+    ).toBeNull();
+  });
+
   it("defaults the editor's weekday from church time", () => {
     expect(defaultRecurrenceState(new Date("2026-05-13T02:00:00Z")).byDay).toEqual(["TU"]);
   });

@@ -28,7 +28,7 @@ exports[`page-builder fixtures render as recorded > current-all-blocks 1`] = `
 <div>
 <p>Hello</p>
 <a>bad</a>
-<img src="x">
+<img src="x" />
 </div>
 </div>
 <div class="w-full flex justify-center">

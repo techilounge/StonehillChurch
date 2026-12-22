@@ -166,15 +166,22 @@ describe("HTML", () => {
     '<img src=x onerror="alert(1)">',
     '<a href="javascript:alert(1)">x</a>',
     '<a href="jav&#97;script:alert(1)">x</a>',
+    '<a href="http://insecure.example">x</a>',
+    '<a href="//evil.example">x</a>',
+    '<img src="data:image/svg+xml,<svg onload=alert(1)>">',
     '<iframe src="https://evil.example"></iframe>',
     "<svg><script>alert(1)</script></svg>",
     '<div style="background:url(javascript:alert(1))">x</div>',
     '<form action="https://evil.example"><input name="p"></form>',
   ])("strips the dangerous part of %s", (html) => {
     const clean = sanitizeHtml(html).toLowerCase();
-    for (const bad of ["<script", "onerror", "javascript:", "<iframe", "<svg", "style=", "<form", "<input"]) {
+    for (const bad of ["<script", "onerror", "javascript:", "http://", "//evil", "data:", "<iframe", "<svg", "style=", "<form", "<input"]) {
       expect(clean).not.toContain(bad);
     }
+  });
+
+  it("handles malformed Unicode without throwing", () => {
+    expect(() => sanitizeHtml("<p>before\ud800after</p>")).not.toThrow();
   });
 
   it("keeps ordinary formatting", () => {
