@@ -2,7 +2,7 @@
 
 The single living engineering backlog. It replaces `TASKS.md` (security review of 2026-08-25) and the earlier architecture-review backlog; open items from both are carried over here. Priorities reflect risk, not implementation order. When a change touches an affected area, address the item in the same change when practical, or leave it here explicitly.
 
-Last reviewed: 2026-12-20.
+Last reviewed: 2026-12-22.
 
 ## Prioritized checklist
 
@@ -51,7 +51,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **PERF-003:** Page-builder images skip the Next.js image resizer (full-size downloads).
 - [x] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 - [x] **CMS-003:** End actions for events and announcements (draft, archive or Trash when they end) and a restorable Trash.
-- [ ] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
+- [x] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
 
 ### Optional maintenance
 
@@ -216,14 +216,15 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 ### EVT-002 — Old recurring series drop off the public site
 
-- **Status:** Open (found 2026-12-20 while building end actions; no live event is affected yet).
+- **Status:** Done 2026-12-22.
 - **Evidence:** `nextOccurrence` in `lib/recurrence.ts` stops after 1,500 steps, so a weekly series started more than about four years ago (daily: 1,500 days) gets no next date and drops off the Events page and calendar. End actions guard against this (a series without COUNT/UNTIL never ends), so it cannot trash such a series.
-- **Resolution:** Start the search near `after` instead of at the anchor (jump whole intervals), keeping COUNT exact.
+- **Resolution:** Daily and weekly searches now jump to the cycle nearest `after` and calculate the exact occurrence ordinal from the original anchor, preserving `COUNT` and `UNTIL`. Regression tests cover old daily and weekly rules plus counted series beyond the former cap.
 
 ## Completed
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| EVT-002 long-running daily and weekly recurring events remain visible | 2026-12-22 | branch `fix/old-recurring-events` | 973 tests; new coverage for old unbounded and counted rules beyond 1,500 occurrences; lint 0 errors; typecheck and production build pass |
 | CMS-003 end actions for events and announcements; Trash with restore | 2026-12-20 | branch `feat/end-actions` | `tests/events/end-actions.test.ts` (27: end rules incl. recurring COUNT/UNTIL and never-ending series, run-once and reset on date change, public hiding, cron auth, restore permissions); local production build against production Firestore with two disposable items: public pages 404 at once, cron 401 without/with wrong secret, applied exactly the 2 test items and 0 on re-run, admin list catch-up, Trash view, restore sticks, dashboard "Automatic"; found and fixed a crash (Firestore timestamp sent to the client); test items deleted |
 | UI-001 site icons from the church logo; Apple touch icon and web manifest | 2026-12-20 | branch `ui/favicon` | `tests/site/icons.test.ts` (real ICO and PNGs, default vs Settings favicon, optimizer only for allowed hosts, manifest icons exist); production build: icon links, files and manifest return 200 with the right types, Settings favicon served at 1.5 KB; admin check 30/30, smoke 12/12 |
 | PERF-003 page-builder images resized by Next.js; missing pattern images removed | 2026-12-20 | branch `perf/page-builder-images` | `tests/page-builder/images.test.ts` (hosts in step with next.config, resized vs original URL cases); pattern-image existence test; production snapshot diffs are image attributes only; browser comparison against production on 4 CMS pages at desktop and mobile (same image boxes, all loaded, fewer bytes); admin check 30/30, smoke 12/12 |

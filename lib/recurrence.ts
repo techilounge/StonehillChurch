@@ -373,13 +373,20 @@ function startOfWeek(d: Date): Date {
 }
 
 const MAX_ITERATIONS = 1500;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function calendarDayNumber(date: Date): number {
+  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / DAY_MS);
+}
 
 /**
- * Walk RRULE occurrences forward from `anchor` and return the first occurrence
- * at or after `after`. Returns null when the rule is invalid, the series has
- * ended (COUNT/UNTIL exhausted), or no occurrence is found within an
- * iteration safety cap. Occurrences keep the anchor's wall-clock time in
- * `timeZone` (default: the church's).
+ * Return the first RRULE occurrence at or after `after`. Daily and weekly
+ * rules jump to the nearest eligible cycle instead of walking from `anchor`;
+ * their occurrence ordinal is still calculated from the anchor so COUNT stays
+ * exact. Returns null when the rule is invalid, the series has ended
+ * (COUNT/UNTIL exhausted), or no occurrence is found within an iteration
+ * safety cap. Occurrences keep the anchor's wall-clock time in `timeZone`
+ * (default: the church's).
  *
  * Supports the subset produced by RecurrenceEditor: DAILY, WEEKLY (with
  * BYDAY), MONTHLY (BYMONTHDAY or BYDAY with positional prefix), YEARLY.
@@ -402,15 +409,19 @@ export function nextOccurrence(
   const until = parsed.UNTIL ? untilToNaive(parsed.UNTIL) : null;
   const byDayTokens = parsed.BYDAY ?? [];
 
+  const afterNaive = toNaive(after, timeZone);
   let occurrenceIndex = 0;
   const seen = new Set<number>();
-  const check = (candidate: Date | null): Date | null | "stop" | "skip" => {
+  const check = (
+    candidate: Date | null,
+    exactOccurrenceIndex?: number,
+  ): Date | null | "stop" | "skip" => {
     if (!candidate) return "skip";
     const key = candidate.getTime();
     if (seen.has(key)) return "skip";
     seen.add(key);
     if (until && candidate > until) return "stop";
-    occurrenceIndex++;
+    occurrenceIndex = exactOccurrenceIndex ?? occurrenceIndex + 1;
     if (count !== null && occurrenceIndex > count) return "stop";
     const real = fromNaive(candidate, timeZone);
     if (real >= after) return real;
@@ -419,10 +430,14 @@ export function nextOccurrence(
 
   switch (parsed.FREQ) {
     case "DAILY": {
-      for (let i = 0; i < MAX_ITERATIONS; i++) {
+      const daysFromAnchor = calendarDayNumber(afterNaive) - calendarDayNumber(anchor);
+      const firstIndex = Math.max(0, Math.floor(daysFromAnchor / interval));
+
+      for (let offset = 0; offset < MAX_ITERATIONS; offset++) {
+        const i = firstIndex + offset;
         const candidate = new Date(anchor);
         candidate.setUTCDate(anchor.getUTCDate() + i * interval);
-        const result = check(candidate);
+        const result = check(candidate, i + 1);
         if (result === "stop") return null;
         if (result instanceof Date) return result;
       }
@@ -436,10 +451,26 @@ export function nextOccurrence(
       const days = plainDays.length > 0 ? plainDays : [
         (Object.keys(WEEKDAY_INDEX) as Weekday[])[anchor.getUTCDay()],
       ];
-      const dayNums = days.map((d) => WEEKDAY_INDEX[d]).sort((a, b) => a - b);
+      const dayNums = [...new Set(days.map((d) => WEEKDAY_INDEX[d]))].sort((a, b) => a - b);
 
       const week0 = startOfWeek(anchor);
-      for (let cycle = 0; cycle < MAX_ITERATIONS / 7; cycle++) {
+      const weeksFromAnchor = Math.floor(
+        (calendarDayNumber(startOfWeek(afterNaive)) - calendarDayNumber(week0)) / 7,
+      );
+      const firstCycle = Math.max(0, Math.floor(weeksFromAnchor / interval));
+      const firstCycleOccurrenceCount = dayNums.filter((dayNum) => {
+        const candidate = cloneDateWithTimeOfDay(
+          anchor,
+          week0.getUTCFullYear(),
+          week0.getUTCMonth(),
+          week0.getUTCDate() + dayNum,
+        );
+        return candidate >= anchor;
+      }).length;
+
+      for (let offset = 0; offset < MAX_ITERATIONS / 7; offset++) {
+        const cycle = firstCycle + offset;
+        let positionInCycle = 0;
         for (const dayNum of dayNums) {
           const candidate = cloneDateWithTimeOfDay(
             anchor,
@@ -448,7 +479,12 @@ export function nextOccurrence(
             week0.getUTCDate() + cycle * interval * 7 + dayNum,
           );
           if (candidate < anchor) continue;
-          const result = check(candidate);
+          positionInCycle++;
+          const exactOccurrenceIndex =
+            cycle === 0
+              ? positionInCycle
+              : firstCycleOccurrenceCount + (cycle - 1) * dayNums.length + positionInCycle;
+          const result = check(candidate, exactOccurrenceIndex);
           if (result === "stop") return null;
           if (result instanceof Date) return result;
         }
