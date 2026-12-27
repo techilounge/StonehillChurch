@@ -53,7 +53,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **CMS-003:** End actions for events and announcements (draft, archive or Trash when they end) and a restorable Trash.
 - [x] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
 - [x] **CMS-004:** Every public page editable in Pages (structured sections, drafts, preview links, revisions) with no visible change.
-- [ ] **UI-004:** The admin header shows the raw record id on item pages (for example "Site Site Chrome").
+- [x] **UI-004:** The admin header shows the raw record id on item pages (for example "Site Site Chrome").
 
 ### Optional maintenance
 
@@ -231,12 +231,14 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 ### UI-004 — Admin header shows raw record ids
 
 - **Evidence:** `components/admin/AdminHeader.tsx` titles the page from the last URL segment, so item editors show their Firestore id: `/admin/pages/site-site-chrome` reads "Site Site Chrome", and events, sermons and custom pages show random ids.
+- **Status:** Done 2026-12-27. `adminPageTitle` (`components/admin/adminPageTitle.ts`) uses the sidebar label for the section and adds "Edit", "New" or "Page content"; it never shows the id.
 - **Resolution:** Show the section name (or the item title passed from the page) when the last segment is a record id.
 
 ## Completed
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| UI-004 admin header shows the section name instead of record ids | 2026-12-27 | branch `fix/admin-header-title` | `tests/admin-ui/page-title.test.ts` (section labels, ids never shown, new/content pages, fallbacks); 1,103 tests; typecheck and lint clean |
 | CMS-004 every public page under Pages: 22 site pages, 4 detail templates, header and footer; drafts, preview links, revisions | 2026-12-27 | PR #42 | Preview and production compared with the pre-change baseline on 26 routes at desktop and mobile: text identical, pixels identical apart from known noise. Production seeded 2026-12-27 (27 records; home, about and beliefs adopted with their old values kept as a revision). On production: draft → preview link in a signed-out browser → publish → restore → publish on Give, Home, I'm New, Contact and Events. The live page was unchanged while in draft; revoked links return 410; with the Events banner changed, the rest of the page was identical. Public client SDK denied on drafts and revisions. All 7 forms submit with their original messages (honeypot path, so nothing was stored or emailed). Service times the same on every page. 38 sitemap URLs return 200 and /home1 returns 308 to /. 1,100 tests pass. Test preview links turned off; no drafts left |
 | Server HTML sanitizer no longer depends on vulnerable `parse5`/jsdom compatibility pin | 2026-12-22 | branch `fix/old-recurring-events` | 977 tests including sanitizer security regressions; audit 0; CommonJS/Vercel load smoke; lint 0 errors; typecheck and production build pass |
 | EVT-002 long-running daily and weekly recurring events remain visible | 2026-12-22 | branch `fix/old-recurring-events` | 973 tests; new coverage for old unbounded and counted rules beyond 1,500 occurrences; lint 0 errors; typecheck and production build pass |
