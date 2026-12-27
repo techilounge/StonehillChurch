@@ -7,10 +7,11 @@ import { AdminEmptyState } from "@/components/admin/shared/AdminEmptyState";
 import { Button } from "@/components/shared/Button";
 import type { Serialized } from "@/lib/data/utils";
 import type { MediaAsset } from "@/types/media";
+import type { PickedMedia } from "@/lib/mediaAlt";
 
 interface MediaGridProps {
   assets: Serialized<MediaAsset>[];
-  onSelectAsset?: (url: string) => void;
+  onSelectAsset?: (url: string, media: PickedMedia) => void;
   selectionMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelected?: (id: string) => void;
@@ -109,7 +110,7 @@ export function MediaGrid({
                     <Button
                       variant="primary"
                       size="sm"
-                      onClick={() => onSelectAsset?.(asset.url)}
+                      onClick={() => onSelectAsset?.(asset.url, { altText: asset.altText ?? "" })}
                     >
                       <Check className="h-4 w-4 mr-2" />
                       Select Image

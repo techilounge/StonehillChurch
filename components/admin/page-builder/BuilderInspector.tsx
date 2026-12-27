@@ -28,6 +28,7 @@ import type {
   SectionStyle,
 } from "@/types/pageBuilder";
 import { MediaSelectorDialog } from "@/components/admin/media/MediaSelectorDialog";
+import { altForPickedImage, type PickedMedia } from "@/lib/mediaAlt";
 import { isValidSafeUrl, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId } from "@/lib/youtube";
 import { FocalPointPicker } from "@/components/admin/shared/FocalPointPicker";
@@ -190,7 +191,7 @@ export function BuilderInspector() {
     }
   }
 
-  const handleMediaSelect = (url: string) => {
+  const handleMediaSelect = (url: string, media: PickedMedia) => {
     if (mediaTarget && selectedBlock && selectedBlock.id === mediaTarget.blockId) {
       const { sectionId, blockId, field, columnId } = mediaTarget;
       // Sentinel "images[]" appends to the gallery/carousel images array
@@ -199,14 +200,24 @@ export function BuilderInspector() {
         if (selectedBlock.type !== "gallery" && selectedBlock.type !== "carousel") return;
         const current = Array.isArray(selectedBlock.content.images) ? selectedBlock.content.images : [];
         handleUpdateBlock(sectionId, blockId, {
-          content: { ...selectedBlock.content, images: [...current, { url, alt: "", caption: "" }] },
+          content: { ...selectedBlock.content, images: [...current, { url, alt: altForPickedImage({ previousUrl: "", previousAlt: "", pickedUrl: url, media }), caption: "" }] },
         }, columnId);
         return;
       }
+      // Image fields that have alt text take it from the media library.
+      const altKey = field === "url" && selectedBlock.type === "image" ? "alt"
+        : field === "imageUrl" && selectedBlock.type === "card" ? "imageAlt"
+        : field === "iconUrl" && selectedBlock.type === "iconBox" ? "alt"
+        : null;
+      const content = selectedBlock.content as Record<string, unknown>;
+      const alt = altKey
+        ? { [altKey]: altForPickedImage({ previousUrl: content[field] as string | undefined, previousAlt: content[altKey] as string | undefined, pickedUrl: url, media }) }
+        : {};
       handleUpdateBlock(sectionId, blockId, {
         content: {
           ...selectedBlock.content,
-          [field]: url
+          [field]: url,
+          ...alt,
         }
       }, columnId);
     }

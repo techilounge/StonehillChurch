@@ -54,6 +54,8 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
 - [x] **CMS-004:** Every public page editable in Pages (structured sections, drafts, preview links, revisions) with no visible change.
 - [x] **UI-004:** The admin header shows the raw record id on item pages (for example "Site Site Chrome").
+- [x] **CMS-005:** Alt text saved in Media is not carried over when the image is used.
+- [x] **OPS-009:** Admin tabs opened before a deploy keep running the old editors (Vercel serves them the old deployment).
 
 ### Optional maintenance
 
@@ -233,6 +235,15 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 - **Evidence:** `components/admin/AdminHeader.tsx` titles the page from the last URL segment, so item editors show their Firestore id: `/admin/pages/site-site-chrome` reads "Site Site Chrome", and events, sermons and custom pages show random ids.
 - **Status:** Done 2026-12-27. `adminPageTitle` (`components/admin/adminPageTitle.ts`) uses the sidebar label for the section and adds "Edit", "New" or "Page content"; it never shows the id.
 - **Resolution:** Show the section name (or the item title passed from the page) when the last segment is a record id.
+
+### CMS-005 — Media alt text carried over when an image is picked
+
+- **Status:** Done 2026-12-27. The media picker returns the asset's alt text with its address; `altForPickedImage` (`lib/mediaAlt.ts`) fills the field's alt text: a new image takes its Media alt text, the same image keeps hand-written alt text, and a new image without Media alt text clears the old description so the form asks for one. Covers Pages image fields, CMS forms (`altField` on media fields in `CmsConfig`) and page-builder image, card, icon-box, gallery and carousel images. Backgrounds are decorative and unchanged.
+
+### OPS-009 — Reload prompt for outdated admin tabs
+
+- **Evidence:** 2026-12-27 an editor tab opened before PR #42 still showed the old page builder at `/admin/pages/site-give`; Vercel keeps serving a tab the deployment it loaded. Saving there could have overwritten a built-in page.
+- **Status:** Done 2026-12-27. `NewVersionBar` compares the commit the page was rendered by with `GET /api/version` (fetched without cookies, so it reaches the current production deployment) every 5 minutes and on focus, and offers a reload. It never reloads by itself.
 
 ## Completed
 

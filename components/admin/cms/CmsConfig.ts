@@ -29,6 +29,8 @@ export interface FieldConfig {
   name: string;
   label: string;
   type: FieldType;
+  /** For media fields: the alt-text field filled from the media library when an image is picked. */
+  altField?: string;
   section?: string;
   required?: boolean;
   description?: string;
@@ -78,7 +80,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     fields: [
       { name: "title", label: "Title", type: "text", required: true, tooltip: "Large heading shown over the slide." },
       { name: "subtitle", label: "Subtitle", type: "textarea", required: false, hiddenOnList: true, tooltip: "Smaller handwritten-style text shown above the title." },
-      { name: "imageUrl", label: "Background Image", type: "media", required: true, tooltip: "Full-bleed hero image. Landscape orientation works best." },
+      { name: "imageUrl", label: "Background Image", type: "media", altField: "imageAlt", required: true, tooltip: "Full-bleed hero image. Landscape orientation works best." },
       { name: "imageAlt", label: "Image Alt Text", type: "text", required: true, hiddenOnList: true, tooltip: "Describes the image for screen readers." },
       { name: "imageAlignment", label: "Image Focus Area", type: "select", required: true, hiddenOnList: true, tooltip: "Which part of the image stays visible when the slide is cropped on smaller screens.", options: [
         { label: "Center", value: "center" },
@@ -115,7 +117,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
       { name: "description", label: "Description", type: "textarea", required: false, hiddenOnList: true, tooltip: "Short summary shown on the sermon card and detail page." },
       { name: "youtubeUrl", label: "YouTube URL", type: "url", required: true, tooltip: "Full link to the YouTube video (e.g. https://youtu.be/...)." },
       { name: "youtubeVideoId", label: "YouTube Video ID", type: "text", required: true, hiddenOnList: true, tooltip: "The 11-character ID from the YouTube URL. Used for embedding." },
-      { name: "thumbnailUrl", label: "Thumbnail", type: "media", required: true, tooltip: "Preview image for the sermon card. YouTube's auto-thumbnail is also acceptable." },
+      { name: "thumbnailUrl", label: "Thumbnail", type: "media", altField: "thumbnailAlt", required: true, tooltip: "Preview image for the sermon card. YouTube's auto-thumbnail is also acceptable." },
       { name: "thumbnailAlt", label: "Thumbnail Alt Text", type: "text", required: true, hiddenOnList: true, tooltip: "Describes the thumbnail for screen readers." },
       { name: "featured", label: "Featured", type: "boolean", required: true, tooltip: "Featured sermons are highlighted on the homepage Latest Sermon section." },
       { name: "seoTitle", label: "SEO Title", type: "text", required: false, hiddenOnList: true, tooltip: "Browser tab and search-result title. Falls back to the sermon title if blank." },
@@ -156,7 +158,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
       },
       { name: "location", label: "Location", type: "text", required: true, tooltip: "Free-text address or venue, e.g. \"Stonehill Fellowship Hall\"." },
       { name: "description", label: "Description", type: "textarea", required: false, hiddenOnList: true, tooltip: "Shown on the public event page below the title." },
-      { name: "imageUrl", label: "Event Image", type: "media", required: true, tooltip: "Hero image for the event card and detail page. Pick from the Media library or upload a new one." },
+      { name: "imageUrl", label: "Event Image", type: "media", altField: "imageAlt", required: true, tooltip: "Hero image for the event card and detail page. Pick from the Media library or upload a new one." },
       { name: "imageAlt", label: "Image Alt Text", type: "text", required: true, hiddenOnList: true, tooltip: "Describes the image for screen readers and when it fails to load." },
       { name: "registrationUrl", label: "Registration URL", type: "url", required: false, hiddenOnList: true, tooltip: "Where the Register button on the event detail page sends visitors. Leave blank to hide the button." },
       {
@@ -226,7 +228,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
       { name: "leaderName", label: "Leader Name", type: "text", required: true, tooltip: "Person responsible for this ministry; displayed publicly." },
       { name: "leaderEmail", label: "Leader Email", type: "email", required: true, hiddenOnList: true, tooltip: "Contact email for the ministry leader." },
       { name: "meetingTime", label: "Meeting Time", type: "text", required: false, hiddenOnList: true, tooltip: "Free-text, e.g. \"Sabbaths at 9:30 AM\" or \"Every other Tuesday\"." },
-      { name: "imageUrl", label: "Image", type: "media", required: true, tooltip: "Hero image for the ministry card and detail page." },
+      { name: "imageUrl", label: "Image", type: "media", altField: "imageAlt", required: true, tooltip: "Hero image for the ministry card and detail page." },
       { name: "imageAlt", label: "Image Alt Text", type: "text", required: true, hiddenOnList: true, tooltip: "Describes the image for screen readers." },
       { name: "ctaLabel", label: "Button Label", type: "text", required: true, hiddenOnList: true, tooltip: "Text on the call-to-action button (e.g. \"Join us\")." },
       { name: "ctaHref", label: "Button URL", type: "url", required: true, hiddenOnList: true, tooltip: "Where the call-to-action button sends visitors." },
@@ -246,7 +248,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
       { name: "title", label: "Job Title", type: "text", required: true },
-      { name: "photoUrl", label: "Photo", type: "media", required: true, tooltip: "Headshot shown on /our-leaders. Square images crop best inside the circular frame." },
+      { name: "photoUrl", label: "Photo", type: "media", altField: "photoAlt", required: true, tooltip: "Headshot shown on /our-leaders. Square images crop best inside the circular frame." },
       { name: "photoAlt", label: "Photo Alt Text", type: "text", required: true, hiddenOnList: true, tooltip: "Describes the photo for screen readers (e.g. \"Pastor John Smith\")." },
       { name: "bio", label: "Biography", type: "textarea", required: true, hiddenOnList: true, tooltip: "Short bio shown in the leader's details modal on the public site." },
       { name: "email", label: "Email", type: "email", required: true, tooltip: "Contact email shown on the leader's card." },
@@ -301,7 +303,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
         { label: "Special", value: "special" },
         { label: "Other", value: "other" },
       ]},
-      { name: "imageUrl", label: "Image", type: "media", required: false, section: "Basic Content", hiddenOnList: true, tooltip: "Optional thumbnail shown with the announcement where supported." },
+      { name: "imageUrl", label: "Image", type: "media", altField: "imageAlt", required: false, section: "Basic Content", hiddenOnList: true, tooltip: "Optional thumbnail shown with the announcement where supported." },
       { name: "imageAlt", label: "Image Alt Text", type: "text", required: false, section: "Basic Content", hiddenOnList: true, description: "Describe the image for screen readers (required when an image is attached).", tooltip: "Required when an image is attached. Describes it for screen readers." },
       { name: "startDate", label: "Start Date", type: "date", required: true, section: "Display Window", tooltip: "First day the announcement can appear on time-sensitive surfaces." },
       { name: "endDate", label: "End Date", type: "date", required: true, section: "Display Window", tooltip: "Last day the announcement can appear on time-sensitive surfaces." },
@@ -391,7 +393,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
         { label: "Image", value: "image" },
         { label: "Video", value: "video" },
       ]},
-      { name: "imageUrl", label: "Image", type: "media", required: false, hiddenOnList: true,
+      { name: "imageUrl", label: "Image", type: "media", altField: "imageAlt", required: false, hiddenOnList: true,
         description: "Required when Media Type is Image. JPG/JPEG/PNG/WEBP, 2 MB max — uploads are auto-compressed to WebP.",
         showWhen: (d) => d.mediaType !== "video" },
       { name: "imageAlt", label: "Image Alt Text", type: "text", required: false, hiddenOnList: true,

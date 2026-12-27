@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { currentAppVersion } from "@/lib/appVersion";
 import { adminLoginRedirectPath, ADMIN_DEFAULT_PATH } from "@/lib/adminRoutes";
 import { getCurrentAdminSession } from "@/lib/api/adminSession";
 
@@ -30,5 +31,9 @@ export default async function AdminConsoleLayout({
     );
   }
 
-  return <AdminShell session={authResult.session}>{children}</AdminShell>;
+  return (
+    <AdminShell session={authResult.session} appVersion={currentAppVersion()}>
+      {children}
+    </AdminShell>
+  );
 }
