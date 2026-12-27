@@ -59,6 +59,12 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ## Needs owner action (not code)
 
+### OPS-008 — Rotate the Firebase Admin service-account key (urgent)
+
+- **Status:** Open — needs the owner (Google Cloud console and Vercel environment variable).
+- **Why:** `scripts/read-settings.js` (added in commit 2e5cd4f, 2026-07-11) contained the production Firebase Admin private key in plain text. The repository has been public since 2026-11-14, so the key must be treated as compromised: it grants full admin access to Firestore, Auth and Storage. The file was removed on 2026-12-27, but the key stays in git history and in any copy made while the file was public. Removing the file does not revoke the key.
+- **How:** Google Cloud console → IAM & Admin → Service Accounts → `firebase-adminsdk-fbsvc@…` → Keys: add a new JSON key, put its private key in Vercel's `FIREBASE_ADMIN_PRIVATE_KEY` (Production and Preview) and in `.env.local`, redeploy, check the site loads, then **delete the old key** (the one created before 2026-07-11). Afterwards review Firebase Auth users, Firestore and Storage for anything unexpected, and check Cloud Audit Logs for service-account activity from unknown IPs.
+
 ### OPS-007 — Set CRON_SECRET for the daily end-actions job
 
 - **Status:** Open — needs the owner (Vercel environment variable).
