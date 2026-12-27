@@ -53,6 +53,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **CMS-003:** End actions for events and announcements (draft, archive or Trash when they end) and a restorable Trash.
 - [x] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
 - [x] **CMS-004:** Every public page editable in Pages (structured sections, drafts, preview links, revisions) with no visible change.
+- [ ] **UI-004:** The admin header shows the raw record id on item pages (for example "Site Site Chrome").
 
 ### Optional maintenance
 
@@ -227,10 +228,16 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 - **Evidence:** `nextOccurrence` in `lib/recurrence.ts` stops after 1,500 steps, so a weekly series started more than about four years ago (daily: 1,500 days) gets no next date and drops off the Events page and calendar. End actions guard against this (a series without COUNT/UNTIL never ends), so it cannot trash such a series.
 - **Resolution:** Daily and weekly searches now jump to the cycle nearest `after` and calculate the exact occurrence ordinal from the original anchor, preserving `COUNT` and `UNTIL`. Regression tests cover old daily and weekly rules plus counted series beyond the former cap.
 
+### UI-004 — Admin header shows raw record ids
+
+- **Evidence:** `components/admin/AdminHeader.tsx` titles the page from the last URL segment, so item editors show their Firestore id: `/admin/pages/site-site-chrome` reads "Site Site Chrome", and events, sermons and custom pages show random ids.
+- **Resolution:** Show the section name (or the item title passed from the page) when the last segment is a record id.
+
 ## Completed
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| CMS-004 every public page under Pages: 22 site pages, 4 detail templates, header and footer; drafts, preview links, revisions | 2026-12-27 | PR #42 | Preview and production compared with the pre-change baseline on 26 routes at desktop and mobile: text identical, pixels identical apart from known noise. Production seeded 2026-12-27 (27 records; home, about and beliefs adopted with their old values kept as a revision). On production: draft → preview link in a signed-out browser → publish → restore → publish on Give, Home, I'm New, Contact and Events. The live page was unchanged while in draft; revoked links return 410; with the Events banner changed, the rest of the page was identical. Public client SDK denied on drafts and revisions. All 7 forms submit with their original messages (honeypot path, so nothing was stored or emailed). Service times the same on every page. 38 sitemap URLs return 200 and /home1 returns 308 to /. 1,100 tests pass. Test preview links turned off; no drafts left |
 | Server HTML sanitizer no longer depends on vulnerable `parse5`/jsdom compatibility pin | 2026-12-22 | branch `fix/old-recurring-events` | 977 tests including sanitizer security regressions; audit 0; CommonJS/Vercel load smoke; lint 0 errors; typecheck and production build pass |
 | EVT-002 long-running daily and weekly recurring events remain visible | 2026-12-22 | branch `fix/old-recurring-events` | 973 tests; new coverage for old unbounded and counted rules beyond 1,500 occurrences; lint 0 errors; typecheck and production build pass |
 | CMS-003 end actions for events and announcements; Trash with restore | 2026-12-20 | branch `feat/end-actions` | `tests/events/end-actions.test.ts` (27: end rules incl. recurring COUNT/UNTIL and never-ending series, run-once and reset on date change, public hiding, cron auth, restore permissions); local production build against production Firestore with two disposable items: public pages 404 at once, cron 401 without/with wrong secret, applied exactly the 2 test items and 0 on re-run, admin list catch-up, Trash view, restore sticks, dashboard "Automatic"; found and fixed a crash (Firestore timestamp sent to the client); test items deleted |
