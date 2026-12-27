@@ -58,6 +58,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **OPS-009:** Admin tabs opened before a deploy keep running the old editors (Vercel serves them the old deployment).
 
 - [x] **CMS-006:** Settings is the only source of contact details and service times; search-engine data no longer uses the Spokane seed address or the stonehillsda.org domain.
+- [x] **CMS-007:** Ministries accept image uploads; large photos are compressed in the browser before upload.
 - [ ] **CONTENT-001:** Replace placeholder content found by comparing the site with stonehillchurch.org (owner and church content; see below).
 
 ### Optional maintenance
@@ -281,6 +282,7 @@ Also seen: the old site's "Our Mission" page is itself Lorem ipsum, so there is 
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| CMS-007 ministry image picker with upload; browser compression for large photos | 2026-12-27 | branch `feat/ministry-image-upload` | `tests/media/image-compression.test.ts`; local production build signed in: a 5.91 MB 4000×3000 JPEG uploaded in Media was compressed to 1.25 MB (2400×1800 WebP), previously refused over 2 MB; uploading inside the ministry picker selected the image and filled its alt text, preview loaded; both test images deleted |
 | CMS-005 Media alt text filled in when an image is picked | 2026-12-27 | PR #45 | `tests/media/picked-alt.test.ts`; local production build signed in: picking an image for the Give banner (Pages) and for a new event (CMS form) filled the alt field with the asset's alt text from `mediaAssets`, word for word; nothing saved |
 | OPS-009 reload prompt for outdated admin tabs | 2026-12-27 | PR #45 | `tests/admin-ui/new-version-bar.test.tsx`; production `/api/version` returns the deployed commit; a signed-in production admin tab opened on d2c9811 showed the bar after the next deploy, and Reload cleared it |
 | UI-004 admin header shows the section name instead of record ids | 2026-12-27 | branch `fix/admin-header-title` | `tests/admin-ui/page-title.test.ts` (section labels, ids never shown, new/content pages, fallbacks); 1,103 tests; typecheck and lint clean |

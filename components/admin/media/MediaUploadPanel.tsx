@@ -2,20 +2,26 @@
 
 import * as React from "react";
 import { errorMessage as messageOf } from "@/lib/utils";
-import { UploadCloud, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { UploadCloud, CheckCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
 import { Card, CardContent } from "@/components/shared/Card";
+import { MAX_ORIGINAL_BYTES, prepareImageForUpload } from "@/lib/imageCompression";
+import type { Serialized } from "@/lib/data/utils";
+import type { MediaAsset } from "@/types/media";
 
 interface MediaUploadPanelProps {
-  onUploadSuccess: () => void;
+  /** Called with the saved asset after a successful upload. */
+  onUploadSuccess: (asset?: Serialized<MediaAsset>) => void;
 }
 
-type UploadState = "idle" | "uploading" | "success" | "error";
+type UploadState = "idle" | "compressing" | "uploading" | "success" | "error";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
-const MAX_FILE_SIZE_LABEL = "2 MB";
+// Larger photos are shrunk in the browser before upload (lib/imageCompression.ts).
+const MAX_FILE_SIZE_BYTES = MAX_ORIGINAL_BYTES;
+const MAX_FILE_SIZE_LABEL = "25 MB";
+const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(2);
 
 function validateFile(file: File): { ok: true } | { ok: false; message: string } {
   if (!ACCEPTED_TYPES.includes(file.type as (typeof ACCEPTED_TYPES)[number])) {
@@ -36,6 +42,8 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
   const [altText, setAltText] = React.useState("");
   const [status, setStatus] = React.useState<UploadState>("idle");
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [savedNote, setSavedNote] = React.useState<string | null>(null);
+  const busy = status === "compressing" || status === "uploading";
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -85,14 +93,18 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
       return;
     }
 
-    setStatus("uploading");
     setErrorMessage(null);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("altText", altText.trim());
+    setSavedNote(null);
 
     try {
+      setStatus("compressing");
+      const prepared = await prepareImageForUpload(file);
+      setStatus("uploading");
+
+      const formData = new FormData();
+      formData.append("file", prepared.file);
+      formData.append("altText", altText.trim());
+
       const response = await fetch("/api/admin/media", {
         method: "POST",
         body: formData,
@@ -104,13 +116,16 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
         throw new Error(data.error?.message || "Upload failed");
       }
 
+      const saved = data.data?.compression as { originalSize?: number; compressedSize?: number } | undefined;
+      const finalSize = saved?.compressedSize ?? prepared.file.size;
+      setSavedNote(`Image uploaded and compressed: ${mb(prepared.originalSize)} MB → ${mb(finalSize)} MB.`);
       setStatus("success");
       setFile(null);
       setAltText("");
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
-      onUploadSuccess();
+      onUploadSuccess(data.data?.asset);
       
       // Reset success message after 3 seconds
       setTimeout(() => {
@@ -143,7 +158,7 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
               className="hidden"
               ref={fileInputRef}
               onChange={handleFileChange}
-              disabled={status === "uploading"}
+              disabled={busy}
             />
             <div className="flex flex-col items-center justify-center space-y-3">
               {file ? (
@@ -152,7 +167,7 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
                   <div className="text-slate-900">
                     <span className="font-medium text-stonehill-primary">{file.name}</span>
                     <span className="text-slate-900/60 text-sm block mt-1">
-                      {(file.size / (1024 * 1024)).toFixed(2)} MB
+                      {mb(file.size)} MB{file.size > 2 * 1024 * 1024 ? " · will be compressed before upload" : ""}
                     </span>
                   </div>
                 </>
@@ -162,7 +177,7 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
                   <div className="text-slate-900">
                     <span className="font-medium">Click to browse</span> or drag and drop
                     <span className="text-slate-900/60 text-sm block mt-1">
-                      JPG, PNG, or WEBP (max {MAX_FILE_SIZE_LABEL})
+                      JPG, PNG, or WEBP up to {MAX_FILE_SIZE_LABEL}. Large photos are compressed automatically.
                     </span>
                   </div>
                 </>
@@ -182,7 +197,7 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
               name="altText"
               value={altText}
               onChange={(e) => setAltText(e.target.value)}
-              disabled={status === "uploading"}
+              disabled={busy}
               placeholder="Describe the image for screen readers..."
               required
               maxLength={200}
@@ -199,16 +214,16 @@ export function MediaUploadPanel({ onUploadSuccess }: MediaUploadPanelProps) {
           {status === "success" && (
             <div className="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-md text-sm border border-green-200">
               <CheckCircle className="h-4 w-4 shrink-0" />
-              <p>Image uploaded, compressed, and saved successfully!</p>
+              <p>{savedNote ?? "Image uploaded, compressed, and saved successfully!"}</p>
             </div>
           )}
 
           <div className="flex justify-end pt-2">
             <Button
               type="submit"
-              disabled={!file || altText.trim().length < 8 || status === "uploading"}
+              disabled={!file || altText.trim().length < 8 || busy}
             >
-              {status === "uploading" ? "Uploading & Compressing..." : "Upload Asset"}
+              {status === "compressing" ? "Compressing…" : status === "uploading" ? "Uploading…" : "Upload Asset"}
             </Button>
           </div>
         </form>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Globe, AlertCircle, Settings, Eye } from "lucide-react";
+import { ArrowLeft, Save, Globe, AlertCircle, Settings, Eye, ImageIcon } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
@@ -23,6 +23,8 @@ import { BackgroundPanel } from "./BackgroundPanel";
 import { BuilderCanvas } from "./BuilderCanvas";
 import { BuilderInspector } from "./BuilderInspector";
 import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { MediaSelectorDialog } from "@/components/admin/media/MediaSelectorDialog";
+import { altForPickedImage } from "@/lib/mediaAlt";
 import { getUnsafeUrlsInDocument, sanitizeDocumentStyles } from "@/lib/pageBuilderSafety";
 
 import type { SpacingTokens } from "@/types/settings";
@@ -109,6 +111,7 @@ function PageBuilderEditor({
   const [isPreviewMode, setIsPreviewMode] = React.useState(false);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  const [imagePickerOpen, setImagePickerOpen] = React.useState(false);
   // Live custom pages keep their published version until "Save & Publish".
   const usesDraft = module === "pages" && !isNew && !siteContent && !!draftInfo?.isLive;
   const backHref = siteContent?.backHref ?? `/admin/${module === "ministries" ? "ministries" : "pages"}`;
@@ -436,12 +439,37 @@ function PageBuilderEditor({
                         placeholder="e.g. /contact"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="block text-sm font-semibold text-slate-900">Image URL *</label>
-                      <TextInput 
-                        value={formData.imageUrl || ""} 
-                        onChange={(e) => handleFieldChange("imageUrl", e.target.value)} 
-                        placeholder="https://..."
+                    <div className="space-y-1.5 md:col-span-2">
+                      <label htmlFor="ministry-image-url" className="block text-sm font-semibold text-slate-900">Image *</label>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                        <div className="flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                          {formData.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- admin preview of any allowed image address
+                            <img src={formData.imageUrl} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <ImageIcon className="h-8 w-8 text-slate-400" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="flex-1 space-y-2">
+                          <Button type="button" variant="outline" size="sm" onClick={() => setImagePickerOpen(true)}>
+                            Choose or upload image
+                          </Button>
+                          <p className="text-xs text-slate-500">Pick from Media or upload a new photo; large photos are compressed automatically and the alt text fills in.</p>
+                          <TextInput
+                            id="ministry-image-url"
+                            value={formData.imageUrl || ""}
+                            onChange={(e) => handleFieldChange("imageUrl", e.target.value)}
+                            placeholder="or paste an image address (https://…)"
+                          />
+                        </div>
+                      </div>
+                      <MediaSelectorDialog
+                        isOpen={imagePickerOpen}
+                        onClose={() => setImagePickerOpen(false)}
+                        onSelect={(url, media) => {
+                          handleFieldChange("imageAlt", altForPickedImage({ previousUrl: formData.imageUrl, previousAlt: formData.imageAlt, pickedUrl: url, media }));
+                          handleFieldChange("imageUrl", url);
+                        }}
                       />
                     </div>
                     <div className="space-y-1.5">
