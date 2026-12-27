@@ -4,27 +4,25 @@ import React, { useState } from "react";
 import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
+import { getContactInfo, getServiceTimes } from "@/lib/siteInfo";
+import { str } from "@/components/site-pages/fields";
+import type { SiteSection } from "@/lib/sitePages/types";
 
 interface LocationMapSectionProps {
   settings?: Record<string, string | undefined>;
+  section: SiteSection;
 }
 
-export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
+export function LocationMapSection({ settings = {}, section }: LocationMapSectionProps) {
   const [mapLoaded, setMapLoaded] = useState(false);
 
-  const address = settings["contact.address"] || "1487 Stonehill Ridge Road, Spokane, WA 99203";
-  const phone = settings["contact.phone"] || "+1-509-555-0117";
-  const email = settings["contact.email"] || "office@stonehillsda.org";
-  const breakfastServiceTime = settings["service_times.breakfast_service"] || "Saturdays · 9:00am";
-  const sabbathSchoolTime = settings["service_times.sabbath_school"] || "Saturdays · 10:00am";
-  const worshipServiceTime =
-    settings["service_times.divine_worship"] ||
-    settings["service_times.worship_service"] ||
-    "Saturdays · 11:00am";
-  const prayerMeetingTime = settings["service_times.prayer_meeting"] || "Wednesdays · 7:00pm";
-  const mapUrl =
-    settings["contact.google_maps_url"] ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const { address, phone, email, mapUrl } = getContactInfo(settings);
+  const times = getServiceTimes(settings);
+  const breakfastServiceTime = times.breakfastService;
+  const sabbathSchoolTime = times.sabbathSchool;
+  const worshipServiceTime = times.divineWorship;
+  const prayerMeetingTime = times.prayerMeeting;
+  const intro = str(section, "intro");
   
   return (
     <section className="py-16 bg-stonehill-primary text-white sm:py-24 overflow-hidden">
@@ -34,18 +32,16 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
           <div className="space-y-8">
             <div>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-                Location & Service Times
+                {str(section, "heading")}
               </h2>
-              <p className="text-lg text-white/80">
-                We&apos;d love to have you worship with us. Join us this weekend.
-              </p>
+              {intro && <p className="text-lg text-white/80">{intro}</p>}
             </div>
 
             <div className="space-y-6 bg-white/10 p-6 rounded-2xl backdrop-blur-xs border border-white/20">
               <div className="flex items-start">
                 <MapPin className="w-6 h-6 mr-4 text-stonehill-accent shrink-0 mt-1" />
                 <div>
-                  <h3 className="font-bold text-lg">Address</h3>
+                  <h3 className="font-bold text-lg">{str(section, "addressLabel")}</h3>
                   <p className="text-white/80 mt-1">{address}</p>
                 </div>
               </div>
@@ -53,7 +49,7 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
               <div className="flex items-start">
                 <Clock className="w-6 h-6 mr-4 text-stonehill-accent shrink-0 mt-1" />
                 <div>
-                  <h3 className="font-bold text-lg">Service Times</h3>
+                  <h3 className="font-bold text-lg">{str(section, "serviceTimesLabel")}</h3>
                   <div className="text-white/80 mt-1 space-y-1">
                     <p>Breakfast Service: {breakfastServiceTime}</p>
                     <p>Sabbath School: {sabbathSchoolTime}</p>
@@ -84,7 +80,7 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
                 rel="noopener noreferrer"
                 className={cn(buttonVariants({ size: "lg" }), "bg-stonehill-accent text-slate-900 hover:bg-stonehill-accent/90 border-none")}
               >
-                Get Directions
+                {str(section, "directionsLabel")}
                 <ExternalLink className="w-4 h-4 ml-2" />
               </a>
             </div>
@@ -95,12 +91,12 @@ export function LocationMapSection({ settings = {} }: LocationMapSectionProps) {
             {!mapLoaded ? (
               <div className="text-center p-6">
                 <MapPin className="w-12 h-12 mx-auto text-white/40 mb-4" />
-                <h3 className="text-xl font-medium text-white/80 mb-4">View Interactive Map</h3>
+                <h3 className="text-xl font-medium text-white/80 mb-4">{str(section, "mapHeading")}</h3>
                 <button 
                   onClick={() => setMapLoaded(true)}
                   className={cn(buttonVariants({ variant: "outline" }), "bg-white/10 text-white border-white/20 hover:bg-white/20")}
                 >
-                  Load Map
+                  {str(section, "loadMapLabel")}
                 </button>
               </div>
             ) : (

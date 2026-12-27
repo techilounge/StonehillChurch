@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageHero } from "@/components/public/PageHero";
+import { SiteSections } from "@/components/site-pages/SiteSections";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { str } from "@/components/site-pages/fields";
+import { getSitePage, sectionById } from "@/lib/data/sitePages";
 import { ContentImage } from "@/components/public/ContentImage";
 import { formatEventDate, formatEventTime } from "@/lib/eventTime";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -63,6 +67,10 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     notFound();
   }
 
+  // Labels and extra sections come from Pages (the "event-detail" template record).
+  const page = await getSitePage("event-detail");
+  const frame = sectionById(page, "frame");
+
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
   // Church time (Central), whatever time zone the server runs in.
   const formattedDate = formatEventDate(event);
@@ -84,8 +92,12 @@ export default async function EventDetailPage({ params }: EventPageProps) {
         ]}
       />
       {/* The image is shown in full below (flyers carry text), not as a darkened banner. */}
+      <PreviewBanner show={page.isPreview} />
       <PageHero title={event.title} hasOverlap />
 
+      <SiteSections
+        sections={page.body.siteSections}
+        render={(section) => section.type !== "detailFrame" ? undefined : (
       <section className="py-16 md:py-24 overflow-hidden -mt-16 md:-mt-24 relative z-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           
@@ -96,7 +108,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
               className="inline-flex items-center gap-2 text-slate-900/60 hover:text-stonehill-accent font-medium transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Events
+              {str(frame, "backLabel")}
             </Link>
           </div>
 
@@ -116,7 +128,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                   priority
                 />
               )}
-              <h2 className="text-2xl font-bold tracking-tight mb-6 text-stonehill-primary border-b border-slate-200 pb-4">Event Details</h2>
+              <h2 className="text-2xl font-bold tracking-tight mb-6 text-stonehill-primary border-b border-slate-200 pb-4">{str(frame, "contentHeading")}</h2>
               <div className="prose prose-lg max-w-none prose-headings:text-stonehill-primary prose-p:text-slate-900/80 prose-a:text-stonehill-accent hover:prose-a:text-stonehill-accent/80 leading-relaxed">
                 <div className="whitespace-pre-wrap">
                   {event.description}
@@ -133,7 +145,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                     <Calendar className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Date</p>
+                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">{str(frame, "dateLabel")}</p>
                     <p className="text-slate-900 font-medium leading-tight mt-1">{formattedDate}</p>
                   </div>
                 </div>
@@ -145,7 +157,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                     <Clock className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Time</p>
+                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">{str(frame, "timeLabel")}</p>
                     <p className="text-slate-900 font-medium leading-tight mt-1">{formattedTime}</p>
                   </div>
                 </div>
@@ -157,7 +169,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                     <MapPin className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">Location</p>
+                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">{str(frame, "locationLabel")}</p>
                     <p className="text-slate-900 font-medium leading-tight mt-1">{event.location}</p>
                   </div>
                 </div>
@@ -175,7 +187,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                       rel={openInNewTab ? "noopener noreferrer" : undefined}
                       className="w-full flex items-center justify-center gap-2 bg-stonehill-accent hover:bg-stonehill-accent/90 text-slate-900 py-3.5 px-6 rounded-xl transition-all font-semibold shadow-xs hover:-translate-y-0.5"
                     >
-                      Register Now
+                      {str(frame, "registerLabel")}
                       {openInNewTab && <ExternalLink className="w-4 h-4" />}
                     </a>
                   </div>
@@ -187,6 +199,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
           </div>
         </div>
       </section>
+        )}
+      />
     </main>
   );
 }

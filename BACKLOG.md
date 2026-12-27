@@ -52,6 +52,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **UI-003:** New icon-text and icon-box blocks show the word "star" instead of an icon.
 - [x] **CMS-003:** End actions for events and announcements (draft, archive or Trash when they end) and a restorable Trash.
 - [x] **EVT-002:** Long-running recurring events without an end date disappear from the public site after about four years (weekly) or 1,500 days (daily).
+- [x] **CMS-004:** Every public page editable in Pages (structured sections, drafts, preview links, revisions) with no visible change.
 
 ### Optional maintenance
 

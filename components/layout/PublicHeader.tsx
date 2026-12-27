@@ -6,6 +6,7 @@ import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/types/menus";
 import { DEFAULT_HEADER_MENU } from "@/lib/constants/defaultMenus";
+import type { SiteSection } from "@/lib/sitePages/types";
 
 /** Convert a MenuItem (from Firestore) to a NavItem (used by DesktopNav/MobileNav). */
 function menuItemToNavItem(item: MenuItem): NavItem {
@@ -25,9 +26,13 @@ const defaultNavigation: NavItem[] = DEFAULT_HEADER_MENU.map(menuItemToNavItem);
 export interface PublicHeaderProps {
   settings?: Record<string, unknown>;
   headerMenu?: MenuItem[];
+  /** Header wording from Pages → "Header and footer". */
+  chrome?: SiteSection;
 }
 
-export function PublicHeader({ settings, headerMenu }: PublicHeaderProps) {
+export function PublicHeader({ settings, headerMenu, chrome }: PublicHeaderProps) {
+  const giveLabel = typeof chrome?.fields.giveLabel === "string" ? chrome.fields.giveLabel : "Give";
+  const giveHref = typeof chrome?.fields.giveHref === "string" && chrome.fields.giveHref ? chrome.fields.giveHref : "/give";
   const logoUrl = typeof settings?.["general.logo_url"] === "string" ? settings["general.logo_url"] : null;
   const churchName = typeof settings?.["general.churchName"] === "string" ? settings["general.churchName"] : "Stonehill SDA Church";
 
@@ -73,14 +78,16 @@ export function PublicHeader({ settings, headerMenu }: PublicHeaderProps) {
         <DesktopNav items={navigation} />
         
         <div className="flex shrink-0 justify-end items-center gap-x-4">
-          <Link 
-            href="/give" 
-            className={cn(buttonVariants({ variant: "default", size: "sm" }), "hidden sm:inline-flex")}
-          >
-            Give
-          </Link>
+          {giveLabel && (
+            <Link 
+              href={giveHref} 
+              className={cn(buttonVariants({ variant: "default", size: "sm" }), "hidden sm:inline-flex")}
+            >
+              {giveLabel}
+            </Link>
+          )}
           <MobileNav 
-            items={[...navigation, { href: "/give", label: "Give" }]} 
+            items={giveLabel ? [...navigation, { href: giveHref, label: giveLabel }] : navigation} 
             churchName={churchName}
             logoUrl={logoUrl}
           />

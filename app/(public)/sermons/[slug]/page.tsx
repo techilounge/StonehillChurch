@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/public/PageHero";
+import { SiteSections } from "@/components/site-pages/SiteSections";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { str } from "@/components/site-pages/fields";
+import { getSitePage, sectionById } from "@/lib/data/sitePages";
 import { YouTubeLiteEmbed } from "@/components/public/YouTubeLiteEmbed";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteSettings } from "@/lib/data/siteSettings";
@@ -16,8 +20,6 @@ import {
   videoObjectJsonLd,
 } from "@/lib/seo";
 import { Calendar, User, ArrowLeft } from "lucide-react";
-import { buttonVariants } from "@/lib/buttonVariants";
-import { cn } from "@/lib/utils";
 
 interface SermonPageProps {
   params: Promise<{ slug: string }>;
@@ -65,6 +67,10 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
     notFound();
   }
 
+  // Labels and extra sections come from Pages (the "sermon-detail" template record).
+  const page = await getSitePage("sermon-detail");
+  const frame = sectionById(page, "frame");
+
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
   const formattedDate = sermon.sermonDate
     ? new Date(sermon.sermonDate).toLocaleDateString("en-US", {
@@ -89,12 +95,16 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
           ),
         ]}
       />
+      <PreviewBanner show={page.isPreview} />
       <PageHero
         title={sermon.title}
-        subtitle={sermon.series ? `Part of the ${sermon.series} series` : undefined}
+        subtitle={sermon.series ? str(frame, "seriesTemplate").replace("{series}", sermon.series) || undefined : undefined}
         hasOverlap
       />
 
+      <SiteSections
+        sections={page.body.siteSections}
+        render={(section) => section.type !== "detailFrame" ? undefined : (
       <section className="py-16 md:py-24 overflow-hidden -mt-16 md:-mt-24 relative z-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           
@@ -105,7 +115,7 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
               className="inline-flex items-center gap-2 text-slate-900/60 hover:text-stonehill-accent font-medium transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Sermons
+              {str(frame, "backLabel")}
             </Link>
           </div>
 
@@ -155,7 +165,7 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
                 </blockquote>
               )}
               
-              <h2 className="text-2xl font-bold tracking-tight mb-4 text-slate-900">About this Message</h2>
+              <h2 className="text-2xl font-bold tracking-tight mb-4 text-slate-900">{str(frame, "contentHeading")}</h2>
               <div className="whitespace-pre-wrap">
                 {sermon.description}
               </div>
@@ -163,30 +173,8 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
           </div>
         </div>
       </section>
-
-      {/* Footer CTA */}
-      <section className="py-16 bg-white border-t border-slate-200 overflow-hidden">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <h2 className="text-3xl font-bold tracking-tight text-stonehill-primary">Did this message bless you?</h2>
-          <p className="text-slate-900/80 text-lg max-w-2xl mx-auto">
-            We would love for you to join us in person this Sabbath, or feel free to share this message with a friend.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link 
-              href="/plan-your-visit"
-              className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
-            >
-              Plan a Visit
-            </Link>
-            <Link 
-              href="/give"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto border-transparent hover:bg-slate-200/50")}
-            >
-              Support Our Ministry
-            </Link>
-          </div>
-        </div>
-      </section>
+        )}
+      />
     </main>
   );
 }

@@ -8,9 +8,10 @@ import { TextArea } from "@/components/forms/TextArea";
 import { SelectInput } from "@/components/forms/SelectInput";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
-export function MaintenanceRequestForm() {
+export function MaintenanceRequestForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -47,9 +48,7 @@ export function MaintenanceRequestForm() {
         return;
       }
       setStatus("success");
-      setMessage(
-        "Your maintenance request has been submitted to the facilities team.",
-      );
+      setMessage(successMessage || "Your maintenance request has been submitted to the facilities team.");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -159,7 +158,7 @@ export function MaintenanceRequestForm() {
       </div>
 
       <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        Submit Request
+        {submitLabel || "Submit Request"}
       </SubmitButton>
     </form>
   );

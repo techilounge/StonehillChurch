@@ -19,13 +19,17 @@ export default async function PublicLayout({
   const { getCachedMenus } = await import("@/lib/data/menus");
   const { getLatestSermon } = await import("@/lib/data/sermons");
   const { getYoutubeSettings } = await import("@/lib/data/youtubeSettings");
+  const { getSitePage, sectionById } = await import("@/lib/data/sitePages");
   
-  const [siteSettings, menus, latestSermon, youtubeSettings] = await Promise.all([
+  const [siteSettings, menus, latestSermon, youtubeSettings, chromePage] = await Promise.all([
     getCachedSiteSettings(),
     getCachedMenus(),
     getLatestSermon(),
     getYoutubeSettings(),
+    getSitePage("site-chrome"),
   ]);
+  // Header, footer and live-banner wording (Pages → "Header and footer").
+  const chrome = sectionById(chromePage, "chrome");
   
   const initialIsLive = !!latestSermon?.isLive || !!youtubeSettings.showLiveBanner;
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
@@ -33,8 +37,8 @@ export default async function PublicLayout({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <LiveStatusProvider initialIsLive={initialIsLive}>
-        <TopAnnouncementBar />
-        <PublicHeader settings={siteSettings} headerMenu={menus.header} />
+        <TopAnnouncementBar chrome={chrome} />
+        <PublicHeader settings={siteSettings} headerMenu={menus.header} chrome={chrome} />
         {/*
          * Skip-to-content anchor. NOT a <main> element — each (public) page
          * already wraps its content in its own <main> for proper landmark
@@ -45,7 +49,7 @@ export default async function PublicLayout({
         <div id="main-content" tabIndex={-1}>
           {children}
         </div>
-        <PublicFooter settings={siteSettings} footerMenu={menus.footer} />
+        <PublicFooter settings={siteSettings} footerMenu={menus.footer} chrome={chrome} />
       {/*
        * JSON-LD lives at the bottom of the layout as the last child of the
        * outer div. Placing it here (rather than as a Fragment sibling at the

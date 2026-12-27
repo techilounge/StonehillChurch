@@ -7,9 +7,10 @@ import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
-export function AnnouncementRequestForm() {
+export function AnnouncementRequestForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -47,7 +48,7 @@ export function AnnouncementRequestForm() {
         return;
       }
       setStatus("success");
-      setMessage("Your announcement request has been submitted for review.");
+      setMessage(successMessage || "Your announcement request has been submitted for review.");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -164,7 +165,7 @@ export function AnnouncementRequestForm() {
       </div>
 
       <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        Submit Announcement Request
+        {submitLabel || "Submit Announcement Request"}
       </SubmitButton>
     </form>
   );

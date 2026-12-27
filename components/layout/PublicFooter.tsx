@@ -4,10 +4,13 @@ import { Facebook, Instagram, Youtube } from "@/components/shared/BrandIcons";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/types/menus";
 import { DEFAULT_FOOTER_MENU } from "@/lib/constants/defaultMenus";
+import type { SiteSection } from "@/lib/sitePages/types";
 
 type PublicFooterProps = {
   settings?: Record<string, unknown>;
   footerMenu?: MenuItem[];
+  /** Footer wording from Pages → "Header and footer". */
+  chrome?: SiteSection;
 };
 
 const footerLinkClassName =
@@ -53,7 +56,12 @@ function FooterLink({ item }: { item: MenuItem }) {
   );
 }
 
-export function PublicFooter({ settings, footerMenu }: PublicFooterProps) {
+export function PublicFooter({ settings, footerMenu, chrome }: PublicFooterProps) {
+  const copyright =
+    typeof chrome?.fields.copyright === "string"
+      ? chrome.fields.copyright
+      : "\u00a9 {year} Stonehill Seventh-day Adventist Church. All rights reserved.";
+  const adminLinkLabel = typeof chrome?.fields.adminLinkLabel === "string" ? chrome.fields.adminLinkLabel : "Admin Login";
   const churchName =
     settingString(settings, "general.churchName") || "Stonehill Seventh-day Adventist Church";
   const tagline =
@@ -152,10 +160,10 @@ export function PublicFooter({ settings, footerMenu }: PublicFooterProps) {
         </div>
         <div className="mt-16 flex flex-col items-center justify-between border-t border-slate-200 pt-8 sm:flex-row">
           <p className="text-xs leading-5 text-slate-500">
-            &copy; {new Date().getFullYear()} Stonehill Seventh-day Adventist Church. All rights reserved.
+            {copyright.replace("{year}", String(new Date().getFullYear()))}
           </p>
           <div className="mt-4 flex space-x-6 sm:mt-0 text-xs text-slate-500">
-            <Link href="/admin/login" className={cn(footerLinkClassName, "px-1")}>Admin Login</Link>
+            {adminLinkLabel && <Link href="/admin/login" className={cn(footerLinkClassName, "px-1")}>{adminLinkLabel}</Link>}
           </div>
         </div>
       </div>

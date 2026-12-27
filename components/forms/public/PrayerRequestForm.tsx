@@ -8,9 +8,10 @@ import { TextArea } from "@/components/forms/TextArea";
 import { RadioField } from "@/components/forms/RadioField";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
-export function PrayerRequestForm() {
+export function PrayerRequestForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -48,9 +49,7 @@ export function PrayerRequestForm() {
         return;
       }
       setStatus("success");
-      setMessage(
-        "Your prayer request has been submitted. We will keep you in our prayers.",
-      );
+      setMessage(successMessage || "Your prayer request has been submitted. We will keep you in our prayers.");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -142,7 +141,7 @@ export function PrayerRequestForm() {
       </FormField>
 
       <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        Submit Prayer Request
+        {submitLabel || "Submit Prayer Request"}
       </SubmitButton>
     </form>
   );

@@ -69,9 +69,25 @@ describe("public pages stay cacheable", () => {
     ...sourceFiles(path.join(ROOT, "app", "(public)")).filter((f) => !rel(f).startsWith("app/(public)/live/")),
   ];
 
+  // Page previews: draftMode() is false while a page is prerendered or
+  // regenerated, and these loaders read the preview cookie only once a preview
+  // link has turned Draft Mode on (that request is rendered fresh anyway).
+  const PREVIEW_LOADERS = ["lib/data/pageDrafts.ts"];
+
+  it("reads the preview cookie only when Draft Mode is on", () => {
+    for (const file of PREVIEW_LOADERS) {
+      const text = readFileSync(path.join(ROOT, file), "utf8");
+      const guard = text.indexOf("if (!draft.isEnabled) return null;");
+      expect(guard, file).toBeGreaterThan(-1);
+      expect(text.indexOf("cookies()"), file).toBeGreaterThan(guard);
+      expect(text.split("cookies()").length - 1, file).toBe(1);
+    }
+  });
+
   it("has no request-time reads or cache opt-outs", () => {
     const pattern = /\b(unstable_noStore|noStore\(|connection\(\)|cookies\(\)|headers\(\)|draftMode\(\))|force-dynamic|cache:\s*["']no-store["']/;
     const offenders = files
+      .filter((file) => !PREVIEW_LOADERS.includes(rel(file)))
       .map((file) => ({ file: rel(file), line: readFileSync(file, "utf8").split(/\r?\n/).find((l) => pattern.test(l) && !/^\s*(\/\/|\*)/.test(l)) }))
       .filter((x) => x.line)
       .map((x) => `${x.file}: ${x.line!.trim()}`);

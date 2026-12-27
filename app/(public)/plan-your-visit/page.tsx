@@ -1,86 +1,83 @@
 import React from "react";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/public/PageHero";
-import { getSiteSettings } from "@/lib/data/siteSettings";
-import { createPublicPageMetadata } from "@/lib/seoMetadata";
+import { notFound } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
-import { LocationMapSection } from "@/components/public/LocationMapSection";
+import { getSiteSettings } from "@/lib/data/siteSettings";
+import { getSitePage } from "@/lib/data/sitePages";
+import { createSitePageMetadata } from "@/lib/seoMetadata";
+import { getContactInfo, serviceTimesText } from "@/lib/siteInfo";
 import { PlanYourVisitForm } from "@/components/forms/public/PlanYourVisitForm";
+import { formText, PrivacyNote, SiteHero, SiteSections } from "@/components/site-pages/SiteSections";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { str } from "@/components/site-pages/fields";
+import type { SiteSection } from "@/lib/sitePages/types";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return createPublicPageMetadata({
-    cmsSlug: "plan-your-visit",
-    title: "Plan Your Visit",
-    description: "Plan your visit to Stonehill SDA Church. Find service times, directions, and let us know you're coming.",
-    path: "/plan-your-visit",
-  });
+  return createSitePageMetadata("plan-your-visit");
 }
 
-export default async function PlanYourVisitPage() {
-  const settings = await getSiteSettings();
-  const breakfastServiceTime = settings["service_times.breakfast_service"] || "Saturdays · 9:00am";
-  const sabbathSchoolTime = settings["service_times.sabbath_school"] || "Saturdays · 10:00am";
-  const worshipServiceTime =
-    settings["service_times.divine_worship"] ||
-    settings["service_times.worship_service"] ||
-    "Saturdays · 11:00am";
-  const prayerMeetingTime = settings["service_times.prayer_meeting"] || "Wednesdays · 7:00pm";
-  const address = settings["contact.address"] || "1487 Stonehill Ridge Road, Spokane, WA 99203";
-
+function VisitMain({ section, settings }: { section: SiteSection; settings: Record<string, unknown> }) {
+  const { address } = getContactInfo(settings);
+  const formIntro = str(section, "formIntro");
   return (
-    <main className="flex min-h-screen flex-col bg-slate-50">
-      <PageHero
-        title="Plan Your Visit"
-        subtitle="We can't wait to meet you. Here is everything you need to know."
-      />
+    <section className="py-16 bg-white border-b border-slate-200 overflow-hidden">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
 
-      <section className="py-16 bg-white border-b border-slate-200 overflow-hidden">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            
-            {/* When and Where */}
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight mb-8 text-stonehill-primary">When & Where</h2>
-              
-              <div className="space-y-8">
-                <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
-                  <Clock className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">Service Times</h3>
-                    <div className="text-slate-900/80 whitespace-pre-wrap leading-relaxed text-lg">
-                      {`Breakfast Service: ${breakfastServiceTime}\nSabbath School: ${sabbathSchoolTime}\n\nDivine Worship: ${worshipServiceTime}\nPrayer Meeting: ${prayerMeetingTime}`}
-                    </div>
+          {/* When and Where */}
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight mb-8 text-stonehill-primary">{str(section, "heading")}</h2>
+
+            <div className="space-y-8">
+              <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <Clock className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
+                <div>
+                  <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">{str(section, "timesLabel")}</h3>
+                  <div className="text-slate-900/80 whitespace-pre-wrap leading-relaxed text-lg">
+                    {serviceTimesText(settings)}
                   </div>
                 </div>
+              </div>
 
-                <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
-                  <MapPin className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">Location</h3>
-                    <div className="text-slate-900/80 whitespace-pre-wrap leading-relaxed text-lg mb-4">
-                      {address}
-                    </div>
+              <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <MapPin className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
+                <div>
+                  <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">{str(section, "locationLabel")}</h3>
+                  <div className="text-slate-900/80 whitespace-pre-wrap leading-relaxed text-lg mb-4">
+                    {address}
                   </div>
                 </div>
               </div>
             </div>
-
-            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xs">
-              <h2 className="text-2xl font-bold tracking-tight mb-4 text-stonehill-primary">Let Us Know You&apos;re Coming!</h2>
-              <p className="text-slate-900/80 mb-8">
-                Fill out the form below so we can prepare a welcome gift for you and make sure someone is ready to show you around.
-              </p>
-              
-              <PlanYourVisitForm />
-            </div>
-
           </div>
+
+          <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xs">
+            <h2 className="text-2xl font-bold tracking-tight mb-4 text-stonehill-primary">{str(section, "formHeading")}</h2>
+            {formIntro && <p className="text-slate-900/80 mb-8">{formIntro}</p>}
+
+            <PlanYourVisitForm {...formText(section)} />
+            <PrivacyNote section={section} />
+          </div>
+
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* Map Section */}
-      <LocationMapSection settings={settings} />
+export default async function PlanYourVisitPage() {
+  const [page, settings] = await Promise.all([getSitePage("plan-your-visit"), getSiteSettings()]);
+  if (!page.published) notFound();
 
+  return (
+    <main className="flex min-h-screen flex-col bg-slate-50">
+      <PreviewBanner show={page.isPreview} />
+      <SiteHero hero={page.body.hero} />
+      <SiteSections
+        sections={page.body.siteSections}
+        settings={settings}
+        render={(section) => (section.type === "visitMain" ? <VisitMain section={section} settings={settings} /> : undefined)}
+      />
     </main>
   );
 }

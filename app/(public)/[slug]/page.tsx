@@ -1,7 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getPageBySlug } from "@/lib/data/pages";
+import { getCustomPage } from "@/lib/data/customPages";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
 import { getCachedSpacingTokens, getCachedMediaSettings } from "@/lib/data/siteSettings";
 import { cssUrl, isValidSafeUrl, sanitizeHtml } from "@/lib/pageBuilderSafety";
 import { PageHero } from "@/components/public/PageHero";
@@ -58,15 +59,18 @@ export function generateStaticParams() {
 
 export default async function DynamicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [page, spacingTokens, mediaSettings] = await Promise.all([
-    getPageBySlug(slug),
+  const [result, spacingTokens, mediaSettings] = await Promise.all([
+    getCustomPage(slug),
     getCachedSpacingTokens(),
     getCachedMediaSettings(),
   ]);
 
-  if (!page) {
-    notFound();
-  }
+  // Built-in pages live at their own routes (e.g. /home1 → /), and a renamed
+  // page answers at its old address by redirecting to the new one.
+  if (result.kind === "redirect") permanentRedirect(result.to);
+  if (result.kind !== "page") notFound();
+  const { page, isPreview } = result;
+  const previewBanner = <PreviewBanner show={isPreview} />;
 
   // Optional dark-navy hero banner at the very top of the page, matching the
   // hardcoded /about and /our-beliefs pattern.
@@ -113,6 +117,7 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
           <div aria-hidden="true" style={bgOverlay} className="absolute inset-0 pointer-events-none" />
         )}
         <div className={hasPageBg ? "relative" : undefined}>
+          {previewBanner}
           {hero}
           {backLink}
           <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6">
@@ -130,6 +135,7 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
         <div aria-hidden="true" style={bgOverlay} className="absolute inset-0 pointer-events-none" />
       )}
       <div className={hasPageBg ? "relative" : undefined}>
+        {previewBanner}
         {hero}
         {backLink}
         <PageBuilderRenderer document={page.builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
@@ -141,16 +147,19 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
 // Generate metadata dynamically
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const page = await getPageBySlug(slug);
+  const result = await getCustomPage(slug);
 
-  if (!page) {
+  if (result.kind !== "page") {
     return {
       title: "Page Not Found | Stonehill Church",
     };
   }
 
+  const { page, isPreview } = result;
   return {
     title: page.seoTitle ? `${page.seoTitle} | Stonehill Church` : `${page.title} | Stonehill Church`,
     description: page.seoDescription || "",
+    // Drafts seen through a preview link are never indexed.
+    ...(isPreview ? { robots: { index: false, follow: false } } : {}),
   };
 }
