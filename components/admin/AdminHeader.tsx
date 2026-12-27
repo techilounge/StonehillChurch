@@ -5,15 +5,13 @@ import Link from "next/link";
 import { User, LogOut, Menu, ExternalLink } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
+import { adminPageTitle } from "@/components/admin/adminPageTitle";
 
 export function AdminHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const pathname = usePathname();
   const { session, signingOut, signOutAdmin } = useAdminAuth();
   
-  // Basic breadcrumb logic based on pathname
-  const segments = pathname?.split("/").filter(Boolean) || [];
-  const currentPage = segments[segments.length - 1] || "Dashboard";
-  const formattedPage = currentPage.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const formattedPage = adminPageTitle(pathname);
 
   return (
     <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white px-4 shadow-xs sm:gap-x-6 sm:px-6 lg:px-8">

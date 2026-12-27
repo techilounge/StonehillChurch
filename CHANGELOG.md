@@ -11,6 +11,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Settings → Service Times has a Fellowship Meal time (shown in "This Sabbath at Stonehill"); service times, address, phone and email come from one place in the code.
 
 ### Changed
+- The admin header names the section on item pages ("Pages · Edit", "Events · New") instead of showing the record id.
 - The home page welcome text moved from Settings to Pages → Home (Welcome section).
 - Events and announcements have a "When it ends" setting: keep as is (the default, so existing items behave as before), set as draft, archive, or move to the Trash. An ended item with an end action leaves the website straight away; its status changes overnight (a daily job) or as soon as someone opens the Events or Announcements list. A recurring event ends after its last date; a series with no end date never ends. Each change shows in Recent Activity as "Automatic".
 - A Trash for events and announcements: trashed items are hidden from the website and listed under "Trash" in the admin list, where they can be restored as drafts or deleted permanently. Archived items can be restored too.
