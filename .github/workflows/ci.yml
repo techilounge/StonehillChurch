@@ -45,11 +45,13 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Server packages load without require(esm)
-        # Vercel functions cannot require() ES modules. The smoke test only
-        # reaches the HTML sanitizer on pages with CMS content, which CI does
-        # not have, so load it directly (see QA-009).
-        run: node --no-experimental-require-module -e "require('sanitize-html')('<p>ok</p>')"
+      - name: HTML sanitizer is bundled, not required at runtime
+        # Vercel functions cannot require() ES modules, and the sanitizer's
+        # parser (htmlparser2 12 / domutils 4) is ESM-only. That is safe only
+        # while Next bundles it into the server chunks. The smoke test only
+        # reaches the sanitizer on pages with CMS content, which CI does not
+        # have, so check the build output directly (see QA-009).
+        run: node scripts/checkSanitizerBundled.mjs
 
       - name: Runtime and browser smoke test
         # Vercel functions cannot require() ES modules, unlike plain Node 24.
