@@ -11,6 +11,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Settings → Service Times has a Fellowship Meal time (shown in "This Sabbath at Stonehill"); service times, address, phone and email come from one place in the code.
 
 ### Changed
+- Settings is the only source of the church address, phone, email and service times: the built-in Spokane placeholders are gone, and anything left empty in Settings is hidden instead of replaced. Search engines now get the Pflugerville address from Contact Information, and canonical links, the sitemap and robots.txt use the site's real address instead of stonehillsda.org.
 - Picking an image from Media fills in its alt text (Pages, slides, sermons, events, ministries, leaders, announcements, resources, and page-builder image, card, icon-box, gallery and carousel images). Re-picking the same image keeps alt text written by hand.
 - The admin shows "The admin has been updated" with a Reload button when a tab is older than the live version, so nobody keeps editing with outdated screens.
 - The admin header names the section on item pages ("Pages · Edit", "Events · New") instead of showing the record id.

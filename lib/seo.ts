@@ -6,7 +6,7 @@ import type { ChurchEvent, Ministry, PageContent, Sermon } from "@/types/content
 export const DEFAULT_SITE_NAME = "Stonehill Seventh-day Adventist Church";
 export const DEFAULT_SITE_DESCRIPTION =
   "A welcoming Seventh-day Adventist church community.";
-export const DEFAULT_SITE_URL = "https://stonehillsda.org";
+export const DEFAULT_SITE_URL = "https://stonehillchurch.org";
 
 export type SiteSeoSettings = {
   siteName: string;
@@ -17,11 +17,6 @@ export type SiteSeoSettings = {
   email?: string;
   phone?: string;
   address?: string;
-  addressStreet?: string;
-  addressCity?: string;
-  addressRegion?: string;
-  addressPostalCode?: string;
-  addressCountry?: string;
   youtubeUrl?: string;
   facebookUrl?: string;
   instagramUrl?: string;
@@ -62,10 +57,9 @@ function cleanString(value: unknown): string | undefined {
 export function siteSettingsToSeoSettings(
   settings: Record<string, unknown> = {},
 ): SiteSeoSettings {
+  // The public address comes from the deployment (NEXT_PUBLIC_SITE_URL), not
+  // from Settings: old seed records held a domain that never existed.
   const siteUrl =
-    cleanString(settings["seo.siteUrl"]) ??
-    cleanString(settings["general.siteUrl"]) ??
-    cleanString(settings.siteUrl) ??
     cleanString(process.env.NEXT_PUBLIC_SITE_URL) ??
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
     DEFAULT_SITE_URL;
@@ -87,12 +81,8 @@ export function siteSettingsToSeoSettings(
     twitterHandle: cleanString(settings["seo.twitterHandle"]) ?? cleanString(settings.twitterHandle),
     email: cleanString(settings["contact.email"]) ?? cleanString(settings.email),
     phone: cleanString(settings["contact.phone"]) ?? cleanString(settings.phone),
+    // Settings → Contact Information is the only source of the address.
     address: cleanString(settings["contact.address"]) ?? cleanString(settings.address),
-    addressStreet: cleanString(settings["seo.address.street"]),
-    addressCity: cleanString(settings["seo.address.city"]),
-    addressRegion: cleanString(settings["seo.address.region"]),
-    addressPostalCode: cleanString(settings["seo.address.postalCode"]),
-    addressCountry: cleanString(settings["seo.address.country"]),
     youtubeUrl: cleanString(settings["social.youtube"]) ?? cleanString(settings.youtubeUrl),
     facebookUrl: cleanString(settings["social.facebook"]) ?? cleanString(settings.facebookUrl),
     instagramUrl: cleanString(settings["social.instagram"]) ?? cleanString(settings.instagramUrl),
@@ -274,21 +264,26 @@ export function createMinistryMetadata(
   });
 }
 
+/**
+ * Splits a one-line US address ("4301 Kelly Ln, Pflugerville, TX 78660") into
+ * its parts for structured data. Returns null when it does not look like one.
+ */
+export function parseUsAddress(address: string): { street: string; city: string; region: string; postalCode: string } | null {
+  const match = address.trim().match(/^(.+?),\s*([^,]+?),\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/);
+  if (!match) return null;
+  return { street: match[1].trim(), city: match[2].trim(), region: match[3], postalCode: match[4] };
+}
+
 function postalAddressJsonLd(settings: SiteSeoSettings): JsonLd | undefined {
-  if (
-    settings.addressStreet ||
-    settings.addressCity ||
-    settings.addressRegion ||
-    settings.addressPostalCode ||
-    settings.addressCountry
-  ) {
+  const parts = settings.address ? parseUsAddress(settings.address) : null;
+  if (parts) {
     return {
       "@type": "PostalAddress",
-      streetAddress: settings.addressStreet,
-      addressLocality: settings.addressCity,
-      addressRegion: settings.addressRegion,
-      postalCode: settings.addressPostalCode,
-      addressCountry: settings.addressCountry,
+      streetAddress: parts.street,
+      addressLocality: parts.city,
+      addressRegion: parts.region,
+      postalCode: parts.postalCode,
+      addressCountry: "US",
     };
   }
 

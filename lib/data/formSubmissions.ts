@@ -134,7 +134,7 @@ export async function createFormSubmission(
           `Name: ${input.name}`,
           input.email ? `Email: ${input.email}` : "",
           `Message: ${input.message.slice(0, 100)}...`,
-          `View details: ${process.env.NEXT_PUBLIC_SITE_URL || "https://stonehillsda.org"}/admin/forms/${snapshot.id}`,
+          `View details: ${process.env.NEXT_PUBLIC_SITE_URL || "https://stonehillchurch.org"}/admin/forms/${snapshot.id}`,
         ].filter(Boolean).join("\n");
 
         try {

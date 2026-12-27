@@ -728,7 +728,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   icon: "✉️",
                   title: "Email Us",
-                  text: "office@stonehillsda.org",
+                  text: "Add your email address",
                   alignment: "left"
                 }
               },
@@ -738,7 +738,7 @@ export const patternsCatalog: PatternTemplate[] = [
                 content: {
                   icon: "📞",
                   title: "Call Us",
-                  text: "(615) 555-0199",
+                  text: "Add your phone number",
                   alignment: "left"
                 }
               }

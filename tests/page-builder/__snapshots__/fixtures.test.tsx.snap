@@ -806,7 +806,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Email Us</h4>
-<p class="text-slate-600 leading-relaxed">office@stonehillsda.org</p>
+<p class="text-slate-600 leading-relaxed">Add your email address</p>
 </div>
 </div>
 <div class="flex items-start gap-4 text-left">
@@ -815,7 +815,7 @@ exports[`page-builder fixtures render as recorded > pattern pat_gen_contact 1`] 
 </div>
 <div>
 <h4 class="font-bold text-lg mb-1">Call Us</h4>
-<p class="text-slate-600 leading-relaxed">(615) 555-0199</p>
+<p class="text-slate-600 leading-relaxed">Add your phone number</p>
 </div>
 </div>
 </div>

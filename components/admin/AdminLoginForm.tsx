@@ -153,7 +153,7 @@ export function AdminLoginForm({
             onChange={(event) => setEmail(event.target.value)}
             required
             className="w-full transition-colors focus:ring-2 focus:ring-stonehill-dark/20"
-            placeholder="admin@stonehillsda.org"
+            placeholder="you@stonehillchurch.org"
           />
         </FormField>
 

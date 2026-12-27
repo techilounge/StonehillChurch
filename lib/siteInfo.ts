@@ -17,7 +17,12 @@ function setting(settings: SettingsLike, ...keys: string[]): string {
   return "";
 }
 
-export const SERVICE_TIME_FALLBACKS = {
+/**
+ * Example values shown as placeholders in Settings → Service Times. They are
+ * never shown on the website: Settings is the only source of service times,
+ * and a time left empty there is simply not shown.
+ */
+export const SERVICE_TIME_EXAMPLES = {
   breakfast_service: "Saturdays · 9:00am",
   sabbath_school: "Saturdays · 10:00am",
   divine_worship: "Saturdays · 11:00am",
@@ -25,7 +30,7 @@ export const SERVICE_TIME_FALLBACKS = {
   fellowship_meal: "1:00 PM (1st & 3rd Sabbaths)",
 } as const;
 
-export type ServiceTimeKey = keyof typeof SERVICE_TIME_FALLBACKS;
+export type ServiceTimeKey = keyof typeof SERVICE_TIME_EXAMPLES;
 
 export const SERVICE_TIME_LABELS: Record<ServiceTimeKey, string> = {
   breakfast_service: "Breakfast Service",
@@ -35,17 +40,17 @@ export const SERVICE_TIME_LABELS: Record<ServiceTimeKey, string> = {
   fellowship_meal: "Fellowship Meal",
 };
 
-export const SERVICE_TIME_KEYS = Object.keys(SERVICE_TIME_FALLBACKS) as ServiceTimeKey[];
+export const SERVICE_TIME_KEYS = Object.keys(SERVICE_TIME_EXAMPLES) as ServiceTimeKey[];
 
 export function isServiceTimeKey(value: unknown): value is ServiceTimeKey {
-  return typeof value === "string" && value in SERVICE_TIME_FALLBACKS;
+  return typeof value === "string" && value in SERVICE_TIME_EXAMPLES;
 }
 
 export function getServiceTime(settings: SettingsLike, key: ServiceTimeKey): string {
   if (key === "divine_worship") {
-    return setting(settings, "service_times.divine_worship", "service_times.worship_service") || SERVICE_TIME_FALLBACKS.divine_worship;
+    return setting(settings, "service_times.divine_worship", "service_times.worship_service");
   }
-  return setting(settings, `service_times.${key}`) || SERVICE_TIME_FALLBACKS[key];
+  return setting(settings, `service_times.${key}`);
 }
 
 export function getServiceTimes(settings: SettingsLike) {
@@ -58,27 +63,35 @@ export function getServiceTimes(settings: SettingsLike) {
   };
 }
 
-/** The four weekly services as one block of text, as the visitor pages show them. */
+/**
+ * The four weekly services as one block of text, as the visitor pages show
+ * them. Times left empty in Settings are left out; empty when none are set.
+ */
 export function serviceTimesText(settings: SettingsLike): string {
   const t = getServiceTimes(settings);
-  return `Breakfast Service: ${t.breakfastService}\nSabbath School: ${t.sabbathSchool}\n\nDivine Worship: ${t.divineWorship}\nPrayer Meeting: ${t.prayerMeeting}`;
+  const line = (label: string, time: string) => (time ? `${label}: ${time}` : "");
+  const groups = [
+    [line("Breakfast Service", t.breakfastService), line("Sabbath School", t.sabbathSchool)],
+    [line("Divine Worship", t.divineWorship), line("Prayer Meeting", t.prayerMeeting)],
+  ];
+  return groups
+    .map((g) => g.filter(Boolean).join("\n"))
+    .filter(Boolean)
+    .join("\n\n");
 }
 
-export const CONTACT_FALLBACKS = {
-  address: "1487 Stonehill Ridge Road, Spokane, WA 99203",
-  phone: "+1-509-555-0117",
-  email: "office@stonehillsda.org",
-} as const;
-
+/**
+ * Church address, phone and email. Settings → Contact Information is the only
+ * source: there are no built-in fallbacks, and an empty value is not shown.
+ */
 export function getContactInfo(settings: SettingsLike) {
-  const address = setting(settings, "contact.address") || CONTACT_FALLBACKS.address;
+  const address = setting(settings, "contact.address");
+  const mapsUrl = setting(settings, "contact.google_maps_url");
   return {
     address,
-    phone: setting(settings, "contact.phone") || CONTACT_FALLBACKS.phone,
-    email: setting(settings, "contact.email") || CONTACT_FALLBACKS.email,
-    mapUrl:
-      setting(settings, "contact.google_maps_url") ||
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+    phone: setting(settings, "contact.phone"),
+    email: setting(settings, "contact.email"),
+    mapUrl: mapsUrl || (address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : ""),
   };
 }
 

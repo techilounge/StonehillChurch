@@ -57,6 +57,9 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 - [x] **CMS-005:** Alt text saved in Media is not carried over when the image is used.
 - [x] **OPS-009:** Admin tabs opened before a deploy keep running the old editors (Vercel serves them the old deployment).
 
+- [x] **CMS-006:** Settings is the only source of contact details and service times; search-engine data no longer uses the Spokane seed address or the stonehillsda.org domain.
+- [ ] **CONTENT-001:** Replace placeholder content found by comparing the site with stonehillchurch.org (owner and church content; see below).
+
 ### Optional maintenance
 
 - [x] **OPS-004:** Announcement-field backfill applied 2026-12-20 (2 legacy documents; re-run dry run reports 0).
@@ -71,7 +74,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 ### OPS-007 — Set CRON_SECRET for the daily end-actions job
 
-- **Status:** Open — needs the owner (Vercel environment variable).
+- **Status:** Complete — verified 2026-12-27. `CRON_SECRET` was added 2026-12-22 (Production and Preview). The job authenticated and ran on schedule: on 2026-12-23 at 06:07 UTC it moved the ended "Pathfinder Spring Campout" event to draft (audit log, actor `system:end-action`). No rotation needed unless the value was shared.
 - **Why:** `vercel.json` runs `/api/cron/end-actions` daily at 06:05 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET`; without the variable the job returns 401 and changes nothing.
 - **Impact while unset:** none on the website (ended items with an end action are hidden at their end time anyway). Their stored status changes only when someone opens the Events or Announcements admin list.
 - **How:** Vercel → Project → Settings → Environment Variables → add `CRON_SECRET` (Production) with a random value of at least 16 characters, then redeploy. Check: Vercel → Project → Cron Jobs lists `/api/cron/end-actions`; after a run its log shows `[cron/end-actions] applied N end action(s)`.
@@ -244,6 +247,35 @@ Fix: do the occurrence and override arithmetic in `CHURCH_TIME_ZONE` (`lib/utils
 
 - **Evidence:** 2026-12-27 an editor tab opened before PR #42 still showed the old page builder at `/admin/pages/site-give`; Vercel keeps serving a tab the deployment it loaded. Saving there could have overwritten a built-in page.
 - **Status:** Done 2026-12-27. `NewVersionBar` compares the commit the page was rendered by with `GET /api/version` (fetched without cookies, so it reaches the current production deployment) every 5 minutes and on focus, and offers a reload. It never reloads by itself.
+
+### CMS-006 — Settings as the only source of contact details and service times
+
+- **Status:** Done 2026-12-27.
+- **Evidence:** Production Settings held real values in the grouped records (`contact`, `service_times`) but also older dotted seed records with placeholders: `contact.address` "1487 Stonehill Ridge Road, Spokane, WA 99203", `contact.phone` "+1-509-555-0117", `contact.email` "office@stonehillsda.org", `seo.address.*` (Spokane), `seo.siteUrl` "https://stonehillsda.org" (a domain that does not resolve), `seo.twitterHandle` "@stonehillsda", `service_times.sabbath_school` "Saturdays · 9:30am". Grouped records win on the pages, but the search-engine data had no grouped equivalent: the live site told search engines the church is in Spokane, and canonical links, the sitemap and robots.txt pointed to stonehillsda.org. The code also had built-in Spokane contact fallbacks.
+- **Resolution:** `lib/siteInfo.ts` has no contact or service-time fallbacks; empty values are hidden on every page (contact, I'm New, Plan Your Visit, location band, Live). Settings shows example times as placeholders only and no longer saves them. Structured-data address is parsed from Settings → Contact Information. The canonical site address comes from `NEXT_PUBLIC_SITE_URL` (default `https://stonehillchurch.org`), not Settings. The Fellowship Meal time was saved to Settings (2026-12-27) so nothing visible changed. A guard test fails if the seed placeholders reappear in app code.
+- **Follow-up (needs approval, deletes data):** remove the 19 dotted seed records from `siteSettings` (`contact.*`, `seo.address.*`, `seo.siteUrl`, `seo.twitterHandle`, `service_times.*`, `social.*`, `general.churchName`, `general.tagline`) so they cannot confuse anyone later.
+
+### CONTENT-001 — Placeholder content (compared with stonehillchurch.org, 2026-12-27)
+
+Placeholders in the new site's content, what the live church site says, and who fixes them:
+
+| Where | Placeholder in the new site | Real value / source | Fix by |
+| --- | --- | --- | --- |
+| Ministries → Stoneworks Pathfinders | Name "Stoneworks Pathfinders"; leader "Director Jamal Wright"; Sundays 4:00–6:00pm (Sept–May); stock photo; pathfinders@stonehillsda.org | "Austin Knights Pathfinder Club"; Director Laurie Chodorow, Deputy Simeon Rotich; meets bi-weekly on Saturdays and some Sundays, August–June; grades 5–10 | Church confirms; editor updates |
+| Ministries → Adventurers Club | Leader "Maribel Cardenas"; 2nd & 4th Saturdays 3:00–5:30pm; adventurers@stonehillsda.org | "Stonehill Squires Adventurer Club"; Director Eva Nyaribo, Assistant Robel Tebedge; ages 4–10 (pre-K–4th grade) | Church confirms; editor updates |
+| Ministries → Bread of Life | Leader "Elder Lyn"; stock photo; breadoflife@stonehillsda.org | Tacos for the homeless, Sundays 9–10 AM at "Church Under the Bridge" (under I-35 between 7th & 8th St); leader not named on old site | Church confirms leader and email |
+| Ministries → Adventist Youth Society, Health & Wellness, Music, Adult Sabbath School | Leaders Brianna Ortiz, Dr. Renee Fitzgerald, Aiden Cole, Carla Nguyen; meeting times; stock photos; ay@, health@, music@, sabbathschool@stonehillsda.org | Old site: Sabbath School every Saturday 10:00–11:00 AM; no leaders, times or emails for the others | Church provides real details or unpublishes |
+| Ministries missing from the new site | — | Prayer Ministry (Wednesdays 7:00 PM), Stewardship–Finance, Women's, Men's, Prison, Family Life, VBS | Church decides which to add |
+| Ministry contact emails | 7 addresses at stonehillsda.org (domain does not exist; mail bounces) | Real addresses to be provided (old site uses contact@stonehillchurch.org; prayer team uses prayforme@stonehillchurch.org) | Church provides; editor updates |
+| Resources and Church Bulletin | "Sabbath Bulletin — May 9, 2026" → stonehillsda.org/bulletins/2026-05-09.pdf; "Membership Transfer Request" → stonehillsda.org/membership-transfer; Q2 2026 lesson guide (expired) | Upload real bulletins; point Membership Transfer to /membership-transfer; current quarter's lesson | Editor |
+| Events | "Community Health Fair", "Spring Week of Prayer" (stock photos, past); "Pathfinder Spring Campout" at Lake Wenatchee State Park (Washington state) | Not on old site | Editor trashes |
+| Sermons (database) | 4 invented sermons (speakers "Pastor Daniel Reyes", "Elder Marcus Hadley", "Pastor Naomi Whitfield"); not shown publicly (the site lists YouTube sermons) | Real sermons come from the YouTube channel | Delete (needs approval) |
+| Test leftovers | "TEST DELETE Publish Check" draft event and draft announcement | — | Delete (needs approval) |
+| Event cards | Stock Unsplash photo when an event has no image (`components/public/EventCard.tsx`) | Church photo or logo | Code |
+| Leaders (confirm, may be newer than the old site) | Head Deaconess Diana Ejim; Eric Whichelow (facilities); Joshua Gantalao (elder in training) | Old site: Head Deaconess Lillian Hutton; Anton Kotzev, Facilities Coordinator | Church confirms |
+| Service times (confirm) | Divine Worship 11:00am only; home slide "Breakfast Fellowship 9:00 AM - 9:45 AM" | Old site: "Divine Service 11:00 am & 1:00 pm"; Breakfast 9:00–10:00 AM. Times were confirmed by the church on 2026-12-26, so the new site is kept as is | Church confirms the slide wording |
+
+Also seen: the old site's "Our Mission" page is itself Lorem ipsum, so there is nothing to copy from it; About, Beliefs, the home welcome text, Pastor's Corner and leader bios in the new site match the old site.
 
 ## Completed
 

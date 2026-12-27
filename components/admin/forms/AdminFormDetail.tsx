@@ -135,7 +135,7 @@ export function AdminFormDetail({ submission }: { submission: AdminFormSubmissio
                 id="assignedTo"
                 name="assignedTo"
                 defaultValue={submission.assignedTo || ""}
-                placeholder="office@stonehillsda.org"
+                placeholder="contact@stonehillchurch.org"
               />
             </FormField>
 
