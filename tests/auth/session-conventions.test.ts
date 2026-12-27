@@ -39,6 +39,7 @@ const PUBLIC_HANDLERS = new Set([
   "app/api/auth/route.ts DELETE", // sign-out
   "app/api/forms/route.ts POST", // public form submissions
   "app/api/live-status/route.ts GET",
+  "app/api/version/route.ts GET", // returns the deployed commit of this public repo (admin "new version" bar)
   "app/api/page-preview/route.ts GET", // shareable draft preview; checks the hashed, expiring token
   "app/api/page-preview/exit/route.ts POST", // leaves preview mode; only clears cookies
   "app/api/cron/end-actions/route.ts GET", // Vercel cron; checks CRON_SECRET (tests/events/end-actions.test.ts)

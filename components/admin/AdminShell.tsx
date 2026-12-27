@@ -6,13 +6,17 @@ import { AdminAuthProvider } from "@/components/admin/AdminAuthProvider";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
+import { NewVersionBar } from "@/components/admin/NewVersionBar";
 import type { AdminSession } from "@/lib/auth";
 
 export function AdminShell({
   session,
+  appVersion = "",
   children,
 }: {
   session: AdminSession;
+  /** The version this page was rendered by; see NewVersionBar. */
+  appVersion?: string;
   children: ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -42,6 +46,7 @@ export function AdminShell({
           </main>
         </div>
       </div>
+      <NewVersionBar version={appVersion} />
       <Toaster
         position="bottom-right"
         toastOptions={{

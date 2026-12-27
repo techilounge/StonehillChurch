@@ -11,6 +11,8 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Settings → Service Times has a Fellowship Meal time (shown in "This Sabbath at Stonehill"); service times, address, phone and email come from one place in the code.
 
 ### Changed
+- Picking an image from Media fills in its alt text (Pages, slides, sermons, events, ministries, leaders, announcements, resources, and page-builder image, card, icon-box, gallery and carousel images). Re-picking the same image keeps alt text written by hand.
+- The admin shows "The admin has been updated" with a Reload button when a tab is older than the live version, so nobody keeps editing with outdated screens.
 - The admin header names the section on item pages ("Pages · Edit", "Events · New") instead of showing the record id.
 - The home page welcome text moved from Settings to Pages → Home (Welcome section).
 - Events and announcements have a "When it ends" setting: keep as is (the default, so existing items behave as before), set as draft, archive, or move to the Trash. An ended item with an end action leaves the website straight away; its status changes overnight (a daily job) or as soon as someone opens the Events or Announcements list. A recurring event ends after its last date; a series with no end date never ends. Each change shows in Recent Activity as "Automatic".

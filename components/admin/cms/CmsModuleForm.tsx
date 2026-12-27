@@ -21,6 +21,7 @@ import {
   isoToChurchDatetimeLocal,
 } from "@/lib/churchTime";
 import { MediaSelectorDialog } from "../media/MediaSelectorDialog";
+import { altForPickedImage } from "@/lib/mediaAlt";
 import Image from "next/image";
 import { PUBLISHED } from "@/types/shared";
 import { FocalPointPicker } from "@/components/admin/shared/FocalPointPicker";
@@ -742,8 +743,14 @@ export function CmsModuleForm({ module, initialData, canPublish, dynamicOptions 
       <MediaSelectorDialog
         isOpen={mediaSelectorOpen}
         onClose={() => setMediaSelectorOpen(false)}
-        onSelect={(url) => {
+        onSelect={(url, media) => {
           if (activeMediaField) {
+            const altField = config.fields.find((f) => f.name === activeMediaField)?.altField;
+            if (altField) {
+              const prev = formData[activeMediaField];
+              const prevAlt = formData[altField];
+              handleFieldChange(altField, altForPickedImage({ previousUrl: typeof prev === "string" ? prev : "", previousAlt: typeof prevAlt === "string" ? prevAlt : "", pickedUrl: url, media }));
+            }
             handleFieldChange(activeMediaField, url);
           }
         }}

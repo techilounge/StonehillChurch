@@ -4,11 +4,12 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { MediaManager } from "./MediaManager";
+import type { PickedMedia } from "@/lib/mediaAlt";
 
 interface MediaSelectorDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelect: (url: string) => void;
+  onSelect: (url: string, media: PickedMedia) => void;
 }
 
 export function MediaSelectorDialog({ isOpen, onClose, onSelect }: MediaSelectorDialogProps) {
@@ -51,8 +52,8 @@ export function MediaSelectorDialog({ isOpen, onClose, onSelect }: MediaSelector
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6">
           <MediaManager 
-            onSelectAsset={(url) => {
-              onSelect(url);
+            onSelectAsset={(url, media) => {
+              onSelect(url, media);
               onClose();
             }} 
           />

@@ -1,5 +1,6 @@
 "use client";
 
+import type { PickedMedia } from "@/lib/mediaAlt";
 import * as React from "react";
 import { errorMessage } from "@/lib/utils";
 import { AlertCircle, AlertTriangle, CheckSquare, Loader2, Trash2, X } from "lucide-react";
@@ -58,7 +59,7 @@ async function fetchAssetList(): Promise<AssetListResult> {
 }
 
 export interface MediaManagerProps {
-  onSelectAsset?: (url: string) => void;
+  onSelectAsset?: (url: string, media: PickedMedia) => void;
 }
 
 export function MediaManager({ onSelectAsset }: MediaManagerProps) {

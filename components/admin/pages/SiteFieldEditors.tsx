@@ -6,6 +6,7 @@ import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { MediaSelectorDialog } from "@/components/admin/media/MediaSelectorDialog";
+import { altForPickedImage } from "@/lib/mediaAlt";
 import { BUTTON_STYLES, type FieldSpec } from "@/lib/sitePages/sectionTypes";
 import { SITE_ICON_NAMES } from "@/lib/sitePages/icons";
 import type { FieldValue, SectionItem, SiteButton, SiteImageValue, SiteLinkValue } from "@/lib/sitePages/types";
@@ -106,8 +107,8 @@ export function ImageField({
       <MediaSelectorDialog
         isOpen={open}
         onClose={() => setOpen(false)}
-        onSelect={(url) => {
-          onChange({ ...value, url });
+        onSelect={(url, media) => {
+          onChange({ ...value, url, alt: altForPickedImage({ previousUrl: value.url, previousAlt: value.alt, pickedUrl: url, media }) });
           setOpen(false);
         }}
       />
