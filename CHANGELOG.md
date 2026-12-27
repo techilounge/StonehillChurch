@@ -14,6 +14,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 
 ### Fixed
 - Removed `scripts/read-settings.js`, a one-off script that held a service-account credential in plain text. The credential must also be rotated (BACKLOG OPS-008).
+- Cleared a high-severity advisory in `domutils` (used by the server HTML sanitizer) by removing the pin that held `htmlparser2` at 10. CI now checks that the sanitizer is bundled into the server build instead of loading it with `require()`.
 - Daily and weekly recurring events that began more than 1,500 occurrences ago remain visible when they have no end date. Counted recurrences still stop at their exact configured limit.
 - The page editor now shows a block’s text colour, background, font, size and spacing settings the way the published page does (it showed the defaults, so changes only appeared after publishing).
 - The browser tab icon is a small copy of the church logo (it downloaded the full 85 KB logo), phones show the logo when the site is added to the home screen, and the fallback icon is the church logo instead of a generic globe.
