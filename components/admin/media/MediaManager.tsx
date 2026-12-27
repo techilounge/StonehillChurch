@@ -362,7 +362,13 @@ export function MediaManager({ onSelectAsset }: MediaManagerProps) {
   return (
     <div className="flex flex-col gap-8">
       <section>
-        <MediaUploadPanel onUploadSuccess={refreshAssets} />
+        <MediaUploadPanel
+          onUploadSuccess={(asset) => {
+            // In the picker, a fresh upload is the image the editor wanted.
+            if (onSelectAsset && asset?.url) onSelectAsset(asset.url, { altText: asset.altText ?? "" });
+            else void refreshAssets();
+          }}
+        />
       </section>
 
       <section className="flex flex-col gap-4">
