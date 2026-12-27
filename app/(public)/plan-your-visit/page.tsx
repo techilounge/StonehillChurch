@@ -18,6 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function VisitMain({ section, settings }: { section: SiteSection; settings: Record<string, unknown> }) {
   const { address } = getContactInfo(settings);
+  const timesText = serviceTimesText(settings);
   const formIntro = str(section, "formIntro");
   return (
     <section className="py-16 bg-white border-b border-slate-200 overflow-hidden">
@@ -29,16 +30,19 @@ function VisitMain({ section, settings }: { section: SiteSection; settings: Reco
             <h2 className="text-3xl font-bold tracking-tight mb-8 text-stonehill-primary">{str(section, "heading")}</h2>
 
             <div className="space-y-8">
+              {timesText && (
               <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
                 <Clock className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
                 <div>
                   <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-2">{str(section, "timesLabel")}</h3>
                   <div className="text-slate-900/80 whitespace-pre-wrap leading-relaxed text-lg">
-                    {serviceTimesText(settings)}
+                    {timesText}
                   </div>
                 </div>
               </div>
+              )}
 
+              {address && (
               <div className="flex items-start gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-xs">
                 <MapPin className="w-8 h-8 text-stonehill-accent shrink-0 mt-1" />
                 <div>
@@ -48,6 +52,7 @@ function VisitMain({ section, settings }: { section: SiteSection; settings: Reco
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
 

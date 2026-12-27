@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { SERVICE_TIME_FALLBACKS } from "@/lib/siteInfo";
+import { SERVICE_TIME_EXAMPLES } from "@/lib/siteInfo";
 import { errorMessage } from "@/lib/utils";
 import { Save, AlertCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/shared/Button";
@@ -21,7 +21,7 @@ interface SettingsEditorProps {
 }
 
 // One shared source for the times the public pages fall back to.
-const SERVICE_TIME_DEFAULTS = SERVICE_TIME_FALLBACKS;
+const SERVICE_TIME_DEFAULTS = SERVICE_TIME_EXAMPLES;
 
 
 type TextFields = Record<string, string | undefined>;
@@ -767,7 +767,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-900">Breakfast Service</label>
             <TextInput
-              value={settings["service_times"]?.breakfast_service || SERVICE_TIME_DEFAULTS.breakfast_service}
+              value={settings["service_times"]?.breakfast_service ?? ""}
               placeholder={SERVICE_TIME_DEFAULTS.breakfast_service}
               onChange={(e) => handleChange("service_times", "breakfast_service", e.target.value)}
             />
@@ -775,7 +775,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-900">Sabbath School</label>
             <TextInput
-              value={settings["service_times"]?.sabbath_school || SERVICE_TIME_DEFAULTS.sabbath_school}
+              value={settings["service_times"]?.sabbath_school ?? ""}
               placeholder={SERVICE_TIME_DEFAULTS.sabbath_school}
               onChange={(e) => handleChange("service_times", "sabbath_school", e.target.value)}
             />
@@ -783,7 +783,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-900">Divine Worship</label>
             <TextInput
-              value={settings["service_times"]?.divine_worship || SERVICE_TIME_DEFAULTS.divine_worship}
+              value={settings["service_times"]?.divine_worship ?? ""}
               placeholder={SERVICE_TIME_DEFAULTS.divine_worship}
               onChange={(e) => handleChange("service_times", "divine_worship", e.target.value)}
             />
@@ -791,7 +791,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-900">Prayer Meeting</label>
             <TextInput
-              value={settings["service_times"]?.prayer_meeting || SERVICE_TIME_DEFAULTS.prayer_meeting}
+              value={settings["service_times"]?.prayer_meeting ?? ""}
               placeholder={SERVICE_TIME_DEFAULTS.prayer_meeting}
               onChange={(e) => handleChange("service_times", "prayer_meeting", e.target.value)}
             />
@@ -799,7 +799,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-900">Fellowship Meal</label>
             <TextInput
-              value={settings["service_times"]?.fellowship_meal || SERVICE_TIME_DEFAULTS.fellowship_meal}
+              value={settings["service_times"]?.fellowship_meal ?? ""}
               placeholder={SERVICE_TIME_DEFAULTS.fellowship_meal}
               onChange={(e) => handleChange("service_times", "fellowship_meal", e.target.value)}
             />
@@ -811,10 +811,7 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
             <Button
               disabled={isSubmitting}
               onClick={() =>
-                handleSave("service_times", "service_times", {
-                  ...SERVICE_TIME_DEFAULTS,
-                  ...(settings["service_times"] || {}),
-                })
+                handleSave("service_times", "service_times", { ...(settings["service_times"] || {}) })
               }
             >
               <Save className="h-4 w-4 mr-2" /> Save Service Times

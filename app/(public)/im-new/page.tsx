@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function JoinUs({ section, settings }: { section: SiteSection; settings: Record<string, unknown> }) {
   const { address } = getContactInfo(settings);
+  const timesText = serviceTimesText(settings);
   const hasButtons = buttonsOf(section, "buttons").length > 0;
   return (
     <section className="py-16 md:py-24 bg-slate-50 overflow-hidden">
@@ -26,16 +27,19 @@ function JoinUs({ section, settings }: { section: SiteSection; settings: Record<
             <h2 className="text-3xl font-bold tracking-tight mb-6 text-stonehill-primary">{str(section, "heading")}</h2>
 
             <div className="space-y-6">
+              {timesText && (
               <div className="flex items-start gap-4">
                 <Clock className="w-6 h-6 text-stonehill-accent shrink-0 mt-1" />
                 <div>
                   <h4 className="font-bold text-slate-900">{str(section, "timesLabel")}</h4>
                   <div className="text-slate-900/80 whitespace-pre-wrap">
-                    {serviceTimesText(settings)}
+                    {timesText}
                   </div>
                 </div>
               </div>
+              )}
 
+              {address && (
               <div className="flex items-start gap-4">
                 <MapPin className="w-6 h-6 text-stonehill-accent shrink-0 mt-1" />
                 <div>
@@ -45,6 +49,7 @@ function JoinUs({ section, settings }: { section: SiteSection; settings: Record<
                   </p>
                 </div>
               </div>
+              )}
             </div>
           </div>
 

@@ -82,7 +82,7 @@ export function LiveMain({ section, data, settings }: { section: SiteSection; da
             <h2 className="text-lg font-semibold">{str(section, "timesHeading")}</h2>
           </div>
           <div className="mt-5 space-y-4">
-            {LIVE_SERVICE_KEYS.map((key) => (
+            {LIVE_SERVICE_KEYS.filter((key) => getServiceTime(settings, key)).map((key) => (
               <div key={key} className="rounded-md bg-slate-50 p-4">
                 <p className="font-medium text-slate-900">{SERVICE_TIME_LABELS[key]}</p>
                 <p className="mt-1 flex items-center gap-2 text-sm text-slate-900/75">

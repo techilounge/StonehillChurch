@@ -22,6 +22,8 @@ export function LocationMapSection({ settings = {}, section }: LocationMapSectio
   const sabbathSchoolTime = times.sabbathSchool;
   const worshipServiceTime = times.divineWorship;
   const prayerMeetingTime = times.prayerMeeting;
+  const hasFirstTimes = Boolean(breakfastServiceTime || sabbathSchoolTime);
+  const hasSecondTimes = Boolean(worshipServiceTime || prayerMeetingTime);
   const intro = str(section, "intro");
   
   return (
@@ -38,6 +40,7 @@ export function LocationMapSection({ settings = {}, section }: LocationMapSectio
             </div>
 
             <div className="space-y-6 bg-white/10 p-6 rounded-2xl backdrop-blur-xs border border-white/20">
+              {address && (
               <div className="flex items-start">
                 <MapPin className="w-6 h-6 mr-4 text-stonehill-accent shrink-0 mt-1" />
                 <div>
@@ -45,34 +48,42 @@ export function LocationMapSection({ settings = {}, section }: LocationMapSectio
                   <p className="text-white/80 mt-1">{address}</p>
                 </div>
               </div>
+              )}
 
+              {(hasFirstTimes || hasSecondTimes) && (
               <div className="flex items-start">
                 <Clock className="w-6 h-6 mr-4 text-stonehill-accent shrink-0 mt-1" />
                 <div>
                   <h3 className="font-bold text-lg">{str(section, "serviceTimesLabel")}</h3>
                   <div className="text-white/80 mt-1 space-y-1">
-                    <p>Breakfast Service: {breakfastServiceTime}</p>
-                    <p>Sabbath School: {sabbathSchoolTime}</p>
-                    <div className="h-2" aria-hidden="true" />
-                    <p>Divine Worship: {worshipServiceTime}</p>
-                    <p>Prayer Meeting: {prayerMeetingTime}</p>
+                    {breakfastServiceTime && <p>Breakfast Service: {breakfastServiceTime}</p>}
+                    {sabbathSchoolTime && <p>Sabbath School: {sabbathSchoolTime}</p>}
+                    {hasFirstTimes && hasSecondTimes && <div className="h-2" aria-hidden="true" />}
+                    {worshipServiceTime && <p>Divine Worship: {worshipServiceTime}</p>}
+                    {prayerMeetingTime && <p>Prayer Meeting: {prayerMeetingTime}</p>}
                   </div>
                 </div>
               </div>
+              )}
 
+              {phone && (
               <div className="flex items-center">
                 <Phone className="w-6 h-6 mr-4 text-stonehill-accent shrink-0" />
                 <p className="text-white/80">{phone}</p>
               </div>
+              )}
 
+              {email && (
               <div className="flex items-center">
                 <Mail className="w-6 h-6 mr-4 text-stonehill-accent shrink-0" />
                 <a href={`mailto:${email}`} className="text-white/80 hover:text-white hover:underline transition-all">
                   {email}
                 </a>
               </div>
+              )}
             </div>
 
+            {mapUrl && (
             <div>
               <a 
                 href={mapUrl}
@@ -84,6 +95,7 @@ export function LocationMapSection({ settings = {}, section }: LocationMapSectio
                 <ExternalLink className="w-4 h-4 ml-2" />
               </a>
             </div>
+            )}
           </div>
 
           {/* Interactive Map Lazy Load Area */}

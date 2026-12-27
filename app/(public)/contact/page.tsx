@@ -18,6 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function ContactMain({ section, settings }: { section: SiteSection; settings: Record<string, unknown> }) {
   const { address, phone, email } = getContactInfo(settings);
+  const timesText = serviceTimesText(settings);
   const intro = str(section, "intro");
   const links = itemsOf(section, "links").filter((l) => l.label && l.href);
   const linksHeading = str(section, "linksHeading");
@@ -37,6 +38,7 @@ function ContactMain({ section, settings }: { section: SiteSection; settings: Re
             )}
 
             <div className="space-y-8">
+              {address && (
               <div className="flex items-start gap-5">
                 <div className="bg-stonehill-primary/10 p-4 rounded-full text-stonehill-primary shrink-0 ring-1 ring-slate-200">
                   <MapPin className="w-6 h-6" />
@@ -46,7 +48,9 @@ function ContactMain({ section, settings }: { section: SiteSection; settings: Re
                   <p className="text-slate-900/80 whitespace-pre-wrap">{address}</p>
                 </div>
               </div>
+              )}
 
+              {phone && (
               <div className="flex items-start gap-5">
                 <div className="bg-stonehill-primary/10 p-4 rounded-full text-stonehill-primary shrink-0 ring-1 ring-slate-200">
                   <Phone className="w-6 h-6" />
@@ -58,7 +62,9 @@ function ContactMain({ section, settings }: { section: SiteSection; settings: Re
                   </a>
                 </div>
               </div>
+              )}
 
+              {email && (
               <div className="flex items-start gap-5">
                 <div className="bg-stonehill-primary/10 p-4 rounded-full text-stonehill-primary shrink-0 ring-1 ring-slate-200">
                   <Mail className="w-6 h-6" />
@@ -70,16 +76,19 @@ function ContactMain({ section, settings }: { section: SiteSection; settings: Re
                   </a>
                 </div>
               </div>
+              )}
 
+              {timesText && (
               <div className="flex items-start gap-5">
                 <div className="bg-stonehill-primary/10 p-4 rounded-full text-stonehill-primary shrink-0 ring-1 ring-slate-200">
                   <Clock className="w-6 h-6" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold tracking-tight text-slate-900 mb-1">{str(section, "timesLabel")}</h3>
-                  <p className="text-slate-900/80 whitespace-pre-wrap leading-relaxed mt-1">{serviceTimesText(settings)}</p>
+                  <p className="text-slate-900/80 whitespace-pre-wrap leading-relaxed mt-1">{timesText}</p>
                 </div>
               </div>
+              )}
             </div>
 
             {(linksHeading || links.length > 0) && (
