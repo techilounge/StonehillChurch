@@ -45,3 +45,28 @@ export async function createPublicPageMetadata({
 
   return createMetadata({ ...fallback, settings });
 }
+
+/**
+ * Metadata for a built-in site page, from its Pages record (or its default
+ * content before the record exists). A draft shown through a preview link
+ * previews its SEO fields too, and is never indexed.
+ */
+export async function createSitePageMetadata(key: string): Promise<Metadata> {
+  const [{ getSitePage }, { getCachedSiteSettings }] = await Promise.all([
+    import("@/lib/data/sitePages"),
+    import("@/lib/data/siteSettings"),
+  ]);
+  const [page, siteSettings] = await Promise.all([getSitePage(key), getCachedSiteSettings()]);
+  const { def, body } = page;
+  const titleText = body.seoTitle || body.title || def.seoTitle;
+  return createMetadata({
+    title: def.route === "/" ? { absolute: titleText } : titleText,
+    description: body.seoDescription || def.seoDescription,
+    path: def.route,
+    image: body.seoImage || undefined,
+    modifiedTime: page.updatedAt ?? undefined,
+    settings: siteSettingsToSeoSettings(siteSettings ?? {}),
+    noIndex: page.isPreview,
+    noIndexFollow: !page.isPreview && def.noIndexFollow === true,
+  });
+}

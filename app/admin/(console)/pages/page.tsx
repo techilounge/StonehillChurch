@@ -1,32 +1,41 @@
 import { requireAdminPage } from "@/lib/api/adminSession";
 import { hasPermission } from "@/lib/permissions";
-import { listCmsDocuments } from "@/lib/data/adminCms";
-import { CmsModuleList } from "@/components/admin/cms/CmsModuleList";
+import { ensureSitePages, listAdminPages } from "@/lib/data/sitePagesAdmin";
+import { PagesList } from "@/components/admin/pages/PagesList";
 import { AdminPageShell } from "@/components/admin/AdminPageShell";
 
 export const metadata = {
-  title: "pages | Admin",
+  title: "Pages | Admin",
 };
 
 export default async function PagesListPage() {
   const session = await requireAdminPage("content:read", "/admin/pages");
 
   const canCreate = hasPermission(session, "content:create");
-  const canEdit = hasPermission(session, "content:update");
   const canPublish = hasPermission(session, "content:publish");
   const canDelete = hasPermission(session, "content:delete");
 
-  const data = await listCmsDocuments("pages", session);
+  // Every built-in page gets its Pages record the first time someone who can
+  // publish opens this list. Until then the site shows the same content from
+  // the page definitions, so nothing changes for visitors either way.
+  if (canPublish) {
+    try {
+      await ensureSitePages(session);
+    } catch (error) {
+      console.error("[admin/pages] Could not set up built-in pages:", error);
+    }
+  }
+
+  const rows = await listAdminPages(session);
 
   return (
     <AdminPageShell title="" description="">
-      <CmsModuleList 
-        module="pages" 
-        data={data} 
+      <PagesList
+        rows={rows}
         canCreate={canCreate}
-        canEdit={canEdit}
         canPublish={canPublish}
         canDelete={canDelete}
+        missingSystemPages={rows.filter((r) => r.status === "default").length}
       />
     </AdminPageShell>
   );

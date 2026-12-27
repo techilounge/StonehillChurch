@@ -18,7 +18,8 @@ export default async function MenuManagementPage() {
 
   // Build page options for the internal page picker
   const pages = pagesData
-    .filter((p) => typeof p.slug === "string" && typeof p.title === "string")
+    // Built-in pages are offered below by their real address, not their record slug.
+    .filter((p) => typeof p.slug === "string" && typeof p.title === "string" && typeof p.systemKey !== "string")
     .map((p) => ({
       slug: p.slug as string,
       title: p.title as string,

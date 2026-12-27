@@ -1,0 +1,67 @@
+import {
+  BookOpen,
+  Book,
+  Calendar,
+  CalendarDays,
+  Clock,
+  Coffee,
+  CreditCard,
+  Cross,
+  FileText,
+  Globe,
+  HandHeart,
+  Heart,
+  HeartHandshake,
+  Info,
+  Landmark,
+  Mail,
+  MapPin,
+  Megaphone,
+  MessageSquare,
+  Music,
+  Phone,
+  PlayCircle,
+  RefreshCcw,
+  Smartphone,
+  Star,
+  Users,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
+
+/** Icons an editor can pick for cards and links. Names are stored in Firestore. */
+export const SITE_ICONS: Record<string, LucideIcon> = {
+  BookOpen,
+  Book,
+  Calendar,
+  CalendarDays,
+  Clock,
+  Coffee,
+  CreditCard,
+  Cross,
+  FileText,
+  Globe,
+  HandHeart,
+  Heart,
+  HeartHandshake,
+  Info,
+  Landmark,
+  Mail,
+  MapPin,
+  Megaphone,
+  MessageSquare,
+  Music,
+  Phone,
+  PlayCircle,
+  RefreshCcw,
+  Smartphone,
+  Star,
+  Users,
+  Video,
+};
+
+export const SITE_ICON_NAMES = Object.keys(SITE_ICONS);
+
+export function siteIcon(name: string | undefined, fallback: LucideIcon = Star): LucideIcon {
+  return (name && SITE_ICONS[name]) || fallback;
+}

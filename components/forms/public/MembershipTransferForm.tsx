@@ -8,9 +8,10 @@ import { TextArea } from "@/components/forms/TextArea";
 import { SelectInput } from "@/components/forms/SelectInput";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
-export function MembershipTransferForm() {
+export function MembershipTransferForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -47,9 +48,7 @@ export function MembershipTransferForm() {
         return;
       }
       setStatus("success");
-      setMessage(
-        "Your membership transfer request has been submitted. The church clerk will contact you.",
-      );
+      setMessage(successMessage || "Your membership transfer request has been submitted. The church clerk will contact you.");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -171,7 +170,7 @@ export function MembershipTransferForm() {
       </div>
 
       <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        Submit Request
+        {submitLabel || "Submit Request"}
       </SubmitButton>
     </form>
   );

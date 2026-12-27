@@ -7,9 +7,10 @@ import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
-export function PlanYourVisitForm() {
+export function PlanYourVisitForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -46,9 +47,7 @@ export function PlanYourVisitForm() {
         return;
       }
       setStatus("success");
-      setMessage(
-        "Thank you! We've received your visit plan and look forward to meeting you soon!",
-      );
+      setMessage(successMessage || "Thank you! We've received your visit plan and look forward to meeting you soon!");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -142,7 +141,7 @@ export function PlanYourVisitForm() {
       </FormField>
 
       <SubmitButton pendingText="Submitting..." className="w-full">
-        Plan My Visit
+        {submitLabel || "Plan My Visit"}
       </SubmitButton>
     </form>
   );

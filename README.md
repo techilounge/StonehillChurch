@@ -180,6 +180,16 @@ Events and announcements have a "When it ends" setting: *Keep as is* (default), 
 
 To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/end-actions`.
 
+### Pages: built-in site pages, drafts and preview links
+
+Every public page has a record in **Pages**. Built-in pages (records with a `systemKey`) are defined in `lib/sitePages/registry.ts`: route, record slug, and default content copied from the original page. Their layout stays in code; the record holds the wording, images, links, search fields and section order (`siteSections`, field lists in `lib/sitePages/sectionTypes.ts`).
+
+- **No record yet:** the page shows its registry defaults, which are identical to the original page. Opening Pages as someone who can publish creates the missing records (Home, About and Our Beliefs adopt their existing records; their old values are kept as a revision).
+- **Drafts and revisions:** a draft lives in `pages/{id}/drafts/current`, never on the page record (published records are publicly readable through the client SDK; no rule opens the subcollection). Publishing copies the draft onto the record and keeps the replaced values in `pages/{id}/revisions`.
+- **Preview links:** `/api/page-preview?page=<id>&token=<token>` checks the token against a SHA-256 hash stored with the draft (7-day expiry; making a new link or turning it off revokes the old one), turns on Next.js Draft Mode and sets a cookie bound to that page. `/api/page-preview/exit` turns it off. Draft Mode skips the cache for that visitor only.
+- **Lists stay dynamic:** events, announcements, ministries, leaders, sermons, resources, slides and popups come from their own collections; the record controls only the wording around them.
+- **Managed elsewhere:** church name, logo, address, phone, email, service times, social links and the giving link are under Settings (`lib/siteInfo.ts` holds the fallbacks); header and footer menus are under Menus.
+
 ## Firebase Emulator Setup
 
 Install the Firebase CLI if you do not already have it:
@@ -322,6 +332,7 @@ before they can sign in. Role/status assignment is then handled from
 
 - `app/(public)`: public website routes and layout shell
 - `app/admin`: custom CMS/admin routes
+- `lib/sitePages`, `components/site-pages`: built-in page registry, section field lists, validation and renderers
 - `app/api`: route handlers
 - `components`: public, admin, layout, shared, home, SEO, and form components
 - `lib`: Firebase, Firestore, Storage, Auth, permissions, data access, SEO, YouTube, utilities, and validators

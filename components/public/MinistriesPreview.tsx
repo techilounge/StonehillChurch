@@ -1,30 +1,36 @@
 import React from "react";
-import Link from "next/link";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
 import { MinistryCard } from "./MinistryCard";
 import type { Serialized } from "@/lib/data/homepage";
 import type { Ministry } from "@/types/content";
+import type { SiteSection } from "@/lib/sitePages/types";
+import { linkOf, SiteLink, str } from "@/components/site-pages/fields";
 
 interface MinistriesPreviewProps {
   ministries: Serialized<Ministry>[];
+  section: SiteSection;
 }
 
-export function MinistriesPreview({ ministries }: MinistriesPreviewProps) {
+export function MinistriesPreview({ ministries, section }: MinistriesPreviewProps) {
+  const heading = str(section, "heading");
+  const viewAll = linkOf(section, "viewAll");
+  const emptyButton = linkOf(section, "emptyButton");
   if (!ministries || ministries.length === 0) {
     return (
       <section className="py-16 bg-white sm:py-24 overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-stonehill-primary sm:text-4xl mb-4">
-            Find Your Place
+            {heading}
           </h2>
           <p className="text-lg text-slate-900/80 mb-8 max-w-2xl mx-auto">
-            We have ministries for every age and stage of life. Discover how you can get involved, 
-            grow in your faith, and serve others.
+            {str(section, "emptyText")}
           </p>
-          <Link href="/ministries" className={cn(buttonVariants({ size: "lg" }))}>
-            Explore All Ministries
-          </Link>
+          {emptyButton.label && emptyButton.href && (
+            <SiteLink href={emptyButton.href} className={cn(buttonVariants({ size: "lg" }))}>
+              {emptyButton.label}
+            </SiteLink>
+          )}
         </div>
       </section>
     );
@@ -36,19 +42,20 @@ export function MinistriesPreview({ ministries }: MinistriesPreviewProps) {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight text-stonehill-primary sm:text-4xl mb-4">
-              Find Your Place
+              {heading}
             </h2>
             <p className="text-lg text-slate-900/80">
-              There&apos;s a place for everyone at Stonehill. Browse our featured ministries below or 
-              explore all the ways you can get connected.
+              {str(section, "text")}
             </p>
           </div>
-          <Link 
-            href="/ministries" 
-            className={cn(buttonVariants({ variant: "outline" }), "hidden md:inline-flex whitespace-nowrap")}
-          >
-            View All Ministries
-          </Link>
+          {viewAll.label && viewAll.href && (
+            <SiteLink
+              href={viewAll.href}
+              className={cn(buttonVariants({ variant: "outline" }), "hidden md:inline-flex whitespace-nowrap")}
+            >
+              {viewAll.label}
+            </SiteLink>
+          )}
         </div>
         
         <div className={cn(
@@ -60,11 +67,13 @@ export function MinistriesPreview({ ministries }: MinistriesPreviewProps) {
           ))}
         </div>
         
-        <div className="mt-10 md:hidden flex justify-center">
-          <Link href="/ministries" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
-            View All Ministries
-          </Link>
-        </div>
+        {viewAll.label && viewAll.href && (
+          <div className="mt-10 md:hidden flex justify-center">
+            <SiteLink href={viewAll.href} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
+              {viewAll.label}
+            </SiteLink>
+          </div>
+        )}
       </div>
     </section>
   );

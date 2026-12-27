@@ -7,9 +7,10 @@ import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
-export function ContactForm() {
+export function ContactForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -44,9 +45,7 @@ export function ContactForm() {
         return;
       }
       setStatus("success");
-      setMessage(
-        "Thank you! Your message has been sent successfully. We will get back to you soon.",
-      );
+      setMessage(successMessage || "Thank you! Your message has been sent successfully. We will get back to you soon.");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -115,7 +114,7 @@ export function ContactForm() {
       </FormField>
 
       <SubmitButton pendingText="Sending..." className="w-full md:w-auto">
-        Send Message
+        {submitLabel || "Send Message"}
       </SubmitButton>
     </form>
   );

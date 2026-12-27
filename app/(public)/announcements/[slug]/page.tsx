@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, ExternalLink, Info } from "lucide-react";
 import { PageHero } from "@/components/public/PageHero";
+import { SiteSections } from "@/components/site-pages/SiteSections";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { str } from "@/components/site-pages/fields";
+import { getSitePage, sectionById } from "@/lib/data/sitePages";
 import { ContentImage } from "@/components/public/ContentImage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -72,6 +76,10 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
 
   if (!detail) notFound();
 
+  // Labels and extra sections come from Pages (the "announcement-detail" template record).
+  const page = await getSitePage("announcement-detail");
+  const frame = sectionById(page, "frame");
+
   const { announcement, hasEnded } = detail;
   const { siteUrl } = siteSettingsToSeoSettings(siteSettings);
   const postedOn = formatAnnouncementDate(announcement.startDate);
@@ -91,8 +99,12 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
         )}
       />
       {/* The image is shown in full below (flyers carry text), not as a darkened banner. */}
+      <PreviewBanner show={page.isPreview} />
       <PageHero title={announcement.title} hasOverlap />
 
+      <SiteSections
+        sections={page.body.siteSections}
+        render={(section) => section.type !== "detailFrame" ? undefined : (
       <section className="relative z-20 -mt-16 overflow-hidden py-16 md:-mt-24 md:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
@@ -101,7 +113,7 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
               className="inline-flex items-center gap-2 font-medium text-slate-900/60 transition-colors hover:text-stonehill-accent"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              All Announcements
+              {str(frame, "backLabel")}
             </Link>
           </div>
 
@@ -122,7 +134,7 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
             {hasEnded && (
               <p className="mb-6 flex items-start gap-2 rounded-xl bg-slate-100 p-4 text-sm text-slate-700">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                This announcement is no longer current and is kept here for reference.
+                {str(frame, "endedNotice")}
               </p>
             )}
 
@@ -160,6 +172,8 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
           </article>
         </div>
       </section>
+        )}
+      />
     </main>
   );
 }

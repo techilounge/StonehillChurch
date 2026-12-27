@@ -5,6 +5,13 @@ All notable changes to the Stonehill Church website will be documented in this f
 ## [Unreleased]
 
 ### Added
+- Every public page is now in **Pages**: home, about, beliefs, leaders, ministries, sermons, live, events, calendar, announcements, give, I'm New, plan your visit, contact, the five request forms, bulletin, resources and the "page not found" page, plus templates for event, sermon, ministry and announcement pages and the header/footer wording. Each built-in page has a structured editor (banner, search title and description, sharing image, and its sections, which can be reordered, hidden, or added to with text, image-and-text, card, call-to-action and FAQ sections). Lists such as events and sermons still come from their own sections; forms work exactly as before, with editable send-button wording, success message and privacy note. Pages look and read exactly as before: every page was compared with the live site at desktop and phone sizes.
+- Drafts, preview links and version history for pages. Saving a draft never changes the live page; a preview link shows the draft to anyone who has it, without signing in, for 7 days or until it is turned off; publishing keeps the replaced version so it can be restored. Live custom (page-builder) pages save drafts the same way instead of being unpublished by "Save Draft".
+- Built-in pages keep their address and cannot be deleted; pages the site cannot do without (home, templates, header/footer, 404) cannot be unpublished, and unpublishing another needs its title typed. A live custom page needs its title typed before it goes to the Trash, and a renamed live page redirects from its old address. /home1 (the old home page record) now redirects to /.
+- Settings → Service Times has a Fellowship Meal time (shown in "This Sabbath at Stonehill"); service times, address, phone and email come from one place in the code.
+
+### Changed
+- The home page welcome text moved from Settings to Pages → Home (Welcome section).
 - Events and announcements have a "When it ends" setting: keep as is (the default, so existing items behave as before), set as draft, archive, or move to the Trash. An ended item with an end action leaves the website straight away; its status changes overnight (a daily job) or as soon as someone opens the Events or Announcements list. A recurring event ends after its last date; a series with no end date never ends. Each change shows in Recent Activity as "Automatic".
 - A Trash for events and announcements: trashed items are hidden from the website and listed under "Trash" in the admin list, where they can be restored as drafts or deleted permanently. Archived items can be restored too.
 

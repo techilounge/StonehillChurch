@@ -1,41 +1,25 @@
 import React from "react";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/public/PageHero";
+import { notFound } from "next/navigation";
 import { MaintenanceRequestForm } from "@/components/forms/public/MaintenanceRequestForm";
-import { createPublicPageMetadata } from "@/lib/seoMetadata";
+import { formText, SiteHero, SiteSections } from "@/components/site-pages/SiteSections";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { getSitePage } from "@/lib/data/sitePages";
+import { createSitePageMetadata } from "@/lib/seoMetadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return createPublicPageMetadata({
-    cmsSlug: "maintenance-request",
-    title: "Maintenance Request",
-    description: "Report an issue or submit a maintenance request for the church building or grounds.",
-    path: "/maintenance-request",
-    noIndexFollow: true,
-  });
+  return createSitePageMetadata("maintenance-request");
 }
 
-export default function MaintenanceRequestPage() {
+export default async function MaintenanceRequestPage() {
+  const page = await getSitePage("maintenance-request");
+  if (!page.published) notFound();
+
   return (
     <main className="flex min-h-screen flex-col bg-slate-50">
-      <PageHero
-        title="Maintenance Request"
-        subtitle="Help us keep our church home safe, clean, and functioning."
-      />
-
-      <section className="py-16 md:py-24 overflow-hidden">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-bold tracking-tight mb-4 text-stonehill-primary">Report an Issue</h2>
-            <p className="text-lg text-slate-900/80 leading-relaxed max-w-2xl mx-auto">
-              Notice something broken, leaking, or needing attention? Please submit a request to our facilities team so we can address it promptly.
-            </p>
-          </div>
-          
-          <div className="bg-white p-8 rounded-3xl shadow-xs border border-slate-200">
-            <MaintenanceRequestForm />
-          </div>
-        </div>
-      </section>
+      <PreviewBanner show={page.isPreview} />
+      <SiteHero hero={page.body.hero} />
+      <SiteSections sections={page.body.siteSections} form={(section) => <MaintenanceRequestForm {...formText(section)} />} />
     </main>
   );
 }

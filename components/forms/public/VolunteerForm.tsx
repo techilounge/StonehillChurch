@@ -8,6 +8,7 @@ import { TextArea } from "@/components/forms/TextArea";
 import { CheckboxField } from "@/components/forms/CheckboxField";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
+import type { PublicFormText } from "./formText";
 import { getAppCheckHeaders } from "@/lib/firebaseClient";
 
 const VOLUNTEER_AREAS = [
@@ -21,7 +22,7 @@ const VOLUNTEER_AREAS = [
   "Other",
 ];
 
-export function VolunteerForm() {
+export function VolunteerForm({ submitLabel, successMessage }: PublicFormText = {}) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -58,9 +59,7 @@ export function VolunteerForm() {
         return;
       }
       setStatus("success");
-      setMessage(
-        "Thank you for your willingness to serve! A ministry leader will contact you soon.",
-      );
+      setMessage(successMessage || "Thank you for your willingness to serve! A ministry leader will contact you soon.");
     } catch (e) {
       setStatus("error");
       setMessage("A network error occurred. Please try again later.");
@@ -182,7 +181,7 @@ export function VolunteerForm() {
       </div>
 
       <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        Submit Volunteer Form
+        {submitLabel || "Submit Volunteer Form"}
       </SubmitButton>
     </form>
   );

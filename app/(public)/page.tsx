@@ -1,14 +1,13 @@
 import React from "react";
 import type { Metadata } from "next";
-import { 
-  getHomepageSlides
-} from "@/lib/data/homepage";
+import { getHomepageSlides } from "@/lib/data/homepage";
 import { getHomepageEvents } from "@/lib/data/events";
 import { getFeaturedMinistries } from "@/lib/data/ministries";
 import { getCachedSiteSettings, getCachedHomepageSlidesConfig, getCachedMediaSettings } from "@/lib/data/siteSettings";
 import { getLatestSermon } from "@/lib/data/sermons";
 import { getLeaders } from "@/lib/data/leaders";
 import { getHomepageAnnouncements } from "@/lib/data/announcements";
+import { getSitePage } from "@/lib/data/sitePages";
 
 import { HeroCarousel } from "@/components/public/HeroCarousel";
 import { QuickActions } from "@/components/public/QuickActions";
@@ -19,17 +18,14 @@ import { MinistriesPreview } from "@/components/public/MinistriesPreview";
 import { UpcomingEventsPreview } from "@/components/public/UpcomingEventsPreview";
 import { AnnouncementsPreview } from "@/components/public/AnnouncementsPreview";
 import { ConnectSection } from "@/components/public/ConnectSection";
-import { LocationMapSection } from "@/components/public/LocationMapSection";
-import { createPublicPageMetadata } from "@/lib/seoMetadata";
+import { SiteSections } from "@/components/site-pages/SiteSections";
+import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { createSitePageMetadata } from "@/lib/seoMetadata";
 
 export const revalidate = 60; // Revalidate at most every 60 seconds
 
 export async function generateMetadata(): Promise<Metadata> {
-  return createPublicPageMetadata({
-    title: { absolute: "Stonehill Seventh-day Adventist Church" },
-    description: "A welcoming Seventh-day Adventist church community.",
-    path: "/",
-  });
+  return createSitePageMetadata("home");
 }
 
 export default async function HomePage() {
@@ -44,6 +40,7 @@ export default async function HomePage() {
     homepageSlidesConfig,
     mediaSettings,
     homepageAnnouncements,
+    page,
   ] = await Promise.all([
     getHomepageSlides(),
     getLatestSermon(),
@@ -54,20 +51,41 @@ export default async function HomePage() {
     getCachedHomepageSlidesConfig(),
     getCachedMediaSettings(),
     getHomepageAnnouncements(3),
+    getSitePage("home"),
   ]);
 
+  // The home page cannot be unpublished; its record only controls content.
   return (
     <main>
-      <HeroCarousel slides={slides} isLive={!!latestSermon?.isLive} heightConfig={homepageSlidesConfig} mediaSettings={mediaSettings} />
-      <QuickActions isLive={!!latestSermon?.isLive} />
-      <WelcomeSection settings={siteSettings} leaders={leaders} />
-      <ThisSabbath settings={siteSettings} />
-      <LatestSermonSection sermon={latestSermon} />
-      <MinistriesPreview ministries={featuredMinistries} />
-      <UpcomingEventsPreview events={upcomingEvents} />
-      <AnnouncementsPreview announcements={homepageAnnouncements} />
-      <ConnectSection />
-      <LocationMapSection settings={siteSettings} />
+      <PreviewBanner show={page.isPreview} />
+      <SiteSections
+        sections={page.body.siteSections}
+        settings={siteSettings}
+        render={(section) => {
+          switch (section.type) {
+            case "heroCarousel":
+              return <HeroCarousel slides={slides} isLive={!!latestSermon?.isLive} heightConfig={homepageSlidesConfig} mediaSettings={mediaSettings} />;
+            case "quickLinks":
+              return <QuickActions isLive={!!latestSermon?.isLive} section={section} />;
+            case "welcome":
+              return <WelcomeSection section={section} leaders={leaders} />;
+            case "thisSabbath":
+              return <ThisSabbath settings={siteSettings} section={section} />;
+            case "latestSermon":
+              return <LatestSermonSection sermon={latestSermon} section={section} />;
+            case "ministriesPreview":
+              return <MinistriesPreview ministries={featuredMinistries} section={section} />;
+            case "eventsPreview":
+              return <UpcomingEventsPreview events={upcomingEvents} section={section} />;
+            case "announcementsPreview":
+              return <AnnouncementsPreview announcements={homepageAnnouncements} section={section} />;
+            case "connectCards":
+              return <ConnectSection section={section} />;
+            default:
+              return undefined;
+          }
+        }}
+      />
     </main>
   );
 }

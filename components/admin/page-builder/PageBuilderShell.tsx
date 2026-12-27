@@ -8,6 +8,12 @@ import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SelectInput } from "@/components/forms/SelectInput";
 import { createDocumentAction, updateDocumentAction } from "@/app/admin/cms/actions";
+import {
+  createPagePreviewLinkAction,
+  discardCustomPageDraftAction,
+  saveCustomPageDraftAction,
+  saveSitePageDraftAction,
+} from "@/app/admin/cms/pageActions";
 import type { PageContent, Ministry, MinistryCategory } from "@/types/content";
 import { PUBLISHED, type ContentStatus } from "@/types/shared";
 
@@ -28,9 +34,13 @@ interface PageBuilderShellProps {
   spacingTokens?: SpacingTokens;
   module?: "pages" | "ministries";
   role?: string;
+  /** A live custom page: saving a draft keeps the live page unchanged. */
+  draftInfo?: { hasDraft: boolean; isLive: boolean; draftUpdatedAt: string | null };
+  /** Editing a built-in page's body (About): saves into that page's draft. */
+  siteContent?: { pageId: string; backHref: string; title: string };
 }
 
-export function PageBuilderShell({ initialData, canPublish, spacingTokens, module = "pages", role }: PageBuilderShellProps) {
+export function PageBuilderShell({ initialData, canPublish, spacingTokens, module = "pages", role, draftInfo, siteContent }: PageBuilderShellProps) {
   const defaultData: Partial<PageContent & Ministry> = module === "ministries" ? {
     name: "",
     slug: "",
@@ -71,7 +81,7 @@ export function PageBuilderShell({ initialData, canPublish, spacingTokens, modul
 
   return (
     <PageBuilderProvider initialData={initialData || defaultData} spacingTokens={spacingTokens} canModifyLayout={canModifyLayout}>
-      <PageBuilderEditor isNew={!initialData} canPublish={canPublish} initialData={initialData} module={module} />
+      <PageBuilderEditor isNew={!initialData} canPublish={canPublish} initialData={initialData} module={module} draftInfo={draftInfo} siteContent={siteContent} />
     </PageBuilderProvider>
   );
 }
@@ -81,11 +91,15 @@ function PageBuilderEditor({
   canPublish,
   initialData,
   module,
+  draftInfo,
+  siteContent,
 }: {
   isNew: boolean;
   canPublish: boolean;
   initialData: (Partial<PageContent & Ministry> & { id?: string }) | null;
   module: "pages" | "ministries";
+  draftInfo?: PageBuilderShellProps["draftInfo"];
+  siteContent?: PageBuilderShellProps["siteContent"];
 }) {
   const router = useRouter();
   const { formData, setFormData } = usePageBuilder();
@@ -93,6 +107,11 @@ function PageBuilderEditor({
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string[]>>({});
   const [isPreviewMode, setIsPreviewMode] = React.useState(false);
+  const [notice, setNotice] = React.useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  // Live custom pages keep their published version until "Save & Publish".
+  const usesDraft = module === "pages" && !isNew && !siteContent && !!draftInfo?.isLive;
+  const backHref = siteContent?.backHref ?? `/admin/${module === "ministries" ? "ministries" : "pages"}`;
 
   const handleFieldChange = <K extends keyof BuilderFormData>(name: K, value: BuilderFormData[K]) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -135,6 +154,29 @@ function PageBuilderEditor({
 
     const routePath = module === "ministries" ? "ministries" : "pages";
 
+    if (siteContent || (usesDraft && forceStatus === "draft")) {
+      try {
+        const response = siteContent
+          ? await saveSitePageDraftAction(siteContent.pageId, { builderData: payload.builderData })
+          : await saveCustomPageDraftAction(initialData!.id!, payload);
+        if (!response.ok) {
+          setServerError(response.error.message);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (siteContent) {
+          router.push(siteContent.backHref);
+          router.refresh();
+        } else {
+          setNotice("Draft saved. The live page has not changed.");
+          router.refresh();
+        }
+      } catch (err) {
+        setServerError((err instanceof Error && err.message) || "An unexpected error occurred.");
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     try {
       const response = isNew
         ? await createDocumentAction(module, payload)
@@ -162,13 +204,15 @@ function PageBuilderEditor({
       {/* Top Action Bar */}
       <header className="flex-none h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" onClick={() => router.push(`/admin/${module === "ministries" ? "ministries" : "pages"}`)} className="shrink-0">
+          <Button variant="outline" size="sm" onClick={() => router.push(backHref)} className="shrink-0">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
           <div className="h-4 w-px bg-slate-200 hidden sm:block" />
           <h1 className="text-lg font-bold text-slate-900 hidden sm:block">
-            {isNew 
+            {siteContent
+              ? `${siteContent.title}: page content`
+              : isNew
               ? (module === "ministries" ? "New Ministry" : "New Page") 
               : (module === "ministries" ? formData.name : formData.title) || "Untitled"}
           </h1>
@@ -179,6 +223,40 @@ function PageBuilderEditor({
             <Eye className="h-4 w-4 mr-2" />
             <span className="hidden sm:inline">Preview</span>
           </Button>
+          {usesDraft && draftInfo?.hasDraft && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isSubmitting}
+              onClick={async () => {
+                if (!window.confirm("Discard the unpublished changes? The editor goes back to the live page.")) return;
+                setIsSubmitting(true);
+                const res = await discardCustomPageDraftAction(initialData!.id!);
+                setIsSubmitting(false);
+                if (res.ok) window.location.reload();
+                else setServerError(res.error.message);
+              }}
+            >
+              <span className="hidden sm:inline">Discard changes</span>
+            </Button>
+          )}
+          {usesDraft && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isSubmitting}
+              onClick={async (e) => {
+                await handleSubmit(e, "draft");
+                const res = await createPagePreviewLinkAction(initialData!.id!);
+                if (res.ok) setPreviewUrl(`${window.location.origin}${res.data.path}`);
+                else setServerError(res.error.message);
+              }}
+            >
+              <span className="hidden sm:inline">Preview link</span>
+            </Button>
+          )}
           <Button 
             type="button" 
             variant="outline" 
@@ -187,9 +265,9 @@ function PageBuilderEditor({
             onClick={(e) => handleSubmit(e, "draft")}
           >
             <Save className="h-4 w-4 mr-2" />
-            <span className="hidden sm:inline">Save Draft</span>
+            <span className="hidden sm:inline">{siteContent ? "Save to draft" : "Save Draft"}</span>
           </Button>
-          {canPublish && (
+          {canPublish && !siteContent && (
             <Button 
               type="button" 
               variant="primary" 
@@ -204,6 +282,20 @@ function PageBuilderEditor({
         </div>
       </header>
 
+      {(notice || previewUrl || (usesDraft && draftInfo?.hasDraft)) && (
+        <div role="status" className="m-4 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          {usesDraft && draftInfo?.hasDraft && <p>You are editing unpublished changes. Visitors still see the published page until you choose Save &amp; Publish.</p>}
+          {notice && <p className="font-medium">{notice}</p>}
+          {previewUrl && (
+            <p className="break-all">
+              Preview link (works without signing in for 7 days, or until a new link is made):{" "}
+              <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                {previewUrl}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
       {serverError && (
         <div className="m-4 flex items-start gap-2 p-4 bg-red-50 text-red-700 rounded-lg text-sm border border-red-200">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
@@ -229,6 +321,7 @@ function PageBuilderEditor({
           <div className="max-w-4xl mx-auto space-y-8 pb-32">
             
             {/* Metadata Panel */}
+            {!siteContent && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
               <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
                 <Settings className="h-4 w-4 text-slate-500" />
@@ -423,6 +516,7 @@ function PageBuilderEditor({
                       />
                       <CharCounter value={formData.seoTitle || ""} limit={70} />
                     </div>
+                    {!usesDraft && (
                     <div className="space-y-1.5">
                       <label className="block text-sm font-semibold text-slate-900">Status</label>
                       <SelectInput 
@@ -434,6 +528,7 @@ function PageBuilderEditor({
                         <option value="archived">Archived</option>
                       </SelectInput>
                     </div>
+                    )}
                     <div className="space-y-1.5 md:col-span-2">
                       <label className="block text-sm font-semibold text-slate-900">SEO Description</label>
                       <TextArea
@@ -529,6 +624,7 @@ function PageBuilderEditor({
                 )}
               </div>
             </div>
+            )}
 
             {/* Builder Canvas Component */}
             <BuilderCanvas />

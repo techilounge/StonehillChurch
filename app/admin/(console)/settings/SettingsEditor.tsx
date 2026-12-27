@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
+import { SERVICE_TIME_FALLBACKS } from "@/lib/siteInfo";
 import { errorMessage } from "@/lib/utils";
 import { Save, AlertCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/shared/Button";
@@ -18,19 +20,9 @@ interface SettingsEditorProps {
   canEditCritical: boolean;
 }
 
-const SERVICE_TIME_DEFAULTS = {
-  breakfast_service: "Saturdays · 9:00am",
-  sabbath_school: "Saturdays · 10:00am",
-  divine_worship: "Saturdays · 11:00am",
-  prayer_meeting: "Wednesdays · 7:00pm",
-} as const;
+// One shared source for the times the public pages fall back to.
+const SERVICE_TIME_DEFAULTS = SERVICE_TIME_FALLBACKS;
 
-const WELCOME_DEFAULTS = {
-  left_title: "Welcome to Stonehill Seventh-day Adventist Church",
-  left_paragraph: "We're a vibrant community of believers in Pflugerville, TX. We invite you to join us as we worship the Lord, nurture one another, and selflessly serve our neighbors. Our Saturday worship services provide an uplifting experience focused on biblical teaching, inspirational music, and heartfelt prayer. We offer a variety of ministries and spiritual growth opportunities for children, youth, adults, and seniors.",
-  right_paragraph_1: "Welcome Home to Stonehill. We are grateful you have taken a moment to visit us online. Whether you are a long-time member, a returning friend, or someone exploring faith for the first time, please know you are warmly welcomed here.",
-  right_paragraph_2: "One of our greatest blessings is the beautiful diversity of our church family. Our members represent more than 50 countries now living in the United States, united by one faith, one hope, and one Savior. At Stonehill, we celebrate our multicultural community as a reflection of God's kingdom and His love for all people."
-} as const;
 
 type TextFields = Record<string, string | undefined>;
 type TextGroup = "general" | "contact" | "service_times" | "social" | "welcome";
@@ -804,6 +796,15 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
               onChange={(e) => handleChange("service_times", "prayer_meeting", e.target.value)}
             />
           </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-900">Fellowship Meal</label>
+            <TextInput
+              value={settings["service_times"]?.fellowship_meal || SERVICE_TIME_DEFAULTS.fellowship_meal}
+              placeholder={SERVICE_TIME_DEFAULTS.fellowship_meal}
+              onChange={(e) => handleChange("service_times", "fellowship_meal", e.target.value)}
+            />
+            <p className="text-xs text-slate-500">Shown in &quot;This Sabbath at Stonehill&quot; on the home page.</p>
+          </div>
         </div>
         {canEdit && (
           <div className="px-6 py-4 bg-slate-50/30 border-t border-slate-200 flex justify-end">
@@ -863,64 +864,15 @@ export function SettingsEditor({ initialSettings, canEdit, canEditCritical }: Se
         )}
       </section>
 
-      {/* Homepage Welcome Section Group */}
+      {/* Homepage welcome text moved to Pages → Home */}
       <section className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/30">
+        <div className="px-6 py-4">
           <h3 className="text-lg font-semibold text-slate-900">Homepage Welcome Section</h3>
-          <p className="text-sm text-slate-500">Manage the welcome text displayed on the homepage alongside the pastoral headshots.</p>
+          <p className="text-sm text-slate-500">
+            The welcome text on the home page is now edited with the rest of the home page, under{" "}
+            <Link href="/admin/pages" className="font-medium text-stonehill-primary underline">Pages → Home</Link> (the &quot;Welcome&quot; section).
+          </p>
         </div>
-        <div className="p-6 flex flex-col gap-6">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-slate-900">Left Column: Title</label>
-            <TextInput
-              value={settings["welcome"]?.left_title || ""}
-              placeholder={WELCOME_DEFAULTS.left_title}
-              onChange={(e) => handleChange("welcome", "left_title", e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-slate-900">Left Column: Paragraph</label>
-            <TextArea
-              className="min-h-[120px]"
-              value={settings["welcome"]?.left_paragraph || ""}
-              placeholder={WELCOME_DEFAULTS.left_paragraph}
-              onChange={(e) => handleChange("welcome", "left_paragraph", e.target.value)}
-            />
-          </div>
-          <div className="border-t border-slate-200 pt-6 flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-slate-900">Right Column: First Paragraph</label>
-            <TextArea
-              className="min-h-[100px]"
-              value={settings["welcome"]?.right_paragraph_1 || ""}
-              placeholder={WELCOME_DEFAULTS.right_paragraph_1}
-              onChange={(e) => handleChange("welcome", "right_paragraph_1", e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-slate-900">Right Column: Second Paragraph</label>
-            <TextArea
-              className="min-h-[100px]"
-              value={settings["welcome"]?.right_paragraph_2 || ""}
-              placeholder={WELCOME_DEFAULTS.right_paragraph_2}
-              onChange={(e) => handleChange("welcome", "right_paragraph_2", e.target.value)}
-            />
-          </div>
-        </div>
-        {canEdit && (
-          <div className="px-6 py-4 bg-slate-50/30 border-t border-slate-200 flex justify-end">
-            <Button
-              disabled={isSubmitting}
-              onClick={() =>
-                handleSave("welcome", "welcome", {
-                  ...WELCOME_DEFAULTS,
-                  ...(settings["welcome"] || {}),
-                })
-              }
-            >
-              <Save className="h-4 w-4 mr-2" /> Save Welcome Section
-            </Button>
-          </div>
-        )}
       </section>
 
       {/* Design Tokens — Page Builder spacing scale */}

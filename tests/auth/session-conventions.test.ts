@@ -39,6 +39,8 @@ const PUBLIC_HANDLERS = new Set([
   "app/api/auth/route.ts DELETE", // sign-out
   "app/api/forms/route.ts POST", // public form submissions
   "app/api/live-status/route.ts GET",
+  "app/api/page-preview/route.ts GET", // shareable draft preview; checks the hashed, expiring token
+  "app/api/page-preview/exit/route.ts POST", // leaves preview mode; only clears cookies
   "app/api/cron/end-actions/route.ts GET", // Vercel cron; checks CRON_SECRET (tests/events/end-actions.test.ts)
 ]);
 
@@ -82,6 +84,7 @@ describe("admin pages", () => {
     ...SIGNED_OUT,
     "app/admin/page.tsx", // redirects to the dashboard, which is in (console)
     "app/admin/cms/actions.ts", // server actions; each checks the session
+    "app/admin/cms/pageActions.ts", // server actions for Pages; each checks the session
   ]);
 
   it("signed-in pages are all inside the (console) group", () => {
@@ -111,7 +114,7 @@ describe("admin pages", () => {
   it.each(consolePages)("%s guards itself with requireAdminPage and its own path", (file) => {
     const source = read(path.join(ROOT, file));
     const route = "/admin/" + path.posix.dirname(file.replace("app/admin/(console)/", ""));
-    const returnTo = route.endsWith("/[id]")
+    const returnTo = route.includes("/[id]")
       ? "`" + route.replace("/[id]", "/${id}") + "`"
       : JSON.stringify(route);
     // A hand-rolled check that sends signed-in users to the login page loops,

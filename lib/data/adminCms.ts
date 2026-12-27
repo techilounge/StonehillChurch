@@ -30,6 +30,9 @@ import { normalizeAnnouncement } from "@/lib/announcements";
 import { endScheduleChanged, isEndActionModule } from "@/lib/endActionRules";
 import { isCriticalSiteSetting } from "@/lib/siteSettingsPermissions";
 import { prepareAuditLogWrite } from "./auditLogs";
+import { RESERVED_PAGE_SLUGS } from "@/lib/sitePages/registry";
+import { CUSTOM_PAGE_DRAFT_FIELDS, pickDraftFields } from "@/lib/sitePages/draftFields";
+import { draftRef, revisionsRef } from "./pageDrafts";
 import { serializeData, type Serialized, withReadTimeout } from "./utils";
 
 export const CMS_MODULES = [
@@ -492,6 +495,62 @@ async function assertUniqueAnnouncementSlug(
   }
 }
 
+/**
+ * Built-in site pages (records with a systemKey) are edited through their
+ * own editor (lib/data/sitePagesAdmin.ts), which keeps their sections,
+ * drafts and revisions consistent. The generic actions must not change them.
+ */
+function assertNotSystemPage(module: CmsModule, data: Record<string, unknown>): void {
+  if (module === "pages" && typeof data.systemKey === "string") {
+    throw new CmsAdminError(
+      "SYSTEM_PAGE",
+      "This is a built-in page. Open it from Pages to edit, publish or unpublish it. Built-in pages cannot be deleted.",
+      400,
+    );
+  }
+}
+
+/** Custom page slugs must be unique and not belong to a built-in page. */
+async function assertUsablePageSlug(slug: unknown, excludeId?: string): Promise<void> {
+  if (typeof slug !== "string" || !slug) return;
+  if (RESERVED_PAGE_SLUGS.has(slug)) {
+    throw new CmsAdminError("RESERVED_SLUG", "This address belongs to a built-in page.", 409, {
+      slug: ["Choose another URL slug; this one is used by a built-in page."],
+    });
+  }
+  const matches = await withReadTimeout(
+    getAdminFirestore().collection(collections.pages).where("slug", "==", slug).limit(3).get(),
+  );
+  if (matches.docs.some((doc) => doc.id !== excludeId)) {
+    throw new CmsAdminError("DUPLICATE_SLUG", "Another page already uses this URL slug.", 409, {
+      slug: ["Choose a unique URL slug."],
+    });
+  }
+}
+
+/**
+ * Removing a live custom page takes its address offline, so the editor must
+ * type the page title to confirm.
+ */
+function assertRemovalConfirmed(module: CmsModule, data: Record<string, unknown>, confirmTitle?: string): void {
+  if (module !== "pages" || data.status !== PUBLISHED) return;
+  const title = typeof data.title === "string" ? data.title.trim() : "";
+  if ((confirmTitle ?? "").trim() !== title) {
+    const slug = typeof data.slug === "string" ? data.slug : "";
+    throw new CmsAdminError(
+      "CONFIRMATION_REQUIRED",
+      `This page is live at /${slug}. Type its title to confirm removing it.`,
+      400,
+      { confirmTitle: ["Type the page title exactly."] },
+    );
+  }
+}
+
+/** Validates custom page fields (used for drafts of published pages). */
+export function validatePageFields(input: unknown): Record<string, unknown> {
+  return pickDraftFields(validatePartialData(getConfig("pages"), input), CUSTOM_PAGE_DRAFT_FIELDS);
+}
+
 async function getRawDocument(
   module: CmsModule,
   id: string,
@@ -585,6 +644,12 @@ export async function createCmsDocument(
   if (module === "announcements") {
     await assertUniqueAnnouncementSlug(data.slug);
   }
+  if (module === "pages") {
+    if (typeof (input as Record<string, unknown> | null)?.systemKey === "string") {
+      throw new CmsAdminError("SYSTEM_PAGE", "Built-in pages cannot be created here.", 400);
+    }
+    await assertUsablePageSlug(data.slug);
+  }
 
   const docId =
     options?.id ??
@@ -666,6 +731,7 @@ export async function updateCmsDocument(
   if (!existing) {
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
   }
+  assertNotSystemPage(module, existing.data);
 
   const patch = validatePartialData(config, input);
   const validatedMerged = validateFullData(config, { ...existing.data, ...patch });
@@ -701,6 +767,18 @@ export async function updateCmsDocument(
     await assertUniqueAnnouncementSlug(merged.slug, existing.id);
   }
 
+  // Custom pages: a renamed live page keeps answering at its old address;
+  // publishing keeps the replaced version as a revision and clears the draft.
+  const pageExtras: Record<string, unknown> = {};
+  const wasLive = existing.data.status === PUBLISHED;
+  if (module === "pages") {
+    if (merged.slug !== existing.data.slug) await assertUsablePageSlug(merged.slug, existing.id);
+    if (wasLive && typeof existing.data.slug === "string" && existing.data.slug && merged.slug !== existing.data.slug) {
+      pageExtras.previousSlugs = FieldValue.arrayUnion(existing.data.slug);
+    }
+    if (merged.status === PUBLISHED) pageExtras.hasDraft = false;
+  }
+
   // An end action that already ran runs again only if the end has changed.
   const endActionReset =
     isEndActionModule(module) &&
@@ -718,9 +796,22 @@ export async function updateCmsDocument(
       ...updatedAuditPatch(actor, normalizedPatch),
       ...publishAuditPatch(config, existing.data, merged),
       ...endActionReset,
+      ...pageExtras,
     },
     { merge: true },
   );
+  if (module === "pages" && merged.status === PUBLISHED) {
+    if (wasLive) {
+      batch.set(revisionsRef(existing.id).doc(), {
+        action: "publish",
+        fields: pickDraftFields(existing.data, [...CUSTOM_PAGE_DRAFT_FIELDS, "slug"]),
+        status: existing.data.status ?? null,
+        createdAt: FieldValue.serverTimestamp(),
+        createdBy: actor.uid,
+      });
+    }
+    batch.set(draftRef(existing.id), { fields: FieldValue.delete() }, { merge: true });
+  }
   const audit = prepareAuditLogWrite({
     actor,
     action: "update",
@@ -759,6 +850,7 @@ export async function publishCmsDocument(
   if (!existing) {
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
   }
+  assertNotSystemPage(module, existing.data);
 
   const db = getAdminFirestore();
   const docRef = db.collection(config.collection).doc(existing.id);
@@ -817,6 +909,7 @@ export async function unpublishCmsDocument(
   if (!existing) {
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
   }
+  assertNotSystemPage(module, existing.data);
 
   const db = getAdminFirestore();
   const batch = db.batch();
@@ -853,6 +946,7 @@ export async function archiveCmsDocument(
   module: CmsModule,
   id: string,
   actor: AdminSession,
+  options?: { confirmTitle?: string },
 ): Promise<CmsDocument> {
   const config = getConfig(module);
   assertActorPermission(actor, config, "archive");
@@ -866,6 +960,9 @@ export async function archiveCmsDocument(
   if (!existing) {
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
   }
+
+  assertNotSystemPage(module, existing.data);
+  assertRemovalConfirmed(module, existing.data, options?.confirmTitle);
 
   const patch =
     config.lifecycle === "active"
@@ -920,6 +1017,7 @@ export async function restoreCmsDocument(
     throw new CmsAdminError("NOT_FOUND", "CMS document not found.", 404);
   }
 
+  assertNotSystemPage(module, existing.data);
   if (existing.data.status !== "trashed" && existing.data.status !== "archived") {
     throw new CmsAdminError("NOT_RESTORABLE", "Only trashed or archived items can be restored.", 400);
   }
@@ -955,13 +1053,13 @@ export async function deleteCmsDocument(
   module: CmsModule,
   id: string,
   actor: AdminSession,
-  options?: { hardDelete?: boolean },
+  options?: { hardDelete?: boolean; confirmTitle?: string },
 ): Promise<{ id: string; archived: boolean; deleted: boolean; document?: CmsDocument }> {
   const config = getConfig(module);
   assertActorPermission(actor, config, "delete");
 
   if (!options?.hardDelete && config.kind === "content") {
-    const document = await archiveCmsDocument(module, id, actor);
+    const document = await archiveCmsDocument(module, id, actor, { confirmTitle: options?.confirmTitle });
     return { id: document.id, archived: true, deleted: false, document };
   }
 
@@ -975,10 +1073,15 @@ export async function deleteCmsDocument(
   if (module === "siteSettings") {
     assertCriticalSettingPermission(actor, existing.data);
   }
+  assertNotSystemPage(module, existing.data);
+  assertRemovalConfirmed(module, existing.data, options?.confirmTitle);
 
   const db = getAdminFirestore();
   const batch = db.batch();
   batch.delete(db.collection(config.collection).doc(normalizedId));
+  // A page's unpublished draft and preview link go with it. Its revision
+  // history (pages/{id}/revisions) is kept for recovery.
+  if (module === "pages") batch.delete(draftRef(normalizedId));
   const audit = prepareAuditLogWrite({
     actor,
     action: "delete",
