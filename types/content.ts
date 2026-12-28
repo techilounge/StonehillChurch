@@ -133,7 +133,7 @@ export type Ministry = AuditFields & {
   category: MinistryCategory;
   shortDescription: string;
   longDescription: string;
-  leaderName: string;
+  leaderName?: string;
   leaderEmail: string;
   meetingTime: string;
   imageUrl: string;

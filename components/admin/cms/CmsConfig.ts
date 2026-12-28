@@ -225,7 +225,7 @@ export const CMS_CONFIG: Record<Exclude<CmsModule, "siteSettings">, CmsUIConfig>
       ]},
       { name: "shortDescription", label: "Short Description", type: "textarea", required: true, tooltip: "1–2 sentences shown on the ministry card." },
       { name: "longDescription", label: "Long Description", type: "richText", required: false, hiddenOnList: true, tooltip: "Full description shown on the ministry detail page." },
-      { name: "leaderName", label: "Leader Name", type: "text", required: true, tooltip: "Person responsible for this ministry; displayed publicly." },
+      { name: "leaderName", label: "Leader Name", type: "text", required: false, tooltip: "Person responsible for this ministry; shown publicly when filled in." },
       { name: "leaderEmail", label: "Leader Email", type: "email", required: true, hiddenOnList: true, tooltip: "Contact email for the ministry leader." },
       { name: "meetingTime", label: "Meeting Time", type: "text", required: false, hiddenOnList: true, tooltip: "Free-text, e.g. \"Sabbaths at 9:30 AM\" or \"Every other Tuesday\"." },
       { name: "imageUrl", label: "Image", type: "media", altField: "imageAlt", required: true, tooltip: "Hero image for the ministry card and detail page." },

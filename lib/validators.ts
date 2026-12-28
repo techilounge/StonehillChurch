@@ -1009,7 +1009,8 @@ export const ministrySchema = z.object({
   category: ministryCategorySchema,
   shortDescription: z.string().min(10).max(280),
   longDescription: z.string().max(4000).optional(),
-  leaderName: z.string().min(2).max(120),
+  // Optional: the public page hides the leader when it is empty.
+  leaderName: optionalText(120),
   leaderEmail: emailSchema,
   meetingTime: z.string().max(160).optional(),
   imageUrl: urlSchema,

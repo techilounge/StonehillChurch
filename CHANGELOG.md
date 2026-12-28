@@ -11,6 +11,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Settings → Service Times has a Fellowship Meal time (shown in "This Sabbath at Stonehill"); service times, address, phone and email come from one place in the code.
 
 ### Changed
+- A ministry's Leader Name is optional; when it is empty the ministry page leaves out the leader.
 - Ministries have an image picker: choose from Media or upload a new photo (it is selected straight away and its alt text fills in); pasting an address still works.
 - Photos up to 25 MB can be uploaded: larger files are resized to 2400px and compressed in the browser before upload (the server still converts every upload to WebP). Previously anything over 2 MB was refused.
 - Settings is the only source of the church address, phone, email and service times: the built-in Spokane placeholders are gone, and anything left empty in Settings is hidden instead of replaced. Search engines now get the Pflugerville address from Contact Information, and canonical links, the sitemap and robots.txt use the site's real address instead of stonehillsda.org.
