@@ -4,6 +4,7 @@ import { Facebook, Instagram, Youtube } from "@/components/shared/BrandIcons";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/types/menus";
 import { DEFAULT_FOOTER_MENU } from "@/lib/constants/defaultMenus";
+import { NewTabCue } from "./NewTabCue";
 import type { SiteSection } from "@/lib/sitePages/types";
 
 type PublicFooterProps = {
@@ -42,6 +43,7 @@ function FooterLink({ item }: { item: MenuItem }) {
           {...(item.openInNewTab ? { target: "_blank", rel: "noopener noreferrer" } : externalLinkProps(item.url))}
         >
           {item.label}
+          <NewTabCue />
         </a>
       </li>
     );

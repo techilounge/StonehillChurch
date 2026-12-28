@@ -11,9 +11,11 @@ import {
   ChevronRight,
   ChevronLeft,
   ArrowUpRight,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import type { MenuItem } from "@/types/menus";
+import { isExternalMenuUrl } from "@/lib/menuTree";
 
 interface SortableMenuItemProps {
   item: MenuItem;
@@ -25,6 +27,8 @@ interface SortableMenuItemProps {
   onDelete: (id: string) => void;
   onIndent: (id: string) => void;
   onOutdent: (id: string) => void;
+  /** Top-level items only: open the form to add a submenu item under this one. */
+  onAddChild?: (id: string) => void;
 }
 
 export function SortableMenuItem({
@@ -37,6 +41,7 @@ export function SortableMenuItem({
   onDelete,
   onIndent,
   onOutdent,
+  onAddChild,
 }: SortableMenuItemProps) {
   const {
     attributes,
@@ -55,7 +60,7 @@ export function SortableMenuItem({
     position: isDragging ? "relative" : undefined,
   };
 
-  const isExternal = item.url.startsWith("http://") || item.url.startsWith("https://");
+  const isExternal = isExternalMenuUrl(item.url);
 
   return (
     <div
@@ -99,14 +104,14 @@ export function SortableMenuItem({
             </span>
           )}
           {isExternal && (
-            <ExternalLink className="h-3 w-3 text-slate-400 shrink-0" />
+            <ExternalLink className="h-3 w-3 text-slate-400 shrink-0" aria-label="Link to another website" />
           )}
         </div>
         <p className="text-xs text-slate-400 truncate mt-0.5">{item.url}</p>
       </div>
 
       {/* Nesting controls */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
         {canOutdent && (
           <button
             type="button"
@@ -114,6 +119,7 @@ export function SortableMenuItem({
             disabled={disabled}
             className="flex items-center justify-center w-7 h-7 rounded-full border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-30"
             title="Move to top level"
+            aria-label={`Move ${item.label} to top level`}
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
@@ -125,6 +131,7 @@ export function SortableMenuItem({
             disabled={disabled}
             className="flex items-center justify-center w-7 h-7 rounded-full border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-30"
             title="Nest under previous item"
+            aria-label={`Nest ${item.label} under the item above`}
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
@@ -133,6 +140,20 @@ export function SortableMenuItem({
 
       {/* Action buttons */}
       <div className="flex items-center gap-1 shrink-0">
+        {onAddChild && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2 text-xs text-slate-500 hover:text-stonehill-primary"
+            onClick={() => onAddChild(item.id)}
+            disabled={disabled}
+            title={`Add a submenu item under ${item.label}`}
+            aria-label={`Add submenu item under ${item.label}`}
+          >
+            <Plus className="mr-1 h-3.5 w-3.5" />
+            Submenu
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"
@@ -140,6 +161,7 @@ export function SortableMenuItem({
           onClick={() => onEdit(item)}
           disabled={disabled}
           title="Edit"
+          aria-label={`Edit ${item.label}`}
         >
           <Pencil className="h-3.5 w-3.5" />
         </Button>
@@ -150,6 +172,7 @@ export function SortableMenuItem({
           onClick={() => onDelete(item.id)}
           disabled={disabled}
           title="Delete"
+          aria-label={`Delete ${item.label}`}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>

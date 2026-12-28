@@ -11,6 +11,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 - Settings → Service Times has a Fellowship Meal time (shown in "This Sabbath at Stonehill"); service times, address, phone and email come from one place in the code.
 
 ### Changed
+- Menus: each top-level item has a "+ Submenu" button that adds a dropdown link under it, either to a page or to another website. A link to another website opens in a new tab or window by default (it can be switched off). Links that open in a new tab show a small icon and tell screen readers "opens in a new tab". Menu links must be a site path, a full http(s) address, mailto: or tel:; anything else (such as javascript:) is refused when saving. Nesting an item that has its own dropdown is no longer offered (it used to drop that dropdown), and dragging a dropdown link to the very top no longer deletes it.
 - A ministry's Leader Name is optional; when it is empty the ministry page leaves out the leader.
 - Ministries have an image picker: choose from Media or upload a new photo (it is selected straight away and its alt text fills in); pasting an address still works.
 - Photos up to 25 MB can be uploaded: larger files are resized to 2400px and compressed in the browser before upload (the server still converts every upload to WebP). Previously anything over 2 MB was refused.

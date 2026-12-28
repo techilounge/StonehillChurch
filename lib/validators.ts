@@ -11,6 +11,7 @@ import {
   isValidSafeUrl,
 } from "@/lib/pageBuilderSafety";
 import type { BlockContentMap, BlockType, PageBlock, PageColumn } from "@/types/pageBuilder";
+import { isAllowedMenuUrl } from "@/lib/menuTree";
 
 /**
  * Plain-language default messages. These reach church visitors through public
@@ -1200,10 +1201,18 @@ export const auditLogSchema = z.object({
 // menus
 export const menuLocationSchema = z.enum(["header", "footer"]);
 
+// "/page", "#", http(s), mailto: or tel: links only (no javascript: etc.).
+const menuUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(500)
+  .refine((url) => isAllowedMenuUrl(url), "Use a site path like /give, or a full https:// link.");
+
 const menuChildItemSchema = z.object({
   id: z.string().min(1).max(80),
   label: z.string().min(1).max(80),
-  url: z.string().min(1).max(500),
+  url: menuUrlSchema,
   openInNewTab: z.boolean(),
   children: z.array(z.any()).max(0).default([]),
 });
@@ -1211,7 +1220,7 @@ const menuChildItemSchema = z.object({
 export const menuItemSchema = z.object({
   id: z.string().min(1).max(80),
   label: z.string().min(1).max(80),
-  url: z.string().min(1).max(500),
+  url: menuUrlSchema,
   openInNewTab: z.boolean(),
   children: z.array(menuChildItemSchema).max(20).default([]),
 });

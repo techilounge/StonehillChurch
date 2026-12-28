@@ -5,6 +5,7 @@ import { X, Globe, FileText, ExternalLink, AlertCircle } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { TextInput } from "@/components/forms/TextInput";
 import type { MenuItem } from "@/types/menus";
+import { isAllowedMenuUrl, isExternalMenuUrl } from "@/lib/menuTree";
 
 interface PageOption {
   slug: string;
@@ -17,13 +18,15 @@ interface MenuItemFormProps {
   pages: PageOption[];
   onSave: (item: MenuItem) => void;
   onCancel: () => void;
+  /** Set when adding or editing a submenu item: the label of its parent. */
+  parentLabel?: string | null;
 }
 
 function generateId(): string {
   return crypto.randomUUID().slice(0, 12);
 }
 
-export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemFormProps) {
+export function MenuItemForm({ editingItem, pages, onSave, onCancel, parentLabel }: MenuItemFormProps) {
   const [linkType, setLinkType] = React.useState<"internal" | "external">(
     editingItem
       ? editingItem.url.startsWith("/") && pages.some((p) => `/${p.slug}` === editingItem.url)
@@ -37,6 +40,12 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
     editingItem?.url.startsWith("/") ? editingItem.url.slice(1) : "",
   );
   const [openInNewTab, setOpenInNewTab] = React.useState(editingItem?.openInNewTab ?? false);
+  // Until the person flips the switch themselves, a new item's "Open in new
+  // tab" follows the link: on for links to other websites, off otherwise.
+  const [newTabTouched, setNewTabTouched] = React.useState(Boolean(editingItem));
+  const followLink = (nextUrl: string) => {
+    if (!newTabTouched) setOpenInNewTab(isExternalMenuUrl(nextUrl));
+  };
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
   // Auto-fill label when selecting an internal page
@@ -56,8 +65,8 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
     if (linkType === "external") {
       if (!url.trim()) {
         next.url = "URL is required.";
-      } else if (!url.startsWith("/") && !url.startsWith("http://") && !url.startsWith("https://")) {
-        next.url = "URL must start with '/', 'http://', or 'https://'.";
+      } else if (!isAllowedMenuUrl(url)) {
+        next.url = "Enter a full link starting with https:// (or a site path starting with /).";
       }
     }
     setErrors(next);
@@ -91,11 +100,18 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-bold text-slate-900">
-            {editingItem ? "Edit Menu Item" : "Add Menu Item"}
+            {parentLabel
+              ? editingItem
+                ? "Edit Submenu Item"
+                : `Add Submenu Item under “${parentLabel}”`
+              : editingItem
+                ? "Edit Menu Item"
+                : "Add Menu Item"}
           </h3>
           <button
             type="button"
             onClick={onCancel}
+            aria-label="Close"
             className="rounded-full p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
           >
             <X className="h-5 w-5" />
@@ -109,7 +125,7 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => { setLinkType("internal"); setUrl(""); setErrors({}); }}
+                onClick={() => { setLinkType("internal"); setUrl(""); followLink(""); setErrors({}); }}
                 className={`flex-1 flex items-center justify-center gap-2 rounded-lg border-2 px-4 py-3 text-sm font-medium transition-all ${
                   linkType === "internal"
                     ? "border-stonehill-primary bg-stonehill-primary/5 text-stonehill-primary"
@@ -175,15 +191,20 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
               <TextInput
                 id="menu-url-input"
                 value={url}
-                onChange={(e) => { setUrl(e.target.value); setErrors((prev) => ({ ...prev, url: "" })); }}
+                onChange={(e) => { setUrl(e.target.value); followLink(e.target.value); setErrors((prev) => ({ ...prev, url: "" })); }}
                 placeholder="https://example.com or /custom-path"
                 hasError={Boolean(errors.url)}
               />
-              {errors.url && (
+              {errors.url ? (
                 <div className="flex items-center gap-1.5 mt-1 text-xs text-red-600 font-medium">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   <span>{errors.url}</span>
                 </div>
+              ) : (
+                <p className="mt-1 text-xs text-slate-500">
+                  Paste the full address of another website, e.g. https://www.adventistgiving.org. Links to other
+                  websites open in a new tab unless you turn that off below.
+                </p>
               )}
             </div>
           )}
@@ -212,13 +233,14 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
           <div className="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3">
             <div className="flex items-center gap-2">
               <ExternalLink className="h-4 w-4 text-slate-400" />
-              <span className="text-sm font-medium text-slate-700">Open in new tab</span>
+              <span id="menu-new-tab-label" className="text-sm font-medium text-slate-700">Open in new tab or window</span>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={openInNewTab}
-              onClick={() => setOpenInNewTab(!openInNewTab)}
+              aria-labelledby="menu-new-tab-label"
+              onClick={() => { setNewTabTouched(true); setOpenInNewTab(!openInNewTab); }}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 ${
                 openInNewTab ? "bg-stonehill-primary" : "bg-slate-200"
               }`}
@@ -237,7 +259,7 @@ export function MenuItemForm({ editingItem, pages, onSave, onCancel }: MenuItemF
               Cancel
             </Button>
             <Button type="submit">
-              {editingItem ? "Save Changes" : "Add Item"}
+              {editingItem ? "Save Changes" : parentLabel ? "Add Submenu Item" : "Add Item"}
             </Button>
           </div>
         </form>
