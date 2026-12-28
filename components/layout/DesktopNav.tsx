@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
+import { NewTabCue } from "./NewTabCue";
 
 export interface NavItem {
   href: string;
@@ -38,6 +39,7 @@ function NavLink({
     return (
       <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
         {item.label}
+        <NewTabCue />
       </a>
     );
   }
@@ -132,7 +134,7 @@ export function DesktopNav({ items, className }: DesktopNavProps) {
 
           if (!item.subItems || item.subItems.length === 0) {
             return (
-              <li key={item.href} className="flex items-center">
+              <li key={`${index}-${item.href}`} className="flex items-center">
                 <NavLink item={item} className={topClass} current={pathname === item.href} />
               </li>
             );
@@ -141,7 +143,7 @@ export function DesktopNav({ items, className }: DesktopNavProps) {
           const isOpen = openIndex === index;
           const menuId = `${baseId}-menu-${index}`;
           return (
-            <li key={item.href} className="relative group flex items-center" onBlur={onItemBlur(index)}>
+            <li key={`${index}-${item.href}`} className="relative group flex items-center" onBlur={onItemBlur(index)}>
               <NavLink item={item} className={topClass} current={pathname === item.href} />
               <button
                 ref={(el) => {
@@ -178,8 +180,8 @@ export function DesktopNav({ items, className }: DesktopNavProps) {
                   onKeyDown={onMenuKeyDown(index)}
                   className="bg-white border border-slate-200 shadow-lg rounded-md overflow-hidden flex flex-col py-1"
                 >
-                  {item.subItems.map((subItem) => (
-                    <li key={subItem.href}>
+                  {item.subItems.map((subItem, subIndex) => (
+                    <li key={`${subIndex}-${subItem.href}`}>
                       <NavLink
                         item={subItem}
                         current={pathname === subItem.href}

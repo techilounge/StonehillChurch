@@ -29,6 +29,14 @@ import { MenuItemForm } from "./MenuItemForm";
 import { saveMenuAction } from "@/app/admin/(console)/menus/actions";
 import type { MenuItem, MenuLocation } from "@/types/menus";
 import { DEFAULT_HEADER_MENU, DEFAULT_FOOTER_MENU } from "@/lib/constants/defaultMenus";
+import {
+  addMenuItem,
+  canIndentMenuItem,
+  indentMenuItem,
+  outdentMenuItem,
+  removeMenuItem,
+  updateMenuItem,
+} from "@/lib/menuTree";
 
 interface PageOption {
   slug: string;
@@ -61,7 +69,9 @@ function unflattenItems(
   let currentParent: MenuItem | null = null;
 
   for (const entry of flat) {
-    if (entry.depth === 0) {
+    // A submenu item dragged above every top-level item becomes top-level
+    // rather than being dropped.
+    if (entry.depth === 0 || !currentParent) {
       currentParent = { ...entry.item, children: [] };
       result.push(currentParent);
     } else if (currentParent) {
@@ -87,6 +97,8 @@ function MenuTab({
 }) {
   const [showForm, setShowForm] = React.useState(false);
   const [editingItem, setEditingItem] = React.useState<MenuItem | null>(null);
+  // The top-level item a new or edited submenu item belongs to (null = top level).
+  const [formParentId, setFormParentId] = React.useState<string | null>(null);
   const dndContextId = useId();
 
   const flatList = React.useMemo(() => flattenItems(items), [items]);
@@ -116,93 +128,35 @@ function MenuTab({
   );
 
   const handleSaveItem = (newItem: MenuItem) => {
-    if (editingItem) {
-      // Update existing
-      const updated = items.map((item) => {
-        if (item.id === newItem.id) return { ...newItem, children: item.children };
-        return {
-          ...item,
-          children: item.children.map((child) =>
-            child.id === newItem.id ? { ...newItem, children: [] } : child,
-          ),
-        };
-      });
-      onItemsChange(updated);
-    } else {
-      // Add new at top level
-      onItemsChange([...items, { ...newItem, children: [] }]);
-    }
+    onItemsChange(
+      editingItem ? updateMenuItem(items, newItem) : addMenuItem(items, newItem, formParentId),
+    );
+    closeForm();
+  };
+
+  const closeForm = () => {
     setShowForm(false);
     setEditingItem(null);
+    setFormParentId(null);
+  };
+
+  const openAddForm = (parentId: string | null) => {
+    setEditingItem(null);
+    setFormParentId(parentId);
+    setShowForm(true);
   };
 
   const handleEdit = (item: MenuItem) => {
     setEditingItem(item);
+    setFormParentId(flatList.find((e) => e.item.id === item.id)?.parentId ?? null);
     setShowForm(true);
   };
 
-  const handleDelete = (id: string) => {
-    const updated = items
-      .filter((item) => item.id !== id)
-      .map((item) => ({
-        ...item,
-        children: item.children.filter((child) => child.id !== id),
-      }));
-    onItemsChange(updated);
-  };
+  const handleDelete = (id: string) => onItemsChange(removeMenuItem(items, id));
+  const handleIndent = (id: string) => onItemsChange(indentMenuItem(items, id));
+  const handleOutdent = (id: string) => onItemsChange(outdentMenuItem(items, id));
 
-  const handleIndent = (id: string) => {
-    // Find the item in the flat list
-    const flatIndex = flatList.findIndex((e) => e.item.id === id);
-    if (flatIndex <= 0) return;
-
-    const entry = flatList[flatIndex];
-    if (entry.depth !== 0) return; // Already nested
-
-    // Find the previous top-level item
-    let prevParentIndex = -1;
-    for (let i = flatIndex - 1; i >= 0; i--) {
-      if (flatList[i].depth === 0) {
-        prevParentIndex = i;
-        break;
-      }
-    }
-    if (prevParentIndex === -1) return;
-
-    // Move item as a child of the previous parent
-    const updated = items.filter((item) => item.id !== id);
-    const prevParent = updated.find((item) => item.id === flatList[prevParentIndex].item.id);
-    if (prevParent) {
-      prevParent.children = [
-        ...prevParent.children,
-        { ...entry.item, children: [] },
-      ];
-    }
-    onItemsChange([...updated]);
-  };
-
-  const handleOutdent = (id: string) => {
-    const updated = items.map((parent) => {
-      const childIndex = parent.children.findIndex((c) => c.id === id);
-      if (childIndex === -1) return parent;
-
-      const [child] = parent.children.splice(childIndex, 1);
-      return { parent, extractedChild: child };
-    });
-
-    // Rebuild: insert the outdented child after its former parent at top level
-    const newItems: MenuItem[] = [];
-    for (const entry of updated) {
-      if ("extractedChild" in entry && entry.extractedChild) {
-        const parent = entry.parent;
-        newItems.push({ ...parent });
-        newItems.push({ ...entry.extractedChild, children: [] });
-      } else {
-        newItems.push(entry as MenuItem);
-      }
-    }
-    onItemsChange(newItems);
-  };
+  const formParentLabel = formParentId ? items.find((i) => i.id === formParentId)?.label ?? null : null;
 
   return (
     <div className="space-y-4">
@@ -234,7 +188,7 @@ function MenuTab({
             Add items to build your {location} navigation menu. You can reorder them by
             dragging and nest items to create dropdown menus.
           </p>
-          <Button onClick={() => { setEditingItem(null); setShowForm(true); }} size="sm">
+          <Button onClick={() => openAddForm(null)} size="sm">
             <Plus className="mr-2 h-4 w-4" />
             Add First Item
           </Button>
@@ -252,12 +206,10 @@ function MenuTab({
               items={flatList.map((e) => e.item.id)}
               strategy={verticalListSortingStrategy}
             >
-              {flatList.map((entry, index) => {
-                // Can indent: top-level item that is NOT the first item
-                const canIndent =
-                  entry.depth === 0 &&
-                  index > 0 &&
-                  flatList.slice(0, index).some((e) => e.depth === 0);
+              {flatList.map((entry) => {
+                // A top-level item can nest under the one above it, unless it
+                // has its own submenu (menus are two levels deep).
+                const canIndent = entry.depth === 0 && canIndentMenuItem(items, entry.item.id);
 
                 return (
                   <SortableMenuItem
@@ -270,6 +222,7 @@ function MenuTab({
                     onDelete={handleDelete}
                     onIndent={handleIndent}
                     onOutdent={handleOutdent}
+                    onAddChild={entry.depth === 0 ? (id) => openAddForm(id) : undefined}
                   />
                 );
               })}
@@ -282,7 +235,7 @@ function MenuTab({
       {flatList.length > 0 && (
         <Button
           variant="outline"
-          onClick={() => { setEditingItem(null); setShowForm(true); }}
+          onClick={() => openAddForm(null)}
           className="w-full border-dashed border-2 hover:border-stonehill-primary hover:text-stonehill-primary"
         >
           <Plus className="mr-2 h-4 w-4" />
@@ -295,8 +248,9 @@ function MenuTab({
         <MenuItemForm
           editingItem={editingItem}
           pages={pages}
+          parentLabel={formParentLabel}
           onSave={handleSaveItem}
-          onCancel={() => { setShowForm(false); setEditingItem(null); }}
+          onCancel={closeForm}
         />
       )}
     </div>
@@ -434,7 +388,7 @@ export function MenuManager({ initialHeaderItems, initialFooterItems, pages }: M
       {/* Hint bar */}
       <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-50 rounded-lg px-4 py-2.5">
         <span className="inline-block w-1.5 h-1.5 rounded-full bg-stonehill-accent shrink-0" />
-        Drag items to reorder. Use the arrow buttons to nest or un-nest items.
+        Drag items to reorder. Use “+ Submenu” on an item to add a dropdown link under it (a page or another website), or the arrow buttons to nest and un-nest items.
         {hasChanges && (
           <span className="ml-auto text-amber-600 font-medium">Unsaved changes</span>
         )}

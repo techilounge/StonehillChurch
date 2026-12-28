@@ -59,6 +59,7 @@ Work this list from top to bottom. Detailed evidence and acceptance notes remain
 
 - [x] **CMS-006:** Settings is the only source of contact details and service times; search-engine data no longer uses the Spokane seed address or the stonehillsda.org domain.
 - [x] **CMS-007:** Ministries accept image uploads; large photos are compressed in the browser before upload.
+- [x] **CMS-008:** Menus: add dropdown (submenu) links to other websites that open in a new tab, from the CMS.
 - [ ] **CONTENT-001:** Replace placeholder content found by comparing the site with stonehillchurch.org (owner and church content; see below).
 
 ### Optional maintenance
@@ -282,6 +283,7 @@ Also seen: the old site's "Our Mission" page is itself Lorem ipsum, so there is 
 
 | Item | Date | Change | Verification |
 | --- | --- | --- | --- |
+| CMS-008 external-link submenu items in Menus, opening in a new tab | 2026-12-28 | branch `feat/menu-external-submenu` | `tests/menus/external-submenu.test.tsx` (menu helpers, allowed/refused links, desktop and mobile markup); local production build signed in as Super Admin: "+ Submenu" on Resources → External URL turned "Open in new tab" on → saved; public header (desktop dropdown and phone menu) showed the link with target=_blank, rel=noopener noreferrer and "(opens in a new tab)"; editing showed it as a submenu item; deleted and saved. The production header menu was backed up first and compared afterwards: identical. No console errors |
 | CMS-007 ministry image picker with upload; browser compression for large photos | 2026-12-27 | branch `feat/ministry-image-upload` | `tests/media/image-compression.test.ts`; local production build signed in: a 5.91 MB 4000×3000 JPEG uploaded in Media was compressed to 1.25 MB (2400×1800 WebP), previously refused over 2 MB; uploading inside the ministry picker selected the image and filled its alt text, preview loaded; both test images deleted |
 | CMS-005 Media alt text filled in when an image is picked | 2026-12-27 | PR #45 | `tests/media/picked-alt.test.ts`; local production build signed in: picking an image for the Give banner (Pages) and for a new event (CMS form) filled the alt field with the asset's alt text from `mediaAssets`, word for word; nothing saved |
 | OPS-009 reload prompt for outdated admin tabs | 2026-12-27 | PR #45 | `tests/admin-ui/new-version-bar.test.tsx`; production `/api/version` returns the deployed commit; a signed-in production admin tab opened on d2c9811 showed the bar after the next deploy, and Reload cleared it |

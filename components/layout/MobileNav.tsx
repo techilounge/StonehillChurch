@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/shared/Button";
+import { NewTabCue } from "./NewTabCue";
 
 export interface NavItem {
   href: string;
@@ -91,8 +92,8 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
             <div className="mt-6 flow-root">
               <div className="-my-6 divide-y divide-slate-200">
                 <div className="space-y-2 py-6">
-                  {items.map((item) => (
-                    <div key={item.href}>
+                  {items.map((item, index) => (
+                    <div key={`${index}-${item.href}`}>
                       {item.openInNewTab ? (
                         <a
                           href={item.href}
@@ -102,6 +103,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                           onClick={() => setIsOpen(false)}
                         >
                           {item.label}
+                          <NewTabCue />
                         </a>
                       ) : (
                         <Link
@@ -115,10 +117,10 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                       )}
                       {item.subItems && (
                         <div className="ml-4 mt-1 border-l border-slate-200 pl-4 space-y-1">
-                          {item.subItems.map((subItem) => (
+                          {item.subItems.map((subItem, subIndex) => (
                             subItem.openInNewTab ? (
                               <a
-                                key={subItem.href}
+                                key={`${subIndex}-${subItem.href}`}
                                 href={subItem.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -126,10 +128,11 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                                 onClick={() => setIsOpen(false)}
                               >
                                 {subItem.label}
+                                <NewTabCue />
                               </a>
                             ) : (
                               <Link
-                                key={subItem.href}
+                                key={`${subIndex}-${subItem.href}`}
                                 href={subItem.href}
                                 aria-current={pathname === subItem.href ? "page" : undefined}
                                 className="-mx-3 block rounded-lg px-3 py-2 text-base font-medium leading-7 text-slate-600 hover:bg-slate-50 hover:text-stonehill-primary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
