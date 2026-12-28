@@ -390,7 +390,7 @@ function PageBuilderEditor({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="block text-sm font-semibold text-slate-900">Leader Name *</label>
+                      <label className="block text-sm font-semibold text-slate-900">Leader Name <span className="font-normal text-slate-500">(optional)</span></label>
                       <TextInput 
                         value={formData.leaderName || ""} 
                         onChange={(e) => handleFieldChange("leaderName", e.target.value)} 

@@ -1226,7 +1226,6 @@ exports[`collection schemas with empty input > ministries: rejects {} on the sam
     "imageAlt",
     "imageUrl",
     "leaderEmail",
-    "leaderName",
     "name",
     "shortDescription",
     "slug",
