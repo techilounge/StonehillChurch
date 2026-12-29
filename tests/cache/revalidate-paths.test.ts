@@ -37,7 +37,7 @@ describe("revalidatePath route patterns", () => {
   }
 
   it("finds the pattern calls it is meant to check", () => {
-    expect(calls.length).toBeGreaterThanOrEqual(5);
+    expect(calls.length).toBeGreaterThanOrEqual(1);
   });
 
   it.each(calls.map((c) => [`${c.pattern} (${c.type}) in ${c.file}`, c] as const))(
@@ -59,6 +59,43 @@ describe("revalidatePath route patterns", () => {
   });
 });
 
+describe("public routes refreshed for every language", () => {
+  const routeFile = (route: string) =>
+    path.join(ROOT, "app", "(public)", "[lang]", ...route.split("/").filter(Boolean), "page.tsx");
+
+  const calls: { file: string; route: string }[] = [];
+  for (const file of [...sourceFiles(path.join(ROOT, "app")), ...sourceFiles(path.join(ROOT, "lib"))]) {
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/revalidatePublicRoute\(\s*["'`]([^"'`]+)["'`]\s*\)/g)) calls.push({ file: rel(file), route: m[1] });
+  }
+
+  it("finds the calls", () => {
+    expect(calls.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it.each(calls.map((c) => [`${c.route} in ${c.file}`, c] as const))("%s names a real public page", (_l, call) => {
+    expect(existsSync(routeFile(call.route)), `${rel(routeFile(call.route))} does not exist`).toBe(true);
+  });
+
+  it("every built-in page's route (Pages registry) is a real public page", async () => {
+    const { SITE_PAGES: SITE_PAGE_DEFS } = await import("@/lib/sitePages/registry");
+    const routes = SITE_PAGE_DEFS.filter((d) => d.kind === "page" && d.key !== "not-found").map((d) => d.route);
+    expect(routes.length).toBeGreaterThan(15);
+    for (const route of routes) expect(existsSync(routeFile(route)), route).toBe(true);
+  });
+
+  it("no public page is refreshed by address (that misses the language copies)", () => {
+    const offenders: string[] = [];
+    for (const file of [...sourceFiles(path.join(ROOT, "app")), ...sourceFiles(path.join(ROOT, "lib"))]) {
+      const text = readFileSync(file, "utf8");
+      for (const m of text.matchAll(/revalidatePath\(\s*["'`](\/[^"'`]*)["'`]\s*\)/g)) {
+        if (!m[1].startsWith("/admin")) offenders.push(`${rel(file)}: ${m[1]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("public pages stay cacheable", () => {
   // Data loaders and components rendered by the shared (public) layout or its
   // cached pages. /live is the one public page that is meant to be dynamic.
@@ -66,7 +103,7 @@ describe("public pages stay cacheable", () => {
     ...sourceFiles(path.join(ROOT, "lib", "data")),
     ...sourceFiles(path.join(ROOT, "components", "public")),
     ...sourceFiles(path.join(ROOT, "components", "layout")),
-    ...sourceFiles(path.join(ROOT, "app", "(public)")).filter((f) => !rel(f).startsWith("app/(public)/live/")),
+    ...sourceFiles(path.join(ROOT, "app", "(public)")).filter((f) => !rel(f).startsWith("app/(public)/[lang]/live/")),
   ];
 
   // Page previews: draftMode() is false while a page is prerendered or
@@ -97,6 +134,6 @@ describe("public pages stay cacheable", () => {
   it("covers the files that broke caching before", () => {
     const names = files.map(rel);
     expect(names).toContain("lib/data/popups.ts");
-    expect(names).toContain("app/(public)/[slug]/page.tsx");
+    expect(names).toContain("app/(public)/[lang]/[slug]/page.tsx");
   });
 });

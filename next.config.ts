@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // app/global-not-found.tsx: there are two root layouts (public site and admin).
+  experimental: {
+    globalNotFound: true,
+  },
   // Lint errors fail the build (and therefore the Vercel deploy); warnings do
   // not. CI runs the same checks via `npm run lint`.
   images: {

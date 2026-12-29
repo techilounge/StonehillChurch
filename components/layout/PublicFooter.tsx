@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import Image from "next/image";
 import { Facebook, Instagram, Youtube } from "@/components/shared/BrandIcons";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ const defaultFooterColumns: MenuItem[] = DEFAULT_FOOTER_MENU;
 function FooterLink({ item }: { item: MenuItem }) {
   const isExternal = item.url.startsWith("http://") || item.url.startsWith("https://");
 
-  if (item.openInNewTab || isExternal) {
+  if (isExternal) {
     return (
       <li>
         <a
@@ -49,10 +49,16 @@ function FooterLink({ item }: { item: MenuItem }) {
     );
   }
 
+  // Internal pages go through Link so they keep the visitor's language.
   return (
     <li>
-      <Link href={item.url} className={footerLinkClassName}>
+      <Link
+        href={item.url}
+        className={footerLinkClassName}
+        {...(item.openInNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
         {item.label}
+        {item.openInNewTab && <NewTabCue />}
       </Link>
     </li>
   );

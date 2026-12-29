@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
 import type { ButtonStyle, SectionItem, SiteButton, SiteImageValue, SiteLinkValue, SiteSection } from "@/lib/sitePages/types";

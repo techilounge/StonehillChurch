@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { useLiveStatus } from "@/components/public/LiveStatusProvider";
 import { siteIcon } from "@/lib/sitePages/icons";

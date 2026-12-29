@@ -5,6 +5,7 @@ import { getMinistries } from "@/lib/data/ministries";
 import { getSermons } from "@/lib/data/sermons";
 import { getSiteSettings } from "@/lib/data/siteSettings";
 import { absoluteUrl, siteSettingsToSeoSettings, toIsoString } from "@/lib/seo";
+import { withLanguageVersions } from "@/lib/i18n/sitemap";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -99,5 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ];
 
-  return Array.from(new Map(entries.map((entry) => [entry.url, entry])).values());
+  const unique = Array.from(new Map(entries.map((entry) => [entry.url, entry])).values());
+  return withLanguageVersions(unique, siteUrl);
 }
+

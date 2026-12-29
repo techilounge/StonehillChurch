@@ -20,7 +20,12 @@ import {
 import { menuDocumentSchema } from "@/lib/validators";
 import type { MenuItem } from "@/types/menus";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useParams: () => ({ lang: "en" }),
+  useRouter: () => ({ push: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const { DesktopNav } = await import("@/components/layout/DesktopNav");
 const { MobileNav } = await import("@/components/layout/MobileNav");
@@ -132,7 +137,8 @@ describe("public header", () => {
     const root = createRoot(host);
     await act(async () => root.render(<MobileNav items={navItems} />));
     await act(async () => host.querySelector("button")?.click());
-    const link = [...host.querySelectorAll("a")].find((a) => a.getAttribute("href") === external.url);
+    // The drawer is rendered into <body> (portal).
+    const link = [...document.querySelectorAll("a")].find((a) => a.getAttribute("href") === external.url);
     expect(link?.getAttribute("target")).toBe("_blank");
     expect(link?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(link?.textContent).toBe("Online Giving (opens in a new tab)");

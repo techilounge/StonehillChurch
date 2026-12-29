@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { resolveImageDisplay } from "@/lib/mediaHandling";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ArrowRight, Megaphone } from "lucide-react";
 import { Card } from "@/components/shared/Card";
 import { ANNOUNCEMENT_CATEGORY_LABELS } from "@/lib/announcements";

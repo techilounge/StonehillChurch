@@ -1,5 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ArrowLeft } from "lucide-react";
 import { getCustomPage } from "@/lib/data/customPages";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";

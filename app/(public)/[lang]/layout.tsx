@@ -1,3 +1,8 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import "../../globals.css";
+import { RootDocument, rootMetadata, rootViewport } from "../../rootDocument";
+import { LOCALE_LABELS, isPublishedLocale, publishedLocales } from "@/lib/i18n/config";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { TopAnnouncementBar } from "@/components/public/TopAnnouncementBar";
@@ -10,11 +15,28 @@ import { LiveStatusProvider } from "@/components/public/LiveStatusProvider";
 
 export const revalidate = 300;
 
+// One cached copy of every public page per published language. English
+// addresses have no prefix: proxy.ts rewrites /events to /en/events.
+export function generateStaticParams() {
+  return publishedLocales().map((lang) => ({ lang }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return rootMetadata();
+}
+
+export const viewport: Viewport = rootViewport;
+
 export default async function PublicLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ lang: string }>;
 }>) {
+  const { lang } = await params;
+  if (!isPublishedLocale(lang)) notFound();
+
   const { getCachedSiteSettings } = await import("@/lib/data/siteSettings");
   const { getCachedMenus } = await import("@/lib/data/menus");
   const { getLatestSermon } = await import("@/lib/data/sermons");
@@ -35,6 +57,7 @@ export default async function PublicLayout({
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
 
   return (
+    <RootDocument lang={LOCALE_LABELS[lang].htmlLang}>
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <LiveStatusProvider initialIsLive={initialIsLive}>
         <TopAnnouncementBar chrome={chrome} />
@@ -63,6 +86,7 @@ export default async function PublicLayout({
       <PopupController />
       </LiveStatusProvider>
     </div>
+    </RootDocument>
   );
 }
 

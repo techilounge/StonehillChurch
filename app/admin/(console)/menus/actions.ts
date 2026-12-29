@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePublicLayout } from "@/lib/publicRevalidate";
 import { getCurrentAdminSession } from "@/lib/api/adminSession";
 import { saveMenu } from "@/lib/data/menus";
 import { menuDocumentSchema } from "@/lib/validators";
@@ -37,7 +38,7 @@ export async function saveMenuAction(
 
     // Revalidate caches
     revalidateTag("menus", { expire: 0 });
-    revalidatePath("/", "layout"); // Header + footer live in the public layout
+    revalidatePublicLayout(); // Header + footer live in the public layout
     revalidatePath("/admin/menus");
 
     return { ok: true };

@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { PageHero } from "@/components/public/PageHero";
 import { SiteSections } from "@/components/site-pages/SiteSections";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";

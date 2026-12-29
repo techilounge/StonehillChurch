@@ -40,7 +40,7 @@ describe("built-in page registry", () => {
     "%s has a route file",
     (_route, def) => {
       const segments = def.route === "/" ? [] : def.route.split("/").filter(Boolean);
-      const file = path.join(ROOT, "app", "(public)", ...segments, "page.tsx");
+      const file = path.join(ROOT, "app", "(public)", "[lang]", ...segments, "page.tsx");
       expect(existsSync(file), file).toBe(true);
     },
   );
@@ -48,7 +48,7 @@ describe("built-in page registry", () => {
   it("every route page reads its record", () => {
     for (const def of SITE_PAGES.filter((p) => p.kind !== "global" && p.key !== "not-found")) {
       const segments = def.route === "/" ? [] : def.route.split("/").filter(Boolean);
-      const text = readFileSync(path.join(ROOT, "app", "(public)", ...segments, "page.tsx"), "utf8");
+      const text = readFileSync(path.join(ROOT, "app", "(public)", "[lang]", ...segments, "page.tsx"), "utf8");
       expect(text, def.route).toContain(`getSitePage("${def.key}")`);
     }
   });

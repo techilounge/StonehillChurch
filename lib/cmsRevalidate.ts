@@ -1,6 +1,7 @@
 import "server-only";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePublicLayout, revalidatePublicRoute } from "@/lib/publicRevalidate";
 import type { CmsModule } from "@/lib/data/adminCms";
 
 // Route patterns passed with "page"/"layout" must be the file path inside
@@ -15,76 +16,74 @@ export function revalidateCmsModule(module: CmsModule, data?: Record<string, unk
     case "siteSettings":
       revalidateTag("site-settings", { expire: 0 });
       revalidatePath("/admin/settings");
-      revalidatePath("/", "layout");
-      revalidatePath("/contact");
-      revalidatePath("/im-new");
-      revalidatePath("/plan-your-visit");
-      revalidatePath("/give");
-      revalidatePath("/live");
+      revalidatePublicLayout();
+      revalidatePublicRoute("/contact");
+      revalidatePublicRoute("/im-new");
+      revalidatePublicRoute("/plan-your-visit");
+      revalidatePublicRoute("/give");
+      revalidatePublicRoute("/live");
       break;
 
     case "pages": {
       // CMS pages map to public URLs by slug (e.g. "about" → /about).
-      const slug = typeof data?.slug === "string" ? data.slug : null;
-      if (slug) revalidatePath(`/${slug}`);
       // Every page served by the catch-all route, including an old slug after
       // a rename and a page that was just deleted (delete passes no data).
-      revalidatePath("/(public)/[slug]", "page");
+      revalidatePublicRoute("/[slug]");
       // Menu items may link to pages by slug — flush menu cache too.
       revalidateTag("menus", { expire: 0 });
       break;
     }
 
     case "homepageSlides":
-      revalidatePath("/");
+      revalidatePublicRoute("/");
       break;
 
     case "announcements":
       // TopAnnouncementBar lives in the public layout, so flush at layout level.
-      revalidatePath("/", "layout");
-      revalidatePath("/"); // homepage AnnouncementsPreview
-      revalidatePath("/announcements");
-      revalidatePath("/(public)/announcements/[slug]", "page");
+      revalidatePublicLayout();
+      revalidatePublicRoute("/"); // homepage AnnouncementsPreview
+      revalidatePublicRoute("/announcements");
+      revalidatePublicRoute("/announcements/[slug]");
       break;
 
     case "sermons":
-      revalidatePath("/sermons");
-      revalidatePath("/(public)/sermons/[slug]", "page");
-      revalidatePath("/"); // home page LatestSermonSection
+      revalidatePublicRoute("/sermons");
+      revalidatePublicRoute("/sermons/[slug]");
+      revalidatePublicRoute("/"); // home page LatestSermonSection
       break;
 
     case "events":
-      revalidatePath("/events");
-      revalidatePath("/(public)/events/[slug]", "page");
-      revalidatePath("/church-calendar");
-      revalidatePath("/"); // home page UpcomingEventsPreview
+      revalidatePublicRoute("/events");
+      revalidatePublicRoute("/events/[slug]");
+      revalidatePublicRoute("/church-calendar");
+      revalidatePublicRoute("/"); // home page UpcomingEventsPreview
       break;
 
     case "ministries":
-      revalidatePath("/ministries");
-      revalidatePath("/(public)/ministries/[slug]", "page");
-      revalidatePath("/"); // home page MinistriesPreview
+      revalidatePublicRoute("/ministries");
+      revalidatePublicRoute("/ministries/[slug]");
+      revalidatePublicRoute("/"); // home page MinistriesPreview
       break;
 
     case "leaders":
-      revalidatePath("/our-leaders");
-      revalidatePath("/"); // WelcomeSection on home consumes leaders
+      revalidatePublicRoute("/our-leaders");
+      revalidatePublicRoute("/"); // WelcomeSection on home consumes leaders
       break;
 
     case "leaderCategories":
-      revalidatePath("/our-leaders");
-      revalidatePath("/"); // home may show leader cards grouped by category
+      revalidatePublicRoute("/our-leaders");
+      revalidatePublicRoute("/"); // home may show leader cards grouped by category
       break;
 
     case "resources":
-      revalidatePath("/resources");
-      revalidatePath("/church-bulletin");
+      revalidatePublicRoute("/resources");
+      revalidatePublicRoute("/church-bulletin");
       break;
 
     case "popups":
       // PopupController sits in the public layout, so flush at layout level
       // so every page reflects the popup change immediately.
-      revalidatePath("/", "layout");
+      revalidatePublicLayout();
       break;
   }
 }

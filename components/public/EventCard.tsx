@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { Serialized } from "@/lib/data/utils";
 import { ChurchEvent } from "@/types/content";
 import { Calendar, MapPin, Clock } from "lucide-react";

@@ -84,6 +84,7 @@ describe("admin pages", () => {
   const OUTSIDE_CONSOLE_ALLOWED = new Set([
     ...SIGNED_OUT,
     "app/admin/page.tsx", // redirects to the dashboard, which is in (console)
+    "app/admin/layout.tsx", // root <html> shell only; checked below to never gate
     "app/admin/cms/actions.ts", // server actions; each checks the session
     "app/admin/cms/pageActions.ts", // server actions for Pages; each checks the session
   ]);
@@ -105,7 +106,10 @@ describe("admin pages", () => {
     expect(layout).toContain('getCurrentAdminSession("admin:access")');
     expect(layout).toMatch(/export const dynamic = "force-dynamic"/);
     expect(layout).not.toMatch(/isAdmin\w*Path/);
-    expect(walk(path.join(ROOT, "app/admin")).map(rel)).not.toContain("app/admin/layout.tsx");
+    // The admin root layout wraps the signed-out pages too, so it must never
+    // check the session (that would loop the login page).
+    const root = read(path.join(ROOT, "app/admin/layout.tsx"));
+    expect(root).not.toMatch(/getCurrentAdminSession|requireAdminPage|redirect\(|cookies\(|headers\(/);
   });
 
   const consolePages = walk(path.join(ROOT, "app/admin/(console)"))

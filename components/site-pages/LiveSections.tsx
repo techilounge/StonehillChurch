@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { CalendarDays, Clock, ExternalLink } from "lucide-react";
 import { Youtube } from "@/components/shared/BrandIcons";
 import { SermonCard } from "@/components/public/SermonCard";

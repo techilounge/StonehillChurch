@@ -6,8 +6,13 @@ import {
   DEFAULT_SITE_URL,
   normalizeSiteUrl,
 } from "@/lib/seo";
-import "./globals.css";
 import { siteIcons } from "@/lib/siteIcons";
+
+/*
+ * Shared by the two root layouts: the public site (app/(public)/[lang]) and
+ * the admin (app/admin). They are separate root layouts so the public one can
+ * set <html lang> from the address (/es/… → lang="es") while staying cached.
+ */
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -30,7 +35,7 @@ const reenieBeanie = Reenie_Beanie({
   variable: "--font-reenie",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function rootMetadata(): Promise<Metadata> {
   const { getCachedSiteSettings } = await import("@/lib/data/siteSettings");
   const siteSettings = await getCachedSiteSettings();
 
@@ -60,18 +65,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   themeColor: "#1e3f66",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export function RootDocument({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
     <html
-      lang="en"
+      lang={lang}
       // globals.css sets smooth scrolling; this tells Next 16 to switch it
       // off during route changes so navigation jumps instead of animating.
       data-scroll-behavior="smooth"
