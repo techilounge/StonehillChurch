@@ -4,7 +4,10 @@ import { resolveImageDisplay } from "@/lib/mediaHandling";
 import Link from "@/components/i18n/LocaleLink";
 import { ArrowRight, Megaphone } from "lucide-react";
 import { Card } from "@/components/shared/Card";
-import { ANNOUNCEMENT_CATEGORY_LABELS } from "@/lib/announcements";
+import { getI18n } from "@/lib/i18n/server";
+import { intlLocale } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/config";
+import type { Messages } from "@/lib/i18n/messages";
 import type { PublicAnnouncement } from "@/lib/data/announcements";
 import { cn } from "@/lib/utils";
 
@@ -13,11 +16,11 @@ import { cn } from "@/lib/utils";
  * for a US church is still the same calendar day in UTC. Formatting in UTC keeps
  * the rendered day stable regardless of the server's timezone.
  */
-export function formatAnnouncementDate(value: string | null | undefined): string {
+export function formatAnnouncementDate(value: string | null | undefined, locale?: Locale): string {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(intlLocale(locale), {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -25,12 +28,12 @@ export function formatAnnouncementDate(value: string | null | undefined): string
   });
 }
 
-const PRIORITY_BADGE: Record<string, { label: string; className: string } | undefined> = {
-  urgent: { label: "Urgent", className: "bg-red-50 text-red-700 ring-red-200" },
-  high: { label: "Important", className: "bg-amber-50 text-amber-800 ring-amber-200" },
+const PRIORITY_BADGE: Record<string, { label: "urgent" | "important"; className: string } | undefined> = {
+  urgent: { label: "urgent", className: "bg-red-50 text-red-700 ring-red-200" },
+  high: { label: "important", className: "bg-amber-50 text-amber-800 ring-amber-200" },
 };
 
-export function AnnouncementPriorityBadge({ priority }: { priority: string }) {
+export function AnnouncementPriorityBadge({ priority, t }: { priority: string; t: Messages }) {
   const badge = PRIORITY_BADGE[priority];
   if (!badge) return null;
   return (
@@ -40,7 +43,7 @@ export function AnnouncementPriorityBadge({ priority }: { priority: string }) {
         badge.className,
       )}
     >
-      {badge.label}
+      {t.announcements[badge.label]}
     </span>
   );
 }
@@ -49,8 +52,9 @@ interface AnnouncementCardProps {
   announcement: PublicAnnouncement;
 }
 
-export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
-  const postedOn = formatAnnouncementDate(announcement.startDate);
+export async function AnnouncementCard({ announcement }: AnnouncementCardProps) {
+  const { locale, t } = await getI18n();
+  const postedOn = formatAnnouncementDate(announcement.startDate, locale);
 
   return (
     <Link
@@ -76,14 +80,14 @@ export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
         </div>
         <div className="flex grow flex-col gap-3 p-6">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span>{ANNOUNCEMENT_CATEGORY_LABELS[announcement.category]}</span>
+            <span>{t.announcements.categories[announcement.category] ?? announcement.category}</span>
             {postedOn && (
               <>
                 <span aria-hidden="true">·</span>
                 <time dateTime={announcement.startDate ?? undefined}>{postedOn}</time>
               </>
             )}
-            <AnnouncementPriorityBadge priority={announcement.priority} />
+            <AnnouncementPriorityBadge priority={announcement.priority} t={t} />
           </div>
           <h3 className="text-xl font-bold leading-snug text-stonehill-primary group-hover:text-stonehill-accent">
             {announcement.title}
@@ -92,7 +96,7 @@ export function AnnouncementCard({ announcement }: AnnouncementCardProps) {
             <p className="line-clamp-3 text-slate-900/80">{announcement.summary}</p>
           )}
           <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-stonehill-primary group-hover:text-stonehill-accent">
-            Read more
+            {t.common.readMore}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </div>

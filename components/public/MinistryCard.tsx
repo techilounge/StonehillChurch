@@ -5,12 +5,14 @@ import { Serialized } from "@/lib/data/utils";
 import { Ministry } from "@/types/content";
 import { Users } from "lucide-react";
 import { Card, CardContent } from "@/components/shared/Card";
+import { getMessages } from "@/lib/i18n/server";
 
 interface MinistryCardProps {
   ministry: Serialized<Ministry>;
 }
 
-export function MinistryCard({ ministry }: MinistryCardProps) {
+export async function MinistryCard({ ministry }: MinistryCardProps) {
+  const t = await getMessages();
   return (
     <Link
       href={`/ministries/${ministry.slug}`}
@@ -40,7 +42,7 @@ export function MinistryCard({ ministry }: MinistryCardProps) {
             {ministry.shortDescription}
           </p>
           <span className="mt-auto text-stonehill-primary font-semibold text-sm hover:underline">
-            Learn More
+            {t.common.learnMore}
           </span>
         </CardContent>
       </Card>

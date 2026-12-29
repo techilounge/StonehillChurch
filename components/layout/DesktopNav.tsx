@@ -7,6 +7,8 @@ import { stripLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { NewTabCue } from "./NewTabCue";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 export interface NavItem {
   href: string;
@@ -37,11 +39,12 @@ function NavLink({
   onClick?: () => void;
 }) {
   const localize = useLocalizedHref();
+  const t = useMessages();
   if (item.openInNewTab) {
     return (
       <a href={localize(item.href)} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
         {item.label}
-        <NewTabCue />
+        <NewTabCue label={t.common.opensInNewTab} />
       </a>
     );
   }
@@ -65,6 +68,7 @@ function NavLink({
 export function DesktopNav({ items, className }: DesktopNavProps) {
   // Compare without the language prefix: /es/events is the Events page too.
   const pathname = stripLocale(usePathname() ?? "/");
+  const t = useMessages();
   const baseId = React.useId();
   const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   // Which item to focus once a submenu has become visible (hidden items
@@ -129,7 +133,7 @@ export function DesktopNav({ items, className }: DesktopNavProps) {
   };
 
   return (
-    <nav aria-label="Main" className={cn("hidden lg:flex items-center text-sm font-medium", className)}>
+    <nav aria-label={t.common.mainNav} className={cn("hidden lg:flex items-center text-sm font-medium", className)}>
       <ul className="flex items-center gap-x-6">
         {items.map((item, index) => {
           const isActive = pathname === item.href || !!item.subItems?.some((sub) => pathname === sub.href);
@@ -155,7 +159,7 @@ export function DesktopNav({ items, className }: DesktopNavProps) {
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={menuId}
-                aria-label={`${item.label} pages`}
+                aria-label={fill(t.common.submenu, { label: item.label })}
                 onClick={() => (isOpen ? closeMenu(index, false) : openMenu(index))}
                 onKeyDown={onButtonKeyDown(index)}
                 className="ml-0.5 rounded-xs p-1 text-slate-500 transition-colors hover:text-stonehill-dark group-hover:text-stonehill-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
@@ -9,8 +8,9 @@ import { CheckboxField } from "@/components/forms/CheckboxField";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
 import type { PublicFormText } from "./formText";
-import { getAppCheckHeaders } from "@/lib/firebaseClient";
+import { usePublicForm } from "./usePublicForm";
 
+/** Saved in English for the volunteer team; shown in the visitor's language. */
 const VOLUNTEER_AREAS = [
   "Children's Ministry",
   "Youth Ministry",
@@ -20,15 +20,15 @@ const VOLUNTEER_AREAS = [
   "Community Service",
   "Prayer Ministry",
   "Other",
-];
+] as const;
 
 export function VolunteerForm({ submitLabel, successMessage }: PublicFormText = {}) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const { t, status, message, submit } = usePublicForm({
+    successMessage: (t) => successMessage || t.forms.volunteer.success,
+  });
 
   async function action(formData: FormData) {
-    setStatus("idle");
-    const payload = {
+    await submit({
       formType: "volunteer",
       name: formData.get("name"),
       email: formData.get("email"),
@@ -38,32 +38,7 @@ export function VolunteerForm({ submitLabel, successMessage }: PublicFormText = 
       availability: formData.get("availability") || undefined,
       message: formData.get("message"),
       website: formData.get("website") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await getAppCheckHeaders()) },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        let errorMsg = data.error?.message || "An error occurred.";
-        if (data.error?.fieldErrors) {
-          const firstField = Object.keys(data.error.fieldErrors)[0];
-          errorMsg = `${errorMsg} (${firstField}: ${data.error.fieldErrors[firstField][0]})`;
-        }
-        setMessage(errorMsg);
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-      setMessage(successMessage || "Thank you for your willingness to serve! A ministry leader will contact you soon.");
-    } catch (e) {
-      setStatus("error");
-      setMessage("A network error occurred. Please try again later.");
-    }
+    });
   }
 
   if (status === "success") {
@@ -86,53 +61,49 @@ export function VolunteerForm({ submitLabel, successMessage }: PublicFormText = 
       />
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Personal Information
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.volunteer.personal}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Full Name *" id="name">
-            <TextInput id="name" name="name" required placeholder="Jane Doe" />
+          <FormField label={t.forms.fullName} id="name">
+            <TextInput id="name" name="name" required placeholder={t.forms.namePlaceholder} />
           </FormField>
 
-          <FormField label="Email Address *" id="email">
+          <FormField label={t.forms.email} id="email">
             <TextInput
               id="email"
               name="email"
               type="email"
               required
-              placeholder="jane@example.com"
+              placeholder={t.forms.emailPlaceholder}
             />
           </FormField>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Phone Number" id="phone" description="Optional">
+          <FormField label={t.forms.phone} id="phone" description={t.forms.optional}>
             <TextInput
               id="phone"
               name="phone"
               type="tel"
-              placeholder="(555) 123-4567"
+              placeholder={t.forms.phonePlaceholder}
             />
           </FormField>
 
-          <FormField label="Subject" id="subject" description="Optional">
+          <FormField label={t.forms.subject} id="subject" description={t.forms.optional}>
             <TextInput
               id="subject"
               name="subject"
-              placeholder="General Volunteer Inquiry"
+              placeholder={t.forms.volunteer.subjectPlaceholder}
             />
           </FormField>
         </div>
       </div>
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Service Areas
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.volunteer.areasHeading}</h3>
         <FormField
-          label="Areas of Interest"
+          label={t.forms.volunteer.areas}
           id="areas"
-          description="Select all that apply"
+          description={t.forms.volunteer.areasHint}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
             {VOLUNTEER_AREAS.map((area) => (
@@ -141,7 +112,7 @@ export function VolunteerForm({ submitLabel, successMessage }: PublicFormText = 
                 id={`area-${area}`}
                 name="areas"
                 value={area}
-                label={area}
+                label={t.forms.volunteer.areaNames[area]}
               />
             ))}
           </div>
@@ -149,39 +120,37 @@ export function VolunteerForm({ submitLabel, successMessage }: PublicFormText = 
       </div>
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Details
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.volunteer.details}</h3>
         <FormField
-          label="Availability"
+          label={t.forms.volunteer.availability}
           id="availability"
-          description="When are you generally available? (e.g., Saturday mornings, Wednesday evenings)"
+          description={t.forms.volunteer.availabilityHint}
         >
           <TextArea
             id="availability"
             name="availability"
             rows={3}
-            placeholder="I am available on..."
+            placeholder={t.forms.volunteer.availabilityPlaceholder}
           />
         </FormField>
 
         <FormField
-          label="Message *"
+          label={t.forms.message}
           id="message"
-          description="Tell us a bit about your experience or why you want to serve."
+          description={t.forms.volunteer.messageHint}
         >
           <TextArea
             id="message"
             name="message"
             required
             rows={4}
-            placeholder="I have experience with..."
+            placeholder={t.forms.volunteer.messagePlaceholder}
           />
         </FormField>
       </div>
 
-      <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        {submitLabel || "Submit Volunteer Form"}
+      <SubmitButton pendingText={t.forms.submitting} className="w-full md:w-auto">
+        {submitLabel || t.forms.volunteer.submit}
       </SubmitButton>
     </form>
   );

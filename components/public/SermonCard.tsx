@@ -5,14 +5,19 @@ import { Serialized } from "@/lib/data/utils";
 import { Sermon } from "@/types/content";
 import { PlayCircle, Calendar, User } from "lucide-react";
 import { Card, CardContent } from "@/components/shared/Card";
+import type { Locale } from "@/lib/i18n/config";
+import { intlLocale } from "@/lib/i18n/format";
+import { messagesFor } from "@/lib/i18n/messages";
 
 interface SermonCardProps {
   sermon: Serialized<Sermon>;
+  /** The page's language; SermonCard also renders inside client components, so it is passed in. */
+  locale?: Locale;
 }
 
-export function SermonCard({ sermon }: SermonCardProps) {
+export function SermonCard({ sermon, locale }: SermonCardProps) {
   const formattedDate = sermon.sermonDate
-    ? new Date(sermon.sermonDate).toLocaleDateString("en-US", {
+    ? new Date(sermon.sermonDate).toLocaleDateString(intlLocale(locale), {
         month: "long",
         day: "numeric",
         year: "numeric",
@@ -43,7 +48,7 @@ export function SermonCard({ sermon }: SermonCardProps) {
           {sermon.isLive && (
             <div className="absolute top-3 left-3 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-md">
               <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-              LIVE
+              {messagesFor(locale).live.badge.toUpperCase()}
             </div>
           )}
 

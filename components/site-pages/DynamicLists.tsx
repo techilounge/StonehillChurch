@@ -7,6 +7,8 @@ import { SermonCard } from "@/components/public/SermonCard";
 import { AnnouncementCard } from "@/components/public/AnnouncementCard";
 import { LeaderCard } from "@/components/public/LeaderCard";
 import { CHURCH_TIME_ZONE } from "@/lib/utils";
+import { getLocale } from "@/lib/i18n/server";
+import { intlLocale } from "@/lib/i18n/format";
 import type { SiteSection } from "@/lib/sitePages/types";
 import type { Resource } from "@/types/content";
 import type { Serialized } from "@/lib/data/utils";
@@ -110,14 +112,15 @@ export function MinistriesList<T extends Item>({ section, ministries }: { sectio
   );
 }
 
-export function SermonsList<T extends Item>({ section, sermons, channelUrl }: { section: SiteSection; sermons: T[]; channelUrl: string }) {
+export async function SermonsList<T extends Item>({ section, sermons, channelUrl }: { section: SiteSection; sermons: T[]; channelUrl: string }) {
+  const locale = await getLocale();
   return (
     <section className="py-16 md:py-24 overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {sermons.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {sermons.map((sermon) => (
-              <SermonCard key={sermon.id} sermon={sermon as never} />
+              <SermonCard key={sermon.id} sermon={sermon as never} locale={locale} />
             ))}
           </div>
         ) : (
@@ -277,7 +280,8 @@ export function ResourcesList({ section, resources, overlap }: { section: SiteSe
   );
 }
 
-export function BulletinsList({ section, bulletins }: { section: SiteSection; bulletins: ResourceItem[] }) {
+export async function BulletinsList({ section, bulletins }: { section: SiteSection; bulletins: ResourceItem[] }) {
+  const locale = await getLocale();
   const heading = str(section, "heading");
   const downloadLabel = str(section, "downloadLabel");
   const openLabel = str(section, "openLabel");
@@ -301,7 +305,7 @@ export function BulletinsList({ section, bulletins }: { section: SiteSection; bu
                       {bulletin.description && <p className="text-sm text-slate-900/80 mb-2">{bulletin.description}</p>}
                       {bulletin.createdAt && (
                         <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                          {addedLabel} {new Date(bulletin.createdAt).toLocaleDateString("en-US", { timeZone: CHURCH_TIME_ZONE })}
+                          {addedLabel} {new Date(bulletin.createdAt).toLocaleDateString(intlLocale(locale), { timeZone: CHURCH_TIME_ZONE })}
                         </p>
                       )}
                     </div>

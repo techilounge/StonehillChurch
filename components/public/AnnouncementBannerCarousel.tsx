@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AnnouncementBanner } from "./AnnouncementBanner";
+import { useMessages } from "@/components/i18n/useMessages";
 
 const ROTATION_INTERVAL_MS = 6500;
 // Half-fade duration. Total perceived transition = FADE_MS (out) + FADE_MS (in).
@@ -31,6 +32,7 @@ export function AnnouncementBannerCarousel({ items }: Props) {
   // `renderedIndex` is what the user currently sees. `targetIndex` is the
   // slide we're transitioning to. Auto-advance and pagination bumps the
   // target; the fade effect then catches `renderedIndex` up to it.
+  const t = useMessages();
   const [renderedIndex, setRenderedIndex] = React.useState(0);
   const [targetIndex, setTargetIndex] = React.useState(0);
   const [opacity, setOpacity] = React.useState(1);
@@ -111,7 +113,7 @@ export function AnnouncementBannerCarousel({ items }: Props) {
     <section
       role={showsMultiple ? "region" : undefined}
       aria-roledescription={showsMultiple ? "carousel" : undefined}
-      aria-label={showsMultiple ? "Site announcements" : undefined}
+      aria-label={showsMultiple ? t.announcements.region : undefined}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

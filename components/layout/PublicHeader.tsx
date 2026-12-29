@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/types/menus";
 import { DEFAULT_HEADER_MENU } from "@/lib/constants/defaultMenus";
 import type { SiteSection } from "@/lib/sitePages/types";
+import { getMessages } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/format";
 
 /** Convert a MenuItem (from Firestore) to a NavItem (used by DesktopNav/MobileNav). */
 function menuItemToNavItem(item: MenuItem): NavItem {
@@ -32,7 +34,8 @@ export interface PublicHeaderProps {
   chrome?: SiteSection;
 }
 
-export function PublicHeader({ settings, headerMenu, chrome }: PublicHeaderProps) {
+export async function PublicHeader({ settings, headerMenu, chrome }: PublicHeaderProps) {
+  const t = await getMessages();
   const giveLabel = typeof chrome?.fields.giveLabel === "string" ? chrome.fields.giveLabel : "Give";
   const giveHref = typeof chrome?.fields.giveHref === "string" && chrome.fields.giveHref ? chrome.fields.giveHref : "/give";
   const logoUrl = typeof settings?.["general.logo_url"] === "string" ? settings["general.logo_url"] : null;
@@ -49,21 +52,21 @@ export function PublicHeader({ settings, headerMenu, chrome }: PublicHeaderProps
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-stonehill-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-hidden focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2"
       >
-        Skip to main content
+        {t.common.skipToContent}
       </a>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
         <div className="flex shrink-0">
           <Link
             href="/"
             className="-m-1.5 rounded-xs p-1.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 flex items-center"
-            aria-label={`${churchName} home`}
+            aria-label={fill(t.common.homeLink, { name: churchName })}
           >
             <div className="flex items-center gap-3">
               {logoUrl && (
                 <div className="relative h-10 w-10">
                   <Image
                     src={logoUrl}
-                    alt={`${churchName} Logo`}
+                    alt={fill(t.common.logoAlt, { name: churchName })}
                     fill
                     className="object-contain"
                     priority

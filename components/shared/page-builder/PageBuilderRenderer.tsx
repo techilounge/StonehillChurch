@@ -35,6 +35,8 @@ import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
 import { displayIcon } from "@/lib/pageBuilderIcons";
 import { PB_SIZES, pbImageProps } from "@/lib/pageBuilderImage";
 import { blockInlineStyles, effectiveBackgroundType, spacingShorthand, spacingTokenVars } from "@/lib/pageBuilderStyle";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 interface PageBuilderRendererProps {
   document: PageBuilderDocument;
@@ -368,13 +370,14 @@ function ColumnRenderer({ column }: { column: PageColumn }) {
 }
 
 function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: string; fixedHeight?: number }) {
+  const t = useMessages();
   const [isPlaying, setIsPlaying] = React.useState(false);
   const videoId = extractYouTubeVideoId(url);
 
   if (!videoId) {
     return (
       <div className="w-full h-64 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-sans border border-slate-200">
-        Invalid YouTube Video URL
+        {t.builder.invalidVideo}
       </div>
     );
   }
@@ -410,7 +413,7 @@ function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: s
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img 
         {...pbImageProps(thumbnailUrl, PB_SIZES.content)}
-        alt={title || "Play video"} 
+        alt={title || t.builder.playVideo} 
         className="w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-105 transition-all duration-300"
       />
       <div className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -431,6 +434,7 @@ function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: s
 
 function BlockRenderer({ block }: { block: PageBlock }) {
   const mediaSettings = React.useContext(MediaSettingsContext);
+  const t = useMessages();
   const { type, content, style = {} } = block;
 
   const cleanStyle = sanitizeStyle(style, true) || {};
@@ -595,7 +599,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
             </>
           ) : (
             <div className="w-full h-48 bg-slate-100 rounded-sm flex items-center justify-center text-slate-400">
-              No Image
+              {t.builder.noImage}
             </div>
           )}
         </div>
@@ -634,7 +638,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               target={content?.openInNewTab ? "_blank" : undefined}
               rel={content?.openInNewTab ? "noopener noreferrer" : undefined}
             >
-              {content?.label || content?.text || "Click Here"}
+              {content?.label || content?.text || t.builder.buttonDefault}
             </a>
           </Button>
         </div>
@@ -687,10 +691,10 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               </p>
             )}
             <h2 className={`text-2xl md:text-3xl font-display font-bold mb-2 ${!safeBgImg && isLight ? "text-stonehill-dark" : "text-white"}`}>
-              {content?.title || "Call to Action"}
+              {content?.title || t.builder.ctaTitle}
             </h2>
             <p className={`font-sans text-lg ${!safeBgImg && isLight ? "text-slate-600" : "text-white/90"}`}>
-              {content?.text || "Compelling description to encourage users to click the button below."}
+              {content?.text || t.builder.ctaText}
             </p>
           </div>
           <div className="relative shrink-0">
@@ -700,7 +704,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
               size="lg"
               asChild
             >
-              <a href={safeUrl}>{content?.buttonLabel || content?.buttonText || "Take Action"}</a>
+              <a href={safeUrl}>{content?.buttonLabel || content?.buttonText || t.builder.ctaButton}</a>
             </Button>
           </div>
         </div>
@@ -733,7 +737,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
             </div>
           ) : (
             <div className="w-full h-64 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400">
-              No Video URL Provided
+              {t.builder.noVideo}
             </div>
           )}
         </div>
@@ -901,7 +905,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
         <div style={inlineStyles} className={fullWidth ? "w-screen relative left-1/2 right-1/2 mx-[-50vw]" : "w-full"}>
           <iframe
             src={content.embedUrl}
-            title="Google Map"
+            title={t.builder.map}
             className="w-full border-0 rounded-lg"
             style={{ height: `${heightPx}px` }}
             loading="lazy"
@@ -924,6 +928,7 @@ function GalleryBlock({ images, content, inlineStyles }: {
   content: GalleryContent;
   inlineStyles: React.CSSProperties;
 }) {
+  const t = useMessages();
   const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   const columnsClass =
     content?.columns === 2 ? "sm:grid-cols-2 md:grid-cols-2" :
@@ -958,7 +963,7 @@ function GalleryBlock({ images, content, inlineStyles }: {
               type="button"
               onClick={() => setOpenIndex(i)}
               className="block w-full cursor-zoom-in focus:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent rounded-lg"
-              aria-label={`Open image ${i + 1}${img.alt ? `: ${img.alt}` : ""}`}
+              aria-label={img.alt ? fill(t.builder.openImageNamed, { number: i + 1, alt: img.alt }) : fill(t.builder.openImage, { number: i + 1 })}
             >
               {tile}
             </button>
@@ -985,6 +990,7 @@ function GalleryLightbox({ images, index, onChange, onClose }: {
   onChange: (i: number) => void;
   onClose: () => void;
 }) {
+  const t = useMessages();
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -1007,7 +1013,7 @@ function GalleryLightbox({ images, index, onChange, onClose }: {
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 text-white/80 hover:text-white text-3xl font-light leading-none"
-        aria-label="Close lightbox"
+        aria-label={t.builder.closeLightbox}
       >
         ×
       </button>
@@ -1017,7 +1023,7 @@ function GalleryLightbox({ images, index, onChange, onClose }: {
             type="button"
             onClick={() => onChange((index - 1 + images.length) % images.length)}
             className="absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white text-4xl font-light leading-none"
-            aria-label="Previous image"
+            aria-label={t.builder.previousImage}
           >
             ‹
           </button>
@@ -1025,7 +1031,7 @@ function GalleryLightbox({ images, index, onChange, onClose }: {
             type="button"
             onClick={() => onChange((index + 1) % images.length)}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white text-4xl font-light leading-none"
-            aria-label="Next image"
+            aria-label={t.builder.nextImage}
           >
             ›
           </button>
@@ -1046,6 +1052,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
   content: CarouselContent;
   inlineStyles: React.CSSProperties;
 }) {
+  const t = useMessages();
   const [index, setIndex] = React.useState(0);
   const autoplay = content?.autoplay !== false;
   const autoplaySpeed = typeof content?.autoplaySpeedMs === "number"
@@ -1122,7 +1129,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
             type="button"
             onClick={() => goTo(index - 1)}
             className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl leading-none transition-colors"
-            aria-label="Previous slide"
+            aria-label={t.common.previousSlide}
           >
             ‹
           </button>
@@ -1130,7 +1137,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
             type="button"
             onClick={() => goTo(index + 1)}
             className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-2xl leading-none transition-colors"
-            aria-label="Next slide"
+            aria-label={t.common.nextSlide}
           >
             ›
           </button>
@@ -1147,7 +1154,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
               className={`w-2.5 h-2.5 rounded-full transition-all ${
                 i === index ? "bg-white scale-110" : "bg-white/40 hover:bg-white/70"
               }`}
-              aria-label={`Go to slide ${i + 1}`}
+              aria-label={fill(t.common.goToSlide, { number: i + 1 })}
               aria-current={i === index ? "true" : undefined}
             />
           ))}
@@ -1160,6 +1167,7 @@ function CarouselBlock({ images, content, inlineStyles }: {
 /* ─── Countdown ────────────────────────────────────────────────────── */
 
 function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; inlineStyles: React.CSSProperties; }) {
+  const t = useMessages();
   const target = React.useMemo(() => {
     const v = content?.targetDateTime;
     if (!v) return null;
@@ -1189,10 +1197,10 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
   const reachedZero = remaining === 0;
 
   const cells = [
-    { value: days, label: "Days" },
-    { value: hours, label: "Hours" },
-    { value: minutes, label: "Min" },
-    { value: seconds, label: "Sec" },
+    { value: days, label: t.builder.days },
+    { value: hours, label: t.builder.hours },
+    { value: minutes, label: t.builder.minutes },
+    { value: seconds, label: t.builder.seconds },
   ];
 
   return (
@@ -1202,7 +1210,7 @@ function CountdownBlock({ content, inlineStyles }: { content: CountdownContent; 
       )}
       {reachedZero ? (
         <div className="text-2xl md:text-3xl font-bold" style={{ color: accent }}>
-          The wait is over!
+          {t.builder.countdownDone}
         </div>
       ) : isBoxed ? (
         <div className="flex gap-3 flex-wrap">

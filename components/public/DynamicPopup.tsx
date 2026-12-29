@@ -11,6 +11,8 @@ import {
   type FrequencyStorage,
 } from "@/lib/popup/frequency";
 import type { Serialized } from "@/lib/data/utils";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 import type {
   Popup,
   PopupBackdropStyle,
@@ -138,6 +140,7 @@ function getBrowserFrequencyStorage(): FrequencyStorage | null {
 }
 
 export function DynamicPopup({ popup }: Props) {
+  const t = useMessages();
   const [isOpen, setIsOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
   const [animateIn, setAnimateIn] = React.useState(false);
@@ -163,7 +166,7 @@ export function DynamicPopup({ popup }: Props) {
   const captionId = React.useId();
 
   const triggerType: PopupTriggerType = popup.triggerType ?? "button";
-  const triggerLabel = popup.triggerLabel?.trim() || popup.title || "Open";
+  const triggerLabel = popup.triggerLabel?.trim() || popup.title || t.popup.open;
   // When a startTime is set, the popup is "scheduled": getActivePopup() only
   // returns it inside its window, and per spec the schedule itself is the
   // trigger — no on-page button/link/image is rendered.
@@ -415,7 +418,7 @@ export function DynamicPopup({ popup }: Props) {
         >
           <button
             type="button"
-            aria-label="Close popup"
+            aria-label={t.popup.close}
             onClick={close}
             className={cn(
               "absolute inset-0 motion-safe:transition-opacity",
@@ -454,7 +457,7 @@ export function DynamicPopup({ popup }: Props) {
                 ref={closeButtonRef}
                 type="button"
                 onClick={close}
-                aria-label="Close popup"
+                aria-label={t.popup.close}
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 motion-safe:transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -519,7 +522,7 @@ export function DynamicPopup({ popup }: Props) {
           </div>
 
           <span className="sr-only" aria-live="polite">
-            {`${popup.title} dialog opened.`}
+            {fill(t.popup.opened, { title: popup.title })}
           </span>
         </div>
       )}

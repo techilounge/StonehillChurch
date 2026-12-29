@@ -9,6 +9,7 @@ import { getCachedSpacingTokens, getSiteSettings, getCachedMediaSettings } from 
 import { createSitePageMetadata } from "@/lib/seoMetadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, siteSettingsToSeoSettings } from "@/lib/seo";
+import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return createSitePageMetadata("about");
@@ -23,14 +24,15 @@ export default async function AboutPage() {
   ]);
   if (!page.published) notFound();
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
+  const t = await getMessages();
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50">
       <JsonLd
         data={breadcrumbJsonLd(
           [
-            { name: "Home", path: "/" },
-            { name: "About", path: "/about" },
+            { name: t.common.home, path: "/" },
+            { name: t.breadcrumbs.about, path: "/about" },
           ],
           seoSettings.siteUrl,
         )}

@@ -16,6 +16,8 @@ import type { HomepageSlidesConfig, MediaSettings } from "@/types/settings";
 import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { useSlideMedia } from "@/lib/hooks/useSlideMedia";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 interface HeroCarouselProps {
   slides: Serialized<HomepageSlide>[];
@@ -35,6 +37,7 @@ function normalizeOverlayOpacity(value: number | null | undefined) {
 
 export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarouselProps) {
   const { isLive } = useLiveStatus();
+  const t = useMessages();
   const reducedMotion = useReducedMotion();
 
   // Resolve height configuration
@@ -187,10 +190,10 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
         <div className="absolute inset-0 bg-slate-900/40 z-10" />
         <div className="relative z-20 max-w-4xl mx-auto space-y-6">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white">
-            Welcome to Stonehill SDA Church
+            {t.hero.title}
           </h1>
           <p className="font-handwritten text-3xl md:text-4xl text-stonehill-accent max-w-2xl mx-auto">
-            A place to belong, grow, and serve.
+            {t.hero.subtitle}
           </p>
         </div>
       </div>
@@ -206,7 +209,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Featured slides"
+      aria-label={t.common.featuredSlides}
     >
       <style>{`
         .hero-slide {
@@ -257,7 +260,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                 }}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={`Slide ${index + 1} of ${slides.length}`}
+                aria-label={fill(t.common.slideOf, { number: index + 1, total: slides.length })}
               >
                 {slide.imageUrl && media.isShown(index) ? (
                   <Image
@@ -295,7 +298,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                       return (
                         <Link
                           href={slide.primaryCtaHref}
-                          aria-label={isLiveBtn ? `${slide.primaryCtaLabel} — Live stream currently active` : undefined}
+                          aria-label={isLiveBtn ? fill(t.live.activeLabel, { label: slide.primaryCtaLabel ?? "" }) : undefined}
                           className={cn(
                             buttonVariants({ variant: "default", size: "lg" }),
                             isLiveBtn
@@ -309,7 +312,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
                               </span>
-                              Live
+                              {t.live.badge}
                             </span>
                           )}
                           {slide.primaryCtaLabel}
@@ -321,7 +324,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                       return (
                         <Link
                           href={slide.secondaryCtaHref}
-                          aria-label={isLiveBtn ? `${slide.secondaryCtaLabel} — Live stream currently active` : undefined}
+                          aria-label={isLiveBtn ? fill(t.live.activeLabel, { label: slide.secondaryCtaLabel ?? "" }) : undefined}
                           className={cn(
                             buttonVariants({ variant: "outline", size: "lg" }),
                             isLiveBtn
@@ -335,7 +338,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
                               </span>
-                              Live
+                              {t.live.badge}
                             </span>
                           )}
                           {slide.secondaryCtaLabel}
@@ -356,14 +359,14 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
           <button
             onClick={scrollPrev}
             className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 text-white backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/40 disabled:opacity-0"
-            aria-label="Previous slide"
+            aria-label={t.common.previousSlide}
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
           <button
             onClick={scrollNext}
             className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 text-white backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/40 disabled:opacity-0"
-            aria-label="Next slide"
+            aria-label={t.common.nextSlide}
           >
             <ChevronRight className="w-8 h-8" />
           </button>

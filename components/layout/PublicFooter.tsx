@@ -6,6 +6,8 @@ import type { MenuItem } from "@/types/menus";
 import { DEFAULT_FOOTER_MENU } from "@/lib/constants/defaultMenus";
 import { NewTabCue } from "./NewTabCue";
 import type { SiteSection } from "@/lib/sitePages/types";
+import { getMessages } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/format";
 
 type PublicFooterProps = {
   settings?: Record<string, unknown>;
@@ -31,7 +33,7 @@ function externalLinkProps(href: string) {
 /** Hardcoded fallback footer columns used when no dynamic menu data is available. */
 const defaultFooterColumns: MenuItem[] = DEFAULT_FOOTER_MENU;
 
-function FooterLink({ item }: { item: MenuItem }) {
+function FooterLink({ item, newTabLabel }: { item: MenuItem; newTabLabel: string }) {
   const isExternal = item.url.startsWith("http://") || item.url.startsWith("https://");
 
   if (isExternal) {
@@ -43,7 +45,7 @@ function FooterLink({ item }: { item: MenuItem }) {
           {...(item.openInNewTab ? { target: "_blank", rel: "noopener noreferrer" } : externalLinkProps(item.url))}
         >
           {item.label}
-          <NewTabCue />
+          <NewTabCue label={newTabLabel} />
         </a>
       </li>
     );
@@ -58,13 +60,14 @@ function FooterLink({ item }: { item: MenuItem }) {
         {...(item.openInNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
         {item.label}
-        {item.openInNewTab && <NewTabCue />}
+        {item.openInNewTab && <NewTabCue label={newTabLabel} />}
       </Link>
     </li>
   );
 }
 
-export function PublicFooter({ settings, footerMenu, chrome }: PublicFooterProps) {
+export async function PublicFooter({ settings, footerMenu, chrome }: PublicFooterProps) {
+  const t = await getMessages();
   const copyright =
     typeof chrome?.fields.copyright === "string"
       ? chrome.fields.copyright
@@ -105,7 +108,7 @@ export function PublicFooter({ settings, footerMenu, chrome }: PublicFooterProps
               <div className="relative h-16 w-32 mb-6">
                 <Image
                   src={logoUrl}
-                  alt={`${churchName} Logo`}
+                  alt={fill(t.common.logoAlt, { name: churchName })}
                   fill
                   className="object-contain object-left"
                 />
@@ -138,7 +141,7 @@ export function PublicFooter({ settings, footerMenu, chrome }: PublicFooterProps
                 {column.children.length > 0 && (
                   <ul className="mt-6 space-y-4 text-sm text-slate-500">
                     {column.children.map((child) => (
-                      <FooterLink key={child.id} item={child} />
+                      <FooterLink key={child.id} item={child} newTabLabel={t.common.opensInNewTab} />
                     ))}
                   </ul>
                 )}
@@ -148,7 +151,7 @@ export function PublicFooter({ settings, footerMenu, chrome }: PublicFooterProps
             {/* Contact column — always auto-generated from site settings */}
             {hasContactInfo && (
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Contact</h3>
+                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">{t.common.contact}</h3>
                 <ul className="mt-6 space-y-4 text-sm text-slate-500">
                   {address && <li className="max-w-xs">{address}</li>}
                   {email && (

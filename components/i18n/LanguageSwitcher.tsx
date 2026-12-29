@@ -6,6 +6,7 @@ import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LOCALE_COOKIE, LOCALE_LABELS, isLocale, localizePath, publishedLocales, type Locale } from "@/lib/i18n/config";
 import { useCurrentLocale } from "./LocaleLink";
+import { useMessages } from "./useMessages";
 
 /** Remember the choice for a year; proxy.ts sends unprefixed addresses to it. */
 export function rememberLocale(locale: Locale) {
@@ -24,6 +25,7 @@ export function LanguageSwitcher({ className, id }: { className?: string; id: st
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
   const router = useRouter();
+  const t = useMessages();
 
   if (locales.length < 2) return null;
 
@@ -38,7 +40,7 @@ export function LanguageSwitcher({ className, id }: { className?: string; id: st
   return (
     <div className={cn("relative flex items-center", className)}>
       <label htmlFor={id} className="sr-only">
-        Language
+        {t.common.language}
       </label>
       <Globe className="pointer-events-none absolute left-2 h-4 w-4 text-slate-500" aria-hidden="true" />
       <select

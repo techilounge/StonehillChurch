@@ -3,6 +3,8 @@ import Link from "@/components/i18n/LocaleLink";
 import { ArrowLeft } from "lucide-react";
 import { getCustomPage } from "@/lib/data/customPages";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
+import { getLocale, getMessages } from "@/lib/i18n/server";
+import { localizePath } from "@/lib/i18n/config";
 import { getCachedSpacingTokens, getCachedMediaSettings } from "@/lib/data/siteSettings";
 import { cssUrl, isValidSafeUrl, sanitizeHtml } from "@/lib/pageBuilderSafety";
 import { PageHero } from "@/components/public/PageHero";
@@ -67,7 +69,8 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
 
   // Built-in pages live at their own routes (e.g. /home1 → /), and a renamed
   // page answers at its old address by redirecting to the new one.
-  if (result.kind === "redirect") permanentRedirect(result.to);
+  // Renamed pages keep the visitor's language.
+  if (result.kind === "redirect") permanentRedirect(localizePath(result.to, await getLocale()));
   if (result.kind !== "page") notFound();
   const { page, isPreview } = result;
   const previewBanner = <PreviewBanner show={isPreview} />;
@@ -89,7 +92,7 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
   // sanitized via isValidSafeUrl so a malicious value can never produce a
   // working javascript:/data: link, falling back to the home page instead.
   const backLinkEnabled = !!page.backLinkEnabled;
-  const backLinkLabel = (page.backLinkLabel || "Back to Home").slice(0, 80);
+  const backLinkLabel = (page.backLinkLabel || (await getMessages()).common.backToHomePage).slice(0, 80);
   const backLinkHref = page.backLinkHref && isValidSafeUrl(page.backLinkHref)
     ? page.backLinkHref
     : "/";
@@ -151,7 +154,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (result.kind !== "page") {
     return {
-      title: "Page Not Found | Stonehill Church",
+      title: `${(await getMessages()).notFound.pageTitle} | Stonehill Church`,
     };
   }
 

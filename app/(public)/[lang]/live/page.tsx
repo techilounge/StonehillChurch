@@ -2,6 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CHURCH_TIME_ZONE } from "@/lib/utils";
+import type { Locale } from "@/lib/i18n/config";
+import { intlLocale } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 import { SiteHero, SiteSections } from "@/components/site-pages/SiteSections";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
 import { LiveMain, LiveRecent } from "@/components/site-pages/LiveSections";
@@ -24,12 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, locale: Locale) {
   if (!value) {
     return null;
   }
 
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString(intlLocale(locale), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -38,6 +41,7 @@ function formatDate(value: string | null) {
 }
 
 export default async function LiveStreamPage() {
+  const { locale, t } = await getI18n();
   const [page, youtubeSettings, siteSettings, sermons] = await Promise.all([
     getSitePage("live"),
     getYoutubeSettings(),
@@ -61,7 +65,7 @@ export default async function LiveStreamPage() {
   const liveVideoTitle =
     liveBroadcast?.id === liveVideoId
       ? liveBroadcast.title
-      : "Stonehill SDA Church livestream";
+      : t.live.videoTitle;
   const liveThumbnailUrl =
     liveBroadcast?.id === liveVideoId
       ? liveBroadcast.thumbnailUrl
@@ -75,7 +79,7 @@ export default async function LiveStreamPage() {
     title: video.title,
     thumbnailUrl: video.thumbnailUrl,
     url: video.url,
-    date: formatDate(video.publishedAt),
+    date: formatDate(video.publishedAt, locale),
   }));
 
   return (

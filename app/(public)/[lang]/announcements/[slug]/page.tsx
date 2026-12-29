@@ -14,7 +14,7 @@ import {
   AnnouncementPriorityBadge,
   formatAnnouncementDate,
 } from "@/components/public/AnnouncementCard";
-import { ANNOUNCEMENT_CATEGORY_LABELS } from "@/lib/announcements";
+import { getI18n, getMessages } from "@/lib/i18n/server";
 import { getAnnouncementBySlug } from "@/lib/data/announcements";
 import { getCachedSiteSettings } from "@/lib/data/siteSettings";
 import { isValidSafeUrl } from "@/lib/pageBuilderSafety";
@@ -36,6 +36,7 @@ interface AnnouncementPageProps {
 
 export async function generateMetadata({ params }: AnnouncementPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const t = await getMessages();
   const [detail, siteSettings] = await Promise.all([
     getAnnouncementBySlug(slug),
     getCachedSiteSettings(),
@@ -44,8 +45,8 @@ export async function generateMetadata({ params }: AnnouncementPageProps): Promi
 
   if (!detail) {
     return createMetadata({
-      title: "Announcement Not Found",
-      description: "This announcement could not be found.",
+      title: t.notFound.announcement,
+      description: t.notFound.announcementText,
       path: `/announcements/${slug}`,
       settings,
       noIndex: true,
@@ -82,7 +83,8 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
 
   const { announcement, hasEnded } = detail;
   const { siteUrl } = siteSettingsToSeoSettings(siteSettings);
-  const postedOn = formatAnnouncementDate(announcement.startDate);
+  const { locale, t } = await getI18n();
+  const postedOn = formatAnnouncementDate(announcement.startDate, locale);
   const ctaHref = announcement.ctaHref && isValidSafeUrl(announcement.ctaHref) ? announcement.ctaHref : null;
   const openInNewTab = announcement.openInNewTab === true;
 
@@ -91,8 +93,8 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
       <JsonLd
         data={breadcrumbJsonLd(
           [
-            { name: "Home", path: "/" },
-            { name: "Announcements", path: "/announcements" },
+            { name: t.common.home, path: "/" },
+            { name: t.breadcrumbs.announcements, path: "/announcements" },
             { name: announcement.title, path: `/announcements/${announcement.slug}` },
           ],
           siteUrl,
@@ -120,7 +122,7 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
           <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 shadow-lg md:p-10">
             <div className="mb-6 flex flex-wrap items-center gap-3 border-b border-slate-200 pb-6 text-sm text-slate-500">
               <span className="font-semibold uppercase tracking-wide">
-                {ANNOUNCEMENT_CATEGORY_LABELS[announcement.category]}
+                {t.announcements.categories[announcement.category] ?? announcement.category}
               </span>
               {postedOn && (
                 <span className="inline-flex items-center gap-1.5">
@@ -128,7 +130,7 @@ export default async function AnnouncementDetailPage({ params }: AnnouncementPag
                   <time dateTime={announcement.startDate ?? undefined}>{postedOn}</time>
                 </span>
               )}
-              <AnnouncementPriorityBadge priority={announcement.priority} />
+              <AnnouncementPriorityBadge priority={announcement.priority} t={t} />
             </div>
 
             {hasEnded && (

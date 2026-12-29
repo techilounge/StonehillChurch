@@ -8,6 +8,7 @@ import { getSitePage } from "@/lib/data/sitePages";
 import { getLeaders } from "@/lib/data/leaders";
 import { getLeaderCategories } from "@/lib/data/leaderCategories";
 import { createSitePageMetadata } from "@/lib/seoMetadata";
+import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return createSitePageMetadata("our-leaders");
@@ -48,7 +49,7 @@ export default async function OurLeadersPage() {
     }
   }
   if (uncategorized.length > 0) {
-    orderedGroups.push({ id: "__uncategorized__", name: "Uncategorized", leaders: uncategorized });
+    orderedGroups.push({ id: "__uncategorized__", name: (await getMessages()).leaders.uncategorized, leaders: uncategorized });
   }
 
   return (

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AlertTriangle, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "@/components/i18n/LocaleLink";
+import { useMessages } from "@/components/i18n/useMessages";
 
 interface AnnouncementBannerProps {
   title: string;
@@ -31,6 +32,7 @@ export function AnnouncementBanner({
   dismissible = true,
   onDismiss,
 }: AnnouncementBannerProps) {
+  const t = useMessages();
   const [isVisible, setIsVisible] = useState(true);
 
   if (!isVisible) return null;
@@ -85,7 +87,7 @@ export function AnnouncementBanner({
               setIsVisible(false);
               onDismiss?.();
             }}
-            aria-label="Dismiss banner"
+            aria-label={t.announcements.dismiss}
           >
             <X className="h-5 w-5" />
           </button>

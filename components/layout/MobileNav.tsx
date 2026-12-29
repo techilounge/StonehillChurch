@@ -10,6 +10,8 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { NewTabCue } from "./NewTabCue";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 export interface NavItem {
   href: string;
@@ -29,6 +31,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
   const pathname = stripLocale(usePathname() ?? "/");
   const [isOpen, setIsOpen] = React.useState(false);
   const localize = useLocalizedHref();
+  const t = useMessages();
 
   // Prevent scrolling when menu is open
   React.useEffect(() => {
@@ -50,7 +53,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
         className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-slate-900"
         onClick={() => setIsOpen(true)}
       >
-        <span className="sr-only">Open main menu</span>
+        <span className="sr-only">{t.common.openMenu}</span>
         <Menu className="h-6 w-6" aria-hidden="true" />
       </Button>
 
@@ -78,7 +81,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                     <div className="relative h-8 w-8">
                       <Image
                         src={logoUrl}
-                        alt={`${churchName} Logo`}
+                        alt={fill(t.common.logoAlt, { name: churchName })}
                         fill
                         className="object-contain"
                       />
@@ -95,7 +98,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                 className="-m-2.5 rounded-md p-2.5 text-slate-900"
                 onClick={() => setIsOpen(false)}
               >
-                <span className="sr-only">Close menu</span>
+                <span className="sr-only">{t.common.closeMenu}</span>
                 <X className="h-6 w-6" aria-hidden="true" />
               </Button>
             </div>
@@ -113,7 +116,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                           onClick={() => setIsOpen(false)}
                         >
                           {item.label}
-                          <NewTabCue />
+                          <NewTabCue label={t.common.opensInNewTab} />
                         </a>
                       ) : (
                         <Link
@@ -138,7 +141,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                                 onClick={() => setIsOpen(false)}
                               >
                                 {subItem.label}
-                                <NewTabCue />
+                                <NewTabCue label={t.common.opensInNewTab} />
                               </a>
                             ) : (
                               <Link
