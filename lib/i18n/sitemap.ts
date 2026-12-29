@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl } from "@/lib/seo";
-import { DEFAULT_LOCALE, LOCALE_LABELS, localizePath, publishedLocales } from "@/lib/i18n/config";
+import { absoluteUrl, languageAlternates } from "@/lib/seo";
+import { localizePath, publishedLocales } from "@/lib/i18n/config";
 
 /**
  * Once more than one language is published, every page is listed in each
@@ -12,9 +12,7 @@ export function withLanguageVersions(entries: MetadataRoute.Sitemap, siteUrl: st
   if (locales.length < 2) return entries;
   return entries.flatMap((entry) => {
     const path = new URL(entry.url).pathname;
-    const languages: Record<string, string> = {};
-    for (const locale of locales) languages[LOCALE_LABELS[locale].htmlLang] = absoluteUrl(localizePath(path, locale), siteUrl);
-    languages["x-default"] = absoluteUrl(localizePath(path, DEFAULT_LOCALE), siteUrl);
+    const languages = languageAlternates(path, siteUrl) ?? {};
     return locales.map((locale) => ({
       ...entry,
       url: absoluteUrl(localizePath(path, locale), siteUrl),

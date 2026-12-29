@@ -3,7 +3,7 @@
  * from app/(public)/[lang] through a rewrite to /en/...); Spanish and Swahili
  * live under /es and /sw once published; a chosen language is remembered.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 import {
@@ -53,20 +53,15 @@ describe("path helpers", () => {
   });
 });
 
-describe("while only English is published", () => {
+describe("English addresses", () => {
   it("serves English addresses unchanged", () => {
-    expect(publishedLocales()).toEqual(["en"]);
     expect(rewrite(run("/"))).toBe("/en");
     expect(rewrite(run("/events?month=3"))).toBe("/en/events?month=3");
     expect(rewrite(run("/our-leaders"))).toBe("/en/our-leaders");
   });
 
-  it("treats /es/... as an unknown English page (404), not Spanish", () => {
-    expect(rewrite(run("/es/events"))).toBe("/en/es/events");
-  });
-
-  it("ignores a stale language cookie", () => {
-    expect(rewrite(run("/events", "es"))).toBe("/en/events");
+  it("ignores a cookie naming a language the site does not offer", () => {
+    expect(rewrite(run("/events", "fr"))).toBe("/en/events");
   });
 
   it("redirects /en/... to the unprefixed address", () => {
@@ -85,9 +80,7 @@ describe("while only English is published", () => {
   });
 });
 
-describe("with Spanish and Swahili published", () => {
-  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_PREVIEW_LOCALES", "es,sw"));
-  afterEach(() => vi.unstubAllEnvs());
+describe("with Spanish and Swahili published (I18N-004)", () => {
 
   it("serves /es and /sw pages as they are", () => {
     expect(publishedLocales()).toEqual(["en", "es", "sw"]);
@@ -132,5 +125,35 @@ describe("rewrite loop guard", () => {
     );
     expect(redirect(again)).toBeNull();
     expect(rewrite(again)).toBeNull();
+  });
+});
+
+describe("page metadata in each language (I18N-004)", () => {
+  it("points the canonical at the page's own language and lists every language", async () => {
+    const { createMetadata } = await import("@/lib/seo");
+    const settings = { siteUrl: "https://church.example" };
+    const es = createMetadata({ title: "Eventos", path: "/events", settings, locale: "es" });
+    expect(es.alternates?.canonical).toBe("https://church.example/es/events");
+    expect(es.alternates?.languages).toEqual({
+      en: "https://church.example/events",
+      es: "https://church.example/es/events",
+      sw: "https://church.example/sw/events",
+      "x-default": "https://church.example/events",
+    });
+    expect(es.openGraph).toMatchObject({ url: "https://church.example/es/events", locale: "es_US", alternateLocale: ["en_US", "sw_KE"] });
+
+    const en = createMetadata({ title: "Events", path: "/events", settings });
+    expect(en.alternates?.canonical).toBe("https://church.example/events");
+    expect(en.openGraph).toMatchObject({ locale: "en_US" });
+
+    const home = createMetadata({ title: "Inicio", path: "/", settings, locale: "sw" });
+    expect(home.alternates?.canonical).toBe("https://church.example/sw");
+  });
+
+  it("gives pages kept out of search results no language links", async () => {
+    const { createMetadata } = await import("@/lib/seo");
+    const m = createMetadata({ title: "Not found", path: "/events/x", settings: { siteUrl: "https://church.example" }, noIndex: true, locale: "es" });
+    expect(m.alternates?.canonical).toBe("https://church.example/es/events/x");
+    expect(m.alternates?.languages).toBeUndefined();
   });
 });

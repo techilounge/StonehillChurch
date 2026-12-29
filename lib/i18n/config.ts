@@ -3,7 +3,7 @@
  * its unprefixed addresses (/events); other languages live under a prefix
  * (/es/events, /sw/events).
  *
- * A language is only reachable once it is listed in PUBLISHED_LOCALES, so the
+ * A language is only reachable once it is listed in PUBLISHED, so the
  * routing can ship before its translations do. NEXT_PUBLIC_PREVIEW_LOCALES
  * (comma separated) adds languages for a local or preview build only.
  */
@@ -21,7 +21,7 @@ export const LOCALE_LABELS: Record<Locale, { native: string; english: string; ht
   sw: { native: "Kiswahili", english: "Swahili", htmlLang: "sw", ogLocale: "sw_KE" },
 };
 
-const PUBLISHED: readonly Locale[] = ["en"];
+const PUBLISHED: readonly Locale[] = ["en", "es", "sw"];
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);

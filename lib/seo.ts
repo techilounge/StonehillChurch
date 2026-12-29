@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Metadata } from "next";
 import type { ChurchEvent, Ministry, PageContent, Sermon } from "@/types/content";
+import { DEFAULT_LOCALE, LOCALE_LABELS, localizePath, publishedLocales, type Locale } from "@/lib/i18n/config";
 
 export const DEFAULT_SITE_NAME = "Stonehill Seventh-day Adventist Church";
 export const DEFAULT_SITE_DESCRIPTION =
@@ -33,6 +34,8 @@ type SeoConfig = {
   settings?: Partial<SiteSeoSettings>;
   noIndex?: boolean;
   noIndexFollow?: boolean;
+  /** Language of the page; sets the canonical address and og:locale. English when left out. */
+  locale?: Locale;
 };
 
 type SeoPageContent = Partial<PageContent>;
@@ -133,6 +136,39 @@ export function toIsoString(value: unknown): string | null {
   return null;
 }
 
+/**
+ * hreflang links for a page: its address in every published language, plus
+ * English as the default for everyone else. None while only English is published.
+ */
+export function languageAlternates(path: string, siteUrl = DEFAULT_SITE_URL): Record<string, string> | undefined {
+  const locales = publishedLocales();
+  if (locales.length < 2) return undefined;
+  const languages: Record<string, string> = {};
+  for (const locale of locales) languages[LOCALE_LABELS[locale].htmlLang] = absoluteUrl(localizePath(path, locale), siteUrl);
+  languages["x-default"] = absoluteUrl(localizePath(path, DEFAULT_LOCALE), siteUrl);
+  return languages;
+}
+
+/**
+ * Canonical address (in the page's language), hreflang links and og:locale
+ * for a public page. Pages kept out of search results get no hreflang links.
+ */
+export function localeSeo(path: string, locale: Locale = DEFAULT_LOCALE, siteUrl = DEFAULT_SITE_URL, indexable = true) {
+  const canonical = absoluteUrl(localizePath(path, locale), siteUrl);
+  const languages = indexable ? languageAlternates(path, siteUrl) : undefined;
+  const alternateLocale = publishedLocales()
+    .filter((l) => l !== locale)
+    .map((l) => LOCALE_LABELS[l].ogLocale);
+  return {
+    canonical,
+    alternates: { canonical, ...(languages ? { languages } : {}) },
+    openGraph: {
+      locale: LOCALE_LABELS[locale].ogLocale,
+      ...(alternateLocale.length > 0 ? { alternateLocale } : {}),
+    },
+  };
+}
+
 function truncateDescription(value: string | null | undefined, fallback: string): string {
   const text = cleanString(value) ?? fallback;
   return text.length > 160 ? `${text.slice(0, 157).trim()}...` : text;
@@ -149,6 +185,7 @@ export function createMetadata({
   settings,
   noIndex = false,
   noIndexFollow = false,
+  locale = DEFAULT_LOCALE,
 }: SeoConfig): Metadata {
   const site = {
     siteName: settings?.siteName ?? DEFAULT_SITE_NAME,
@@ -158,7 +195,8 @@ export function createMetadata({
     twitterHandle: settings?.twitterHandle,
   };
   const titleText = typeof title === "string" ? title : title.absolute;
-  const canonical = absoluteUrl(path, site.siteUrl);
+  const seo = localeSeo(path, locale, site.siteUrl, !noIndex && !noIndexFollow);
+  const canonical = seo.canonical;
   const metadataDescription = truncateDescription(description, site.description);
   const imageUrl = image || site.defaultImage;
   const absoluteImage = imageUrl ? absoluteUrl(imageUrl, site.siteUrl) : undefined;
@@ -168,6 +206,7 @@ export function createMetadata({
     description: metadataDescription,
     url: canonical,
     siteName: site.siteName,
+    ...seo.openGraph,
     ...(absoluteImage ? { images: [{ url: absoluteImage, alt: titleText }] } : {}),
   };
 
@@ -175,9 +214,7 @@ export function createMetadata({
     title,
     description: metadataDescription,
     metadataBase: new URL(site.siteUrl),
-    alternates: {
-      canonical,
-    },
+    alternates: seo.alternates,
     openGraph:
       type === "article"
         ? {
@@ -220,6 +257,7 @@ export function createPageMetadata(
 export function createSermonMetadata(
   sermon: SeoSermon,
   settings?: Partial<SiteSeoSettings>,
+  locale?: Locale,
 ): Metadata {
   return createMetadata({
     title: sermon.seoTitle || sermon.title,
@@ -230,12 +268,14 @@ export function createSermonMetadata(
     publishedTime: toIsoString(sermon.sermonDate),
     modifiedTime: toIsoString(sermon.updatedAt),
     settings,
+    locale,
   });
 }
 
 export function createEventMetadata(
   event: SeoEvent,
   settings?: Partial<SiteSeoSettings>,
+  locale?: Locale,
 ): Metadata {
   return createMetadata({
     title: event.seoTitle || event.title,
@@ -246,12 +286,14 @@ export function createEventMetadata(
     publishedTime: toIsoString(event.startDateTime),
     modifiedTime: toIsoString(event.updatedAt),
     settings,
+    locale,
   });
 }
 
 export function createMinistryMetadata(
   ministry: SeoMinistry,
   settings?: Partial<SiteSeoSettings>,
+  locale?: Locale,
 ): Metadata {
   return createMetadata({
     title: ministry.seoTitle || ministry.name,
@@ -261,6 +303,7 @@ export function createMinistryMetadata(
     type: "article",
     modifiedTime: toIsoString(ministry.updatedAt),
     settings,
+    locale,
   });
 }
 

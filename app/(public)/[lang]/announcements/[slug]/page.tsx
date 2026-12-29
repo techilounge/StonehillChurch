@@ -14,7 +14,7 @@ import {
   AnnouncementPriorityBadge,
   formatAnnouncementDate,
 } from "@/components/public/AnnouncementCard";
-import { getI18n, getMessages } from "@/lib/i18n/server";
+import { getI18n, getLocale, getMessages } from "@/lib/i18n/server";
 import { getAnnouncementBySlug } from "@/lib/data/announcements";
 import { getCachedSiteSettings } from "@/lib/data/siteSettings";
 import { isValidSafeUrl } from "@/lib/pageBuilderSafety";
@@ -50,6 +50,7 @@ export async function generateMetadata({ params }: AnnouncementPageProps): Promi
       path: `/announcements/${slug}`,
       settings,
       noIndex: true,
+      locale: await getLocale(),
     });
   }
 
@@ -65,6 +66,7 @@ export async function generateMetadata({ params }: AnnouncementPageProps): Promi
     settings,
     // Ended announcements stay reachable for shared links but drop out of search.
     noIndexFollow: hasEnded,
+    locale: await getLocale(),
   });
 }
 

@@ -5,7 +5,8 @@ import { getCustomPage } from "@/lib/data/customPages";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { localizePath } from "@/lib/i18n/config";
-import { getCachedSpacingTokens, getCachedMediaSettings } from "@/lib/data/siteSettings";
+import { getCachedSpacingTokens, getCachedMediaSettings, getCachedSiteSettings } from "@/lib/data/siteSettings";
+import { DEFAULT_SITE_NAME, localeSeo, siteSettingsToSeoSettings } from "@/lib/seo";
 import { cssUrl, isValidSafeUrl, sanitizeHtml } from "@/lib/pageBuilderSafety";
 import { PageHero } from "@/components/public/PageHero";
 import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
@@ -159,9 +160,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const { page, isPreview } = result;
+  const seoSettings = siteSettingsToSeoSettings((await getCachedSiteSettings()) ?? {});
+  // Canonical address in the page's language, hreflang links and og:locale.
+  const seo = localeSeo(`/${page.slug}`, await getLocale(), seoSettings.siteUrl, !isPreview);
+  const title = page.seoTitle || page.title;
   return {
-    title: page.seoTitle ? `${page.seoTitle} | Stonehill Church` : `${page.title} | Stonehill Church`,
+    title: `${title} | Stonehill Church`,
     description: page.seoDescription || "",
+    alternates: seo.alternates,
+    openGraph: {
+      title,
+      description: page.seoDescription || undefined,
+      url: seo.canonical,
+      siteName: seoSettings.siteName || DEFAULT_SITE_NAME,
+      type: "website",
+      ...seo.openGraph,
+    },
     // Drafts seen through a preview link are never indexed.
     ...(isPreview ? { robots: { index: false, follow: false } } : {}),
   };

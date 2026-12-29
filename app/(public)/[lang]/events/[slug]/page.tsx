@@ -9,7 +9,7 @@ import { str } from "@/components/site-pages/fields";
 import { getSitePage, sectionById } from "@/lib/data/sitePages";
 import { ContentImage } from "@/components/public/ContentImage";
 import { formatEventDate, formatEventTime } from "@/lib/eventTime";
-import { getI18n, getMessages } from "@/lib/i18n/server";
+import { getI18n, getLocale, getMessages } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getEventBySlug } from "@/lib/data/events";
 import { getSiteSettings } from "@/lib/data/siteSettings";
@@ -52,10 +52,11 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
       path: `/events/${slug}`,
       settings: seoSettings,
       noIndex: true,
+      locale: await getLocale(),
     });
   }
 
-  return createEventMetadata(event, seoSettings);
+  return createEventMetadata(event, seoSettings, await getLocale());
 }
 
 export default async function EventDetailPage({ params }: EventPageProps) {

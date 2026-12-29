@@ -203,6 +203,7 @@ Fixed site wording lives in `lib/i18n/messages`. Everything editors write (event
 - **Failures:** if Google cannot be reached the page shows English for that text and tries again on a later render. Set `TRANSLATION_DISABLED=1` to stop all calls to Google (stored translations are still shown).
 - **Cost:** the first 500,000 characters a month are free, then $20 per million. Normal editing stays well inside the free tier.
 - Translated pages show a note that the page was translated automatically, with a link to the English page.
+- **Languages offered:** `PUBLISHED` in `lib/i18n/config.ts` (English, Spanish, Swahili). Every page's metadata comes from `createMetadata`/`localeSeo` in `lib/seo.ts`: canonical in the page's language, hreflang links for all languages plus `x-default` (English), and `og:locale`. `NEXT_PUBLIC_PREVIEW_LOCALES` adds a language to a local or preview build only.
 
 ## Firebase Emulator Setup
 

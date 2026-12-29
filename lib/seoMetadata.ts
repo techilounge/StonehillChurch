@@ -7,6 +7,7 @@ import {
   siteSettingsToSeoSettings,
   type SiteSeoSettings,
 } from "@/lib/seo";
+import { getLocale } from "@/lib/i18n/server";
 
 type PublicPageMetadataConfig = {
   cmsSlug?: string;
@@ -38,12 +39,13 @@ export async function createPublicPageMetadata({
         ),
   ]);
   const settings = providedSettings ?? siteSettingsToSeoSettings(siteSettings ?? {});
+  const locale = await getLocale();
 
   if (cmsSlug) {
-    return createPageMetadata(page, { ...fallback, settings });
+    return createPageMetadata(page, { ...fallback, settings, locale });
   }
 
-  return createMetadata({ ...fallback, settings });
+  return createMetadata({ ...fallback, settings, locale });
 }
 
 /**
@@ -68,5 +70,6 @@ export async function createSitePageMetadata(key: string): Promise<Metadata> {
     settings: siteSettingsToSeoSettings(siteSettings ?? {}),
     noIndex: page.isPreview,
     noIndexFollow: !page.isPreview && def.noIndexFollow === true,
+    locale: await getLocale(),
   });
 }
