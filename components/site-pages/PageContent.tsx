@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ArrowLeft } from "lucide-react";
 import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
 import { formatPageContent } from "@/lib/contentFormatting";

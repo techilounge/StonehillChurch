@@ -1,7 +1,7 @@
 import React from "react";
 import { Container } from "@/components/shared/Container";
 import { Button } from "@/components/shared/Button";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { cn } from "@/lib/utils";
 
 interface CTASectionProps {

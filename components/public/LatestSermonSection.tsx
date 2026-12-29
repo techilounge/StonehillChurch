@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { PlayCircle } from "lucide-react";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";

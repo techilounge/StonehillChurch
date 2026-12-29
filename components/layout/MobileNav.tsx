@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { createPortal } from "react-dom";
+import Link, { useLocalizedHref } from "@/components/i18n/LocaleLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { stripLocale } from "@/lib/i18n/config";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/shared/Button";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { NewTabCue } from "./NewTabCue";
 
 export interface NavItem {
@@ -22,8 +25,10 @@ export interface MobileNavProps {
 }
 
 export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl }: MobileNavProps) {
-  const pathname = usePathname();
+  // Compare without the language prefix: /es/events is the Events page too.
+  const pathname = stripLocale(usePathname() ?? "/");
   const [isOpen, setIsOpen] = React.useState(false);
+  const localize = useLocalizedHref();
 
   // Prevent scrolling when menu is open
   React.useEffect(() => {
@@ -49,7 +54,12 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
         <Menu className="h-6 w-6" aria-hidden="true" />
       </Button>
 
-      {isOpen && (
+      {/*
+       * Rendered into <body>: the sticky header's backdrop blur makes it the
+       * containing block for fixed elements, which clipped the drawer to the
+       * header's 64px height.
+       */}
+      {isOpen && createPortal(
         <div className="fixed inset-0 z-50">
           <div 
             className="fixed inset-0 bg-slate-900/20 backdrop-blur-xs" 
@@ -96,7 +106,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                     <div key={`${index}-${item.href}`}>
                       {item.openInNewTab ? (
                         <a
-                          href={item.href}
+                          href={localize(item.href)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-slate-900 hover:bg-slate-50 hover:text-stonehill-dark transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
@@ -121,7 +131,7 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                             subItem.openInNewTab ? (
                               <a
                                 key={`${subIndex}-${subItem.href}`}
-                                href={subItem.href}
+                                href={localize(subItem.href)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="-mx-3 block rounded-lg px-3 py-2 text-base font-medium leading-7 text-slate-600 hover:bg-slate-50 hover:text-stonehill-primary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
@@ -147,10 +157,14 @@ export function MobileNav({ items, churchName = "Stonehill SDA Church", logoUrl 
                     </div>
                   ))}
                 </div>
+                <React.Suspense fallback={null}>
+                  <LanguageSwitcher id="language-mobile" className="py-6" />
+                </React.Suspense>
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import "server-only";
 
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePublicLayout, revalidatePublicRoute } from "@/lib/publicRevalidate";
 import type { AdminSession } from "@/lib/auth";
 import { collections } from "@/lib/constants/collections";
 import { getAdminFirestore } from "@/lib/firebaseAdmin";
@@ -91,31 +92,31 @@ export function revalidateSitePage(def: SitePageDef) {
   revalidatePath("/admin/pages");
   switch (def.kind) {
     case "global":
-      revalidatePath("/", "layout");
+      revalidatePublicLayout();
       return;
     case "template":
       switch (def.key) {
         case "event-detail":
-          revalidatePath("/(public)/events/[slug]", "page");
+          revalidatePublicRoute("/events/[slug]");
           return;
         case "sermon-detail":
-          revalidatePath("/(public)/sermons/[slug]", "page");
+          revalidatePublicRoute("/sermons/[slug]");
           return;
         case "ministry-detail":
-          revalidatePath("/(public)/ministries/[slug]", "page");
+          revalidatePublicRoute("/ministries/[slug]");
           return;
         case "announcement-detail":
-          revalidatePath("/(public)/announcements/[slug]", "page");
+          revalidatePublicRoute("/announcements/[slug]");
           return;
       }
       return;
     case "page":
       if (def.key === "not-found") {
         // The 404 page renders inside any public route.
-        revalidatePath("/", "layout");
+        revalidatePublicLayout();
         return;
       }
-      revalidatePath(def.route);
+      revalidatePublicRoute(def.route);
       revalidateTag("menus", { expire: 0 });
       return;
   }

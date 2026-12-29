@@ -6,6 +6,14 @@ import {
   ADMIN_SESSION_COOKIE_NAME,
   isAdminPublicPath,
 } from "@/lib/adminRoutes";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  isPublishedLocale,
+  localeFromPath,
+  localizePath,
+  stripLocale,
+} from "@/lib/i18n/config";
 
 const SHARED_CSP_DIRECTIVES = [
   `font-src 'self' https://fonts.gstatic.com data:`,
@@ -62,6 +70,38 @@ function nextWithAdminPath(request: NextRequest, nonce: string) {
   return response;
 }
 
+/**
+ * Public pages live under app/(public)/[lang]. English keeps unprefixed
+ * addresses: /events is served from /en/events by a rewrite, and /en/events
+ * redirects to /events. /es/events is served as is once Spanish is published
+ * (lib/i18n/config.ts); before that it is an unknown English path (404).
+ * A visitor who picked a language in the switcher (cookie) is sent from an
+ * unprefixed address to that language. API routes and files are left alone.
+ */
+export function routePublicLanguage(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+  if (/^\/(api|_next)(\/|$)/.test(pathname) || /\.[^/]+$/.test(pathname)) return NextResponse.next();
+
+  const prefix = localeFromPath(pathname);
+  if (prefix === DEFAULT_LOCALE) {
+    const url = request.nextUrl.clone();
+    url.pathname = stripLocale(pathname);
+    return NextResponse.redirect(url, 308);
+  }
+  if (prefix && isPublishedLocale(prefix)) return NextResponse.next();
+
+  const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (chosen && chosen !== DEFAULT_LOCALE && isPublishedLocale(chosen)) {
+    const url = request.nextUrl.clone();
+    url.pathname = localizePath(pathname, chosen);
+    return NextResponse.redirect(url, 307);
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === "/" ? `/${DEFAULT_LOCALE}` : `/${DEFAULT_LOCALE}${pathname}`;
+  return NextResponse.rewrite(url);
+}
+
 // This proxy (Next 16 name for middleware) is a fast-path filter only. It
 // does NOT cryptographically verify the session cookie (that would add a
 // Firebase Admin round trip to every request). It only checks for the cookie's presence and redirects to the login
@@ -72,7 +112,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!isAdminPath(pathname)) {
-    const response = NextResponse.next();
+    const response = routePublicLanguage(request);
     response.headers.set("Content-Security-Policy", PUBLIC_CSP);
     return response;
   }

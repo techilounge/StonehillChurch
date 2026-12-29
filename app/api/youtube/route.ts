@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePublicLayout, revalidatePublicRoute } from "@/lib/publicRevalidate";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminSessionForRequest } from "@/lib/api/adminSession";
 import { getLatestYoutubeUploads, getLiveYoutubeBroadcast } from "@/lib/data/youtubeVideos";
@@ -166,9 +167,9 @@ export async function POST(request: NextRequest) {
 
   revalidateTag("youtube-settings", { expire: 0 });
   revalidateTag("youtube-live", { expire: 0 });
-  revalidatePath("/", "layout");
-  revalidatePath("/live");
-  revalidatePath("/sermons");
+  revalidatePublicLayout();
+  revalidatePublicRoute("/live");
+  revalidatePublicRoute("/sermons");
   revalidatePath("/admin/youtube");
 
   return NextResponse.json({

@@ -8,7 +8,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/our-beliefs" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/our-beliefs",
+  useParams: () => ({ lang: "en" }),
+  useRouter: () => ({ push: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const { DesktopNav } = await import("@/components/layout/DesktopNav");
 

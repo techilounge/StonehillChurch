@@ -1,7 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import Image from "next/image";
 import { DesktopNav, type NavItem } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
+import { Suspense } from "react";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/types/menus";
@@ -78,6 +80,10 @@ export function PublicHeader({ settings, headerMenu, chrome }: PublicHeaderProps
         <DesktopNav items={navigation} />
         
         <div className="flex shrink-0 justify-end items-center gap-x-4">
+          {/* useSearchParams needs a Suspense boundary on cached pages. */}
+          <Suspense fallback={null}>
+            <LanguageSwitcher id="language-desktop" className="hidden lg:flex" />
+          </Suspense>
           {giveLabel && (
             <Link 
               href={giveHref} 

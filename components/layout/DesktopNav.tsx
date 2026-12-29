@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import Link, { useLocalizedHref } from "@/components/i18n/LocaleLink";
 import { usePathname } from "next/navigation";
+import { stripLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { NewTabCue } from "./NewTabCue";
@@ -35,9 +36,10 @@ function NavLink({
   current: boolean;
   onClick?: () => void;
 }) {
+  const localize = useLocalizedHref();
   if (item.openInNewTab) {
     return (
-      <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
+      <a href={localize(item.href)} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
         {item.label}
         <NewTabCue />
       </a>
@@ -61,7 +63,8 @@ function NavLink({
  * skipped by Tab.
  */
 export function DesktopNav({ items, className }: DesktopNavProps) {
-  const pathname = usePathname();
+  // Compare without the language prefix: /es/events is the Events page too.
+  const pathname = stripLocale(usePathname() ?? "/");
   const baseId = React.useId();
   const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   // Which item to focus once a submenu has become visible (hidden items

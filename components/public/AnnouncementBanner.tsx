@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { AlertTriangle, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 
 interface AnnouncementBannerProps {
   title: string;

@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ArrowLeft, Calendar, CalendarDays, Download, ExternalLink, FileText, HeartHandshake, Megaphone, PlayCircle, Users, type LucideIcon } from "lucide-react";
 import { EventCard } from "@/components/public/EventCard";
 import { MinistryCard } from "@/components/public/MinistryCard";
