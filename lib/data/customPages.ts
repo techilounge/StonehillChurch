@@ -9,6 +9,7 @@ import { getSitePageDef, isRoutable, systemSlugTarget } from "@/lib/sitePages/re
 import { CUSTOM_PAGE_DRAFT_FIELDS, pickDraftFields } from "@/lib/sitePages/draftFields";
 import { readPreviewDraft } from "./pageDrafts";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeItem } from "@/lib/translation/localize";
 
 export type CustomPageResult =
   | { kind: "page"; page: Serialized<PageContent>; isPreview: boolean }
@@ -67,4 +68,12 @@ async function loadCustomPage(slug: string): Promise<CustomPageResult> {
   }
 }
 
-export const getCustomPage = cache(loadCustomPage);
+/** Published custom pages in the page's language; previews stay English. */
+async function loadLocalizedCustomPage(slug: string): Promise<CustomPageResult> {
+  const result = await loadCustomPage(slug);
+  if (result.kind !== "page" || result.isPreview) return result;
+  const page = await localizeItem("page", result.page, byId((p) => p.title));
+  return { ...result, page: page ?? result.page };
+}
+
+export const getCustomPage = cache(loadLocalizedCustomPage);

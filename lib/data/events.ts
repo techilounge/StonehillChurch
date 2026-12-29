@@ -9,6 +9,7 @@ import { fromWallClock, toWallClock } from "@/lib/churchTime";
 import { eventVisibleUntil } from "@/lib/eventTime";
 import { endActionOf } from "@/lib/endActionRules";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeItem, localizeList } from "@/lib/translation/localize";
 
 const SITEMAP_PAST_EVENT_GRACE_DAYS = 30;
 
@@ -120,7 +121,7 @@ function dateFromValue(value: unknown): Date | null {
   return null;
 }
 
-export async function getUpcomingEvents(limit?: number): Promise<Serialized<ChurchEvent>[]> {
+async function getUpcomingEventsEnglish(limit?: number): Promise<Serialized<ChurchEvent>[]> {
   try {
     const db = getAdminFirestore();
     const now = new Date();
@@ -201,7 +202,7 @@ export async function getPublishedEventsForSitemap(): Promise<Serialized<ChurchE
   }
 }
 
-export async function getEventBySlug(slug: string): Promise<Serialized<ChurchEvent> | null> {
+async function getEventBySlugEnglish(slug: string): Promise<Serialized<ChurchEvent> | null> {
   try {
     const db = getAdminFirestore();
     const snapshot = await withReadTimeout(
@@ -227,4 +228,13 @@ export async function getEventBySlug(slug: string): Promise<Serialized<ChurchEve
     logDataFallback("getEventBySlug", error);
     return null;
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getUpcomingEvents(...args: Parameters<typeof getUpcomingEventsEnglish>) {
+  return localizeList("event", await getUpcomingEventsEnglish(...args), byId((item) => item.title));
+}
+
+export async function getEventBySlug(...args: Parameters<typeof getEventBySlugEnglish>) {
+  return localizeItem("event", await getEventBySlugEnglish(...args), byId((item) => item.title));
 }

@@ -3,8 +3,9 @@ import { getAdminFirestore } from "@/lib/firebaseAdmin";
 import { collections } from "@/lib/constants/collections";
 import type { Leader } from "@/types/content";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeList } from "@/lib/translation/localize";
 
-export async function getLeaders(): Promise<Serialized<Leader>[]> {
+async function getLeadersEnglish(): Promise<Serialized<Leader>[]> {
   try {
     const db = getAdminFirestore();
     const leadersRef = db.collection(collections.leaders);
@@ -25,4 +26,9 @@ export async function getLeaders(): Promise<Serialized<Leader>[]> {
     logDataFallback("getLeaders", error);
     return [];
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getLeaders(...args: Parameters<typeof getLeadersEnglish>) {
+  return localizeList("leader", await getLeadersEnglish(...args), byId((item) => item.name));
 }

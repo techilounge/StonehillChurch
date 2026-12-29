@@ -26,7 +26,8 @@ interface HeroCarouselProps {
   mediaSettings?: MediaSettings;
 }
 
-const isWatchLive = (label?: string | null) => label?.toLowerCase().trim() === "watch live";
+/** "Watch live" buttons are marked when slides load, before their labels are translated. */
+const isWatchLive = (marked: boolean | undefined, label?: string | null) => marked ?? label?.toLowerCase().trim() === "watch live";
 
 function normalizeOverlayOpacity(value: number | null | undefined) {
   const raw = typeof value === "number" && Number.isFinite(value) ? value : 0.45;
@@ -294,7 +295,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
                     {slide.primaryCtaLabel && slide.primaryCtaHref && (() => {
-                      const isLiveBtn = isLive && isWatchLive(slide.primaryCtaLabel);
+                      const isLiveBtn = isLive && isWatchLive(slide.primaryCtaLive, slide.primaryCtaLabel);
                       return (
                         <Link
                           href={slide.primaryCtaHref}
@@ -320,7 +321,7 @@ export function HeroCarousel({ slides, heightConfig, mediaSettings }: HeroCarous
                       );
                     })()}
                     {slide.secondaryCtaLabel && slide.secondaryCtaHref && (() => {
-                      const isLiveBtn = isLive && isWatchLive(slide.secondaryCtaLabel);
+                      const isLiveBtn = isLive && isWatchLive(slide.secondaryCtaLive, slide.secondaryCtaLabel);
                       return (
                         <Link
                           href={slide.secondaryCtaHref}

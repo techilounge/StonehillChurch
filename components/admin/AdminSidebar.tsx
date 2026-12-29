@@ -26,6 +26,7 @@ import {
   Sparkles,
   Menu,
   Tags,
+  Languages,
 } from "lucide-react";
 import { Youtube } from "@/components/shared/BrandIcons";
 
@@ -49,6 +50,7 @@ export const adminNavigation: AdminNavItem[] = [
   { href: "/admin/pages", label: "Pages", icon: FileText, requiredPermission: "settings:manage" },
   { href: "/admin/popups", label: "Popups", icon: Sparkles },
   { href: "/admin/menus", label: "Menus", icon: Menu, requiredPermission: "settings:manage" },
+  { href: "/admin/translations", label: "Translations", icon: Languages, requiredPermission: "content:update" },
   { href: "/admin/forms", label: "Forms", icon: ClipboardList, requiredPermission: "forms:manage" },
   { href: "/admin/media", label: "Media", icon: FolderOpen },
   { href: "/admin/youtube", label: "YouTube", icon: Youtube, requiredPermission: "youtube:manage" },

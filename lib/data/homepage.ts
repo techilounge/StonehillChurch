@@ -8,10 +8,11 @@ import type {
 } from "@/types/content";
 
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeList } from "@/lib/translation/localize";
 
 export type { Serialized } from "./utils";
 
-export async function getHomepageSlides(): Promise<Serialized<HomepageSlide>[]> {
+async function getHomepageSlidesEnglish(): Promise<Serialized<HomepageSlide>[]> {
   try {
     const db = getAdminFirestore();
     const snapshot = await withReadTimeout(
@@ -30,4 +31,20 @@ export async function getHomepageSlides(): Promise<Serialized<HomepageSlide>[]> 
     logDataFallback("getHomepageSlides", error);
     return [];
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getHomepageSlides(...args: Parameters<typeof getHomepageSlidesEnglish>) {
+  // Mark the "Watch live" buttons while the labels are still English.
+  const slides = (await getHomepageSlidesEnglish(...args)).map((slide) => ({
+    ...slide,
+    primaryCtaLive: isWatchLiveLabel(slide.primaryCtaLabel),
+    secondaryCtaLive: isWatchLiveLabel(slide.secondaryCtaLabel),
+  }));
+  return localizeList("slide", slides, byId((item) => item.title));
+}
+
+/** The slide button that lights up while the church is streaming. */
+export function isWatchLiveLabel(label?: string | null): boolean {
+  return label?.toLowerCase().trim() === "watch live";
 }
