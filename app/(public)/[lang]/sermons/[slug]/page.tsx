@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "@/components/i18n/LocaleLink";
 import { PageHero } from "@/components/public/PageHero";
-import { getI18n, getMessages } from "@/lib/i18n/server";
+import { getI18n, getLocale, getMessages } from "@/lib/i18n/server";
 import { SiteSections } from "@/components/site-pages/SiteSections";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
 import { str } from "@/components/site-pages/fields";
@@ -53,10 +53,11 @@ export async function generateMetadata({ params }: SermonPageProps): Promise<Met
       path: `/sermons/${slug}`,
       settings: seoSettings,
       noIndex: true,
+      locale: await getLocale(),
     });
   }
 
-  return createSermonMetadata(sermon, seoSettings);
+  return createSermonMetadata(sermon, seoSettings, await getLocale());
 }
 
 export default async function SermonDetailPage({ params }: SermonPageProps) {
