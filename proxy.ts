@@ -70,6 +70,9 @@ function nextWithAdminPath(request: NextRequest, nonce: string) {
   return response;
 }
 
+/** Marks a request the proxy rewrote from an English address to /en/... */
+export const LANGUAGE_REWRITE_HEADER = "x-stonehill-language-rewrite";
+
 /**
  * Public pages live under app/(public)/[lang]. English keeps unprefixed
  * addresses: /events is served from /en/events by a rewrite, and /en/events
@@ -77,8 +80,13 @@ function nextWithAdminPath(request: NextRequest, nonce: string) {
  * (lib/i18n/config.ts); before that it is an unknown English path (404).
  * A visitor who picked a language in the switcher (cookie) is sent from an
  * unprefixed address to that language. API routes and files are left alone.
+ * (Anyone can send the marker header; it only lets /en/... be served as is.)
  */
 export function routePublicLanguage(request: NextRequest): NextResponse {
+  // A request this proxy rewrote to /en/... can come back through it: when
+  // the server is bound to a specific host, Next performs the rewrite as an
+  // HTTP request to itself. Pass it through, or /en would redirect to / again.
+  if (request.headers.get(LANGUAGE_REWRITE_HEADER) === DEFAULT_LOCALE) return NextResponse.next();
   const { pathname } = request.nextUrl;
   if (/^\/(api|_next)(\/|$)/.test(pathname) || /\.[^/]+$/.test(pathname)) return NextResponse.next();
 
@@ -99,7 +107,9 @@ export function routePublicLanguage(request: NextRequest): NextResponse {
 
   const url = request.nextUrl.clone();
   url.pathname = pathname === "/" ? `/${DEFAULT_LOCALE}` : `/${DEFAULT_LOCALE}${pathname}`;
-  return NextResponse.rewrite(url);
+  const headers = new Headers(request.headers);
+  headers.set(LANGUAGE_REWRITE_HEADER, DEFAULT_LOCALE);
+  return NextResponse.rewrite(url, { request: { headers } });
 }
 
 // This proxy (Next 16 name for middleware) is a fast-path filter only. It

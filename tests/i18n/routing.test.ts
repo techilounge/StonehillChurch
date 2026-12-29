@@ -121,3 +121,16 @@ describe("with Spanish and Swahili published", () => {
     });
   });
 });
+
+describe("rewrite loop guard", () => {
+  it("marks the rewrite and passes a marked /en request through instead of redirecting it", async () => {
+    const { LANGUAGE_REWRITE_HEADER } = await import("@/proxy");
+    const first = run("/events");
+    expect(first.headers.get(`x-middleware-request-${LANGUAGE_REWRITE_HEADER}`)).toBe("en");
+    const again = proxy(
+      new NextRequest("https://church.example/en/events", { headers: { [LANGUAGE_REWRITE_HEADER]: "en" } }),
+    );
+    expect(redirect(again)).toBeNull();
+    expect(rewrite(again)).toBeNull();
+  });
+});
