@@ -3,6 +3,8 @@
  * in the church's time zone, whatever time zone the server runs in.
  */
 import { endOfChurchDay, formatChurch, toWallClock } from "@/lib/churchTime";
+import type { Locale } from "@/lib/i18n/config";
+import { messagesFor } from "@/lib/i18n/messages";
 
 export type EventTimeMode = "timed" | "allDay" | "tba";
 
@@ -39,36 +41,37 @@ const LONG_DATE: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", 
 const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 /** "Saturday, December 26, 2026", or a range when the event spans days. */
-export function formatEventDate(event: EventTimeFields): string {
+export function formatEventDate(event: EventTimeFields, locale?: Locale): string {
   const start = toEventDate(event.startDateTime);
   if (!start) return "";
   const end = toEventDate(event.endDateTime);
-  const startText = formatChurch(start, LONG_DATE);
+  const startText = formatChurch(start, LONG_DATE, locale);
   if (!end || end <= start || sameChurchDay(start, end)) return startText;
-  return `${startText} – ${formatChurch(end, LONG_DATE)}`;
+  return `${startText} – ${formatChurch(end, LONG_DATE, locale)}`;
 }
 
 /** "7:00 PM – 8:30 PM", "7:00 PM", "All day" or "Time to be announced". */
-export function formatEventTime(event: EventTimeFields): string {
+export function formatEventTime(event: EventTimeFields, locale?: Locale): string {
   const mode = eventTimeMode(event);
-  if (mode === "allDay") return "All day";
-  if (mode === "tba") return "Time to be announced";
+  if (mode === "allDay") return messagesFor(locale).events.allDay;
+  if (mode === "tba") return messagesFor(locale).events.tba;
   const start = toEventDate(event.startDateTime);
   if (!start) return "";
   const end = toEventDate(event.endDateTime);
-  const startText = formatChurch(start, TIME);
+  const startText = formatChurch(start, TIME, locale);
   if (!end || end <= start) return startText;
-  const endText = formatChurch(end, TIME);
+  const endText = formatChurch(end, TIME, locale);
   return endText === startText ? startText : `${startText} – ${endText}`;
 }
 
 /** Short month and day for date badges: { month: "DEC", day: "26" }. */
-export function eventDateBadge(event: EventTimeFields): { month: string; day: string } | null {
+export function eventDateBadge(event: EventTimeFields, locale?: Locale): { month: string; day: string } | null {
   const start = toEventDate(event.startDateTime);
   if (!start) return null;
   return {
-    month: formatChurch(start, { month: "short" }).toUpperCase(),
-    day: formatChurch(start, { day: "2-digit" }),
+    // Spanish short months end in a period ("dic.") on some systems.
+    month: formatChurch(start, { month: "short" }, locale).replace(/\.$/, "").toUpperCase(),
+    day: formatChurch(start, { day: "2-digit" }, locale),
   };
 }
 

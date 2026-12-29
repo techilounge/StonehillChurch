@@ -1,8 +1,10 @@
 import { AnnouncementBannerCarousel, type BannerItem } from "./AnnouncementBannerCarousel";
 import type { SiteSection } from "@/lib/sitePages/types";
+import { getMessages } from "@/lib/i18n/server";
 
 /** Live-banner wording comes from Pages → "Header and footer". */
 export async function TopAnnouncementBar({ chrome }: { chrome?: SiteSection } = {}) {
+  const t = await getMessages();
   const text = (key: string, fallback: string) => (typeof chrome?.fields[key] === "string" ? (chrome.fields[key] as string) : fallback);
   const [{ getAnnouncementBarItems }, { getYoutubeSettings }] = await Promise.all([
     import("@/lib/data/announcements"),
@@ -19,10 +21,10 @@ export async function TopAnnouncementBar({ chrome }: { chrome?: SiteSection } = 
   if (youtubeSettings.showLiveBanner) {
     items.push({
       id: "youtube-live",
-      title: text("liveBannerTitle", "Live now"),
-      message: text("liveBannerMessage", "Join the Stonehill worship service online."),
+      title: text("liveBannerTitle", t.live.barTitle),
+      message: text("liveBannerMessage", t.live.barMessage),
       priority: "urgent",
-      ctaLabel: text("liveBannerCta", "Watch live"),
+      ctaLabel: text("liveBannerCta", t.live.barCta),
       ctaHref: "/live",
       dismissible: false,
     });

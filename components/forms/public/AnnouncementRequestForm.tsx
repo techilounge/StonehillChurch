@@ -1,22 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
 import type { PublicFormText } from "./formText";
-import { getAppCheckHeaders } from "@/lib/firebaseClient";
+import { usePublicForm } from "./usePublicForm";
 
 export function AnnouncementRequestForm({ submitLabel, successMessage }: PublicFormText = {}) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const { t, status, message, submit } = usePublicForm({
+    successMessage: (t) => successMessage || t.forms.announcement.success,
+  });
 
   async function action(formData: FormData) {
-    setStatus("idle");
-    const payload = {
+    await submit({
       formType: "announcement_request",
       name: formData.get("name"),
       email: formData.get("email"),
@@ -27,32 +26,7 @@ export function AnnouncementRequestForm({ submitLabel, successMessage }: PublicF
       requestedEndDate: formData.get("requestedEndDate") || undefined,
       message: "Announcement request submitted.", // Default required by base schema
       website: formData.get("website") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await getAppCheckHeaders()) },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        let errorMsg = data.error?.message || "An error occurred.";
-        if (data.error?.fieldErrors) {
-          const firstField = Object.keys(data.error.fieldErrors)[0];
-          errorMsg = `${errorMsg} (${firstField}: ${data.error.fieldErrors[firstField][0]})`;
-        }
-        setMessage(errorMsg);
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-      setMessage(successMessage || "Your announcement request has been submitted for review.");
-    } catch (e) {
-      setStatus("error");
-      setMessage("A network error occurred. Please try again later.");
-    }
+    });
   }
 
   if (status === "success") {
@@ -75,73 +49,69 @@ export function AnnouncementRequestForm({ submitLabel, successMessage }: PublicF
       />
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Your Contact Info
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.announcement.contactInfo}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Full Name *" id="name">
-            <TextInput id="name" name="name" required placeholder="Jane Doe" />
+          <FormField label={t.forms.fullName} id="name">
+            <TextInput id="name" name="name" required placeholder={t.forms.namePlaceholder} />
           </FormField>
 
-          <FormField label="Email Address *" id="email">
+          <FormField label={t.forms.email} id="email">
             <TextInput
               id="email"
               name="email"
               type="email"
               required
-              placeholder="jane@example.com"
+              placeholder={t.forms.emailPlaceholder}
             />
           </FormField>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Phone Number" id="phone" description="Optional">
+          <FormField label={t.forms.phone} id="phone" description={t.forms.optional}>
             <TextInput
               id="phone"
               name="phone"
               type="tel"
-              placeholder="(555) 123-4567"
+              placeholder={t.forms.phonePlaceholder}
             />
           </FormField>
         </div>
       </div>
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Announcement Details
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.announcement.details}</h3>
         <FormField
-          label="Announcement Title *"
+          label={t.forms.announcement.title}
           id="announcementTitle"
-          description="A short, catchy title"
+          description={t.forms.announcement.titleHint}
         >
           <TextInput
             id="announcementTitle"
             name="announcementTitle"
             required
-            placeholder="VBS Registration Now Open"
+            placeholder={t.forms.announcement.titlePlaceholder}
           />
         </FormField>
 
         <FormField
-          label="Announcement Body *"
+          label={t.forms.announcement.body}
           id="announcementBody"
-          description="The full text of the announcement"
+          description={t.forms.announcement.bodyHint}
         >
           <TextArea
             id="announcementBody"
             name="announcementBody"
             required
             rows={5}
-            placeholder="Please provide all necessary details..."
+            placeholder={t.forms.announcement.bodyPlaceholder}
           />
         </FormField>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
-            label="Requested Start Date"
+            label={t.forms.announcement.startDate}
             id="requestedStartDate"
-            description="When should we start announcing this?"
+            description={t.forms.announcement.startDateHint}
           >
             <TextInput
               id="requestedStartDate"
@@ -151,9 +121,9 @@ export function AnnouncementRequestForm({ submitLabel, successMessage }: PublicF
           </FormField>
 
           <FormField
-            label="Requested End Date"
+            label={t.forms.announcement.endDate}
             id="requestedEndDate"
-            description="When should we stop announcing this?"
+            description={t.forms.announcement.endDateHint}
           >
             <TextInput
               id="requestedEndDate"
@@ -164,8 +134,8 @@ export function AnnouncementRequestForm({ submitLabel, successMessage }: PublicF
         </div>
       </div>
 
-      <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        {submitLabel || "Submit Announcement Request"}
+      <SubmitButton pendingText={t.forms.submitting} className="w-full md:w-auto">
+        {submitLabel || t.forms.announcement.submit}
       </SubmitButton>
     </form>
   );

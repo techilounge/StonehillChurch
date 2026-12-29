@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { getContactInfo, getServiceTimes } from "@/lib/siteInfo";
 import { str } from "@/components/site-pages/fields";
 import type { SiteSection } from "@/lib/sitePages/types";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 interface LocationMapSectionProps {
   settings?: Record<string, string | undefined>;
@@ -15,6 +17,8 @@ interface LocationMapSectionProps {
 
 export function LocationMapSection({ settings = {}, section }: LocationMapSectionProps) {
   const [mapLoaded, setMapLoaded] = useState(false);
+  const t = useMessages();
+  const withTime = (service: string, time: string) => fill(t.services.withTime, { service, time });
 
   const { address, phone, email, mapUrl } = getContactInfo(settings);
   const times = getServiceTimes(settings);
@@ -56,11 +60,11 @@ export function LocationMapSection({ settings = {}, section }: LocationMapSectio
                 <div>
                   <h3 className="font-bold text-lg">{str(section, "serviceTimesLabel")}</h3>
                   <div className="text-white/80 mt-1 space-y-1">
-                    {breakfastServiceTime && <p>Breakfast Service: {breakfastServiceTime}</p>}
-                    {sabbathSchoolTime && <p>Sabbath School: {sabbathSchoolTime}</p>}
+                    {breakfastServiceTime && <p>{withTime(t.services.breakfast_service, breakfastServiceTime)}</p>}
+                    {sabbathSchoolTime && <p>{withTime(t.services.sabbath_school, sabbathSchoolTime)}</p>}
                     {hasFirstTimes && hasSecondTimes && <div className="h-2" aria-hidden="true" />}
-                    {worshipServiceTime && <p>Divine Worship: {worshipServiceTime}</p>}
-                    {prayerMeetingTime && <p>Prayer Meeting: {prayerMeetingTime}</p>}
+                    {worshipServiceTime && <p>{withTime(t.services.divine_worship, worshipServiceTime)}</p>}
+                    {prayerMeetingTime && <p>{withTime(t.services.prayer_meeting, prayerMeetingTime)}</p>}
                   </div>
                 </div>
               </div>
@@ -113,7 +117,7 @@ export function LocationMapSection({ settings = {}, section }: LocationMapSectio
               </div>
             ) : (
               <iframe
-                title="Google Maps Location"
+                title={t.services.mapTitle}
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
                 width="100%"
                 height="100%"

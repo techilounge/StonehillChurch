@@ -12,6 +12,7 @@ All notable changes to the Stonehill Church website will be documented in this f
 
 ### Changed
 - Groundwork for Spanish and Swahili versions of the site: every public page can now be served in more than one language (/es/…, /sw/…) with a language switcher in the header and phone menu, the right page language for screen readers and search engines, and each language listed in the sitemap. English addresses are unchanged. Other languages stay hidden until their translations are ready.
+- Spanish and Swahili wording for everything built into the site (form labels and messages, buttons, screen-reader text, error pages, dates and times). Still hidden from visitors until the page content is translated too. English pages are unchanged.
 - The phone menu fills the screen again; it was cut off below the header, so most of its links could not be reached.
 - Menus: each top-level item has a "+ Submenu" button that adds a dropdown link under it, either to a page or to another website. A link to another website opens in a new tab or window by default (it can be switched off). Links that open in a new tab show a small icon and tell screen readers "opens in a new tab". Menu links must be a site path, a full http(s) address, mailto: or tel:; anything else (such as javascript:) is refused when saving. Nesting an item that has its own dropdown is no longer offered (it used to drop that dropdown), and dragging a dropdown link to the very top no longer deletes it.
 - A ministry's Leader Name is optional; when it is empty the ministry page leaves out the leader.

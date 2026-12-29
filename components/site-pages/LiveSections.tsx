@@ -7,7 +7,9 @@ import { YouTubeLiteEmbed } from "@/components/public/YouTubeLiteEmbed";
 import { LiveLabel } from "@/components/public/LiveLabel";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
-import { getServiceTime, SERVICE_TIME_LABELS, type ServiceTimeKey } from "@/lib/siteInfo";
+import { getServiceTime, type ServiceTimeKey } from "@/lib/siteInfo";
+import { getLocale, getMessages } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/format";
 import type { SiteSection } from "@/lib/sitePages/types";
 import { linkOf, str } from "./fields";
 
@@ -24,7 +26,8 @@ export type LiveStreamData = {
   showLiveBanner: boolean;
 };
 
-export function LiveMain({ section, data, settings }: { section: SiteSection; data: LiveStreamData; settings: Record<string, unknown> }) {
+export async function LiveMain({ section, data, settings }: { section: SiteSection; data: LiveStreamData; settings: Record<string, unknown> }) {
+  const t = await getMessages();
   const prayerButton = linkOf(section, "prayerButton");
   return (
     <section className="py-12 sm:py-16 lg:py-20">
@@ -44,7 +47,7 @@ export function LiveMain({ section, data, settings }: { section: SiteSection; da
                 title={data.liveVideoTitle}
                 thumbnailUrl={data.liveThumbnailUrl}
                 className="shadow-inner"
-                buttonLabel={`Play ${data.liveVideoTitle}`}
+                buttonLabel={fill(t.common.play, { title: data.liveVideoTitle })}
               />
             ) : (
               <div className="flex aspect-video flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 text-center">
@@ -84,7 +87,7 @@ export function LiveMain({ section, data, settings }: { section: SiteSection; da
           <div className="mt-5 space-y-4">
             {LIVE_SERVICE_KEYS.filter((key) => getServiceTime(settings, key)).map((key) => (
               <div key={key} className="rounded-md bg-slate-50 p-4">
-                <p className="font-medium text-slate-900">{SERVICE_TIME_LABELS[key]}</p>
+                <p className="font-medium text-slate-900">{t.services[key]}</p>
                 <p className="mt-1 flex items-center gap-2 text-sm text-slate-900/75">
                   <Clock className="h-4 w-4 text-stonehill-accent" aria-hidden="true" />
                   {getServiceTime(settings, key)}
@@ -111,7 +114,8 @@ export function LiveMain({ section, data, settings }: { section: SiteSection; da
 type Video = { id: string; title: string; thumbnailUrl?: string | null; url: string; date: string | null };
 type Sermon = { id: string } & Record<string, unknown>;
 
-export function LiveRecent({ section, videos, sermons }: { section: SiteSection; videos: Video[]; sermons: Sermon[] }) {
+export async function LiveRecent({ section, videos, sermons }: { section: SiteSection; videos: Video[]; sermons: Sermon[] }) {
+  const locale = await getLocale();
   const browse = linkOf(section, "browseButton");
   return (
     <section className="border-t border-slate-200 bg-white py-14 sm:py-16">
@@ -155,7 +159,7 @@ export function LiveRecent({ section, videos, sermons }: { section: SiteSection;
         ) : sermons.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {sermons.slice(0, 3).map((sermon) => (
-              <SermonCard key={sermon.id} sermon={sermon as never} />
+              <SermonCard key={sermon.id} sermon={sermon as never} locale={locale} />
             ))}
           </div>
         ) : (

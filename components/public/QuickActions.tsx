@@ -7,6 +7,8 @@ import { useLiveStatus } from "@/components/public/LiveStatusProvider";
 import { siteIcon } from "@/lib/sitePages/icons";
 import { itemsOf, str } from "@/components/site-pages/fields";
 import type { SiteSection } from "@/lib/sitePages/types";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 const DEFAULT_CARD_CLASS =
   "group relative flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center shadow-xs transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-stonehill-accent hover:bg-white hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2";
@@ -21,6 +23,7 @@ export interface QuickActionsProps {
 
 export function QuickActions({ section }: QuickActionsProps) {
   const { isLive } = useLiveStatus();
+  const t = useMessages();
   // The card linking to the livestream turns red while the church is live.
   const actions = itemsOf(section, "items").map((item) => ({
     title: item.title ?? "",
@@ -41,7 +44,7 @@ export function QuickActions({ section }: QuickActionsProps) {
                 href={action.href}
                 aria-label={
                   showLive
-                    ? `${action.title} — live stream currently active`
+                    ? fill(t.live.activeLabel, { label: action.title })
                     : undefined
                 }
                 className={showLive ? LIVE_CARD_CLASS : DEFAULT_CARD_CLASS}
@@ -72,7 +75,7 @@ export function QuickActions({ section }: QuickActionsProps) {
                       : "mt-1 hidden text-xs text-slate-900/70 sm:block"
                   }
                 >
-                  {showLive ? "Streaming now" : action.description}
+                  {showLive ? t.live.streamingNow : action.description}
                 </p>
               </Link>
             );
@@ -84,10 +87,11 @@ export function QuickActions({ section }: QuickActionsProps) {
 }
 
 function LiveBadge() {
+  const t = useMessages();
   return (
     <span
       role="status"
-      aria-label="Live stream currently active"
+      aria-label={t.live.activeStatus}
       className="absolute top-2 right-2 inline-flex items-center gap-1.5 rounded-full bg-red-900/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs ring-1 ring-white/30"
     >
       <span className="relative inline-flex h-2 w-2">
@@ -97,7 +101,7 @@ function LiveBadge() {
         />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
       </span>
-      Live
+      {t.live.badge}
     </span>
   );
 }

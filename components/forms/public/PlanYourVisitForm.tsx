@@ -1,22 +1,22 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
 import type { PublicFormText } from "./formText";
-import { getAppCheckHeaders } from "@/lib/firebaseClient";
+import { usePublicForm } from "./usePublicForm";
 
 export function PlanYourVisitForm({ submitLabel, successMessage }: PublicFormText = {}) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const { t, status, message, submit } = usePublicForm({
+    successMessage: (t) => successMessage || t.forms.visit.success,
+    fieldNames: (t) => ({ message: t.forms.visit.questions }),
+  });
 
   async function action(formData: FormData) {
-    setStatus("idle");
-    const payload = {
+    await submit({
       formType: "plan_your_visit",
       name: formData.get("name"),
       email: formData.get("email"),
@@ -26,32 +26,7 @@ export function PlanYourVisitForm({ submitLabel, successMessage }: PublicFormTex
       numberOfChildren: parseInt(formData.get("numberOfChildren") as string) || 0,
       message: formData.get("message") || undefined,
       website: formData.get("website") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await getAppCheckHeaders()) },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        let errorMsg = data.error?.message || "An error occurred.";
-        if (data.error?.fieldErrors) {
-          const firstField = Object.keys(data.error.fieldErrors)[0];
-          errorMsg = `${errorMsg} (${firstField}: ${data.error.fieldErrors[firstField][0]})`;
-        }
-        setMessage(errorMsg);
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-      setMessage(successMessage || "Thank you! We've received your visit plan and look forward to meeting you soon!");
-    } catch (e) {
-      setStatus("error");
-      setMessage("A network error occurred. Please try again later.");
-    }
+    });
   }
 
   if (status === "success") {
@@ -71,43 +46,43 @@ export function PlanYourVisitForm({ submitLabel, successMessage }: PublicFormTex
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField label="Full Name *" id="name">
-          <TextInput id="name" name="name" required placeholder="Jane Doe" />
+        <FormField label={t.forms.fullName} id="name">
+          <TextInput id="name" name="name" required placeholder={t.forms.namePlaceholder} />
         </FormField>
 
-        <FormField label="Email Address *" id="email">
+        <FormField label={t.forms.email} id="email">
           <TextInput
             id="email"
             name="email"
             type="email"
             required
-            placeholder="jane@example.com"
+            placeholder={t.forms.emailPlaceholder}
           />
         </FormField>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField label="Phone Number" id="phone" description="Optional">
+        <FormField label={t.forms.phone} id="phone" description={t.forms.optional}>
           <TextInput
             id="phone"
             name="phone"
             type="tel"
-            placeholder="(555) 123-4567"
+            placeholder={t.forms.phonePlaceholder}
           />
         </FormField>
 
-        <FormField label="When are you visiting? *" id="visitDate" description="e.g. This Saturday">
+        <FormField label={t.forms.visit.when} id="visitDate" description={t.forms.visit.whenHint}>
           <TextInput
             id="visitDate"
             name="visitDate"
             required
-            placeholder="Saturday, June 1st"
+            placeholder={t.forms.visit.whenPlaceholder}
           />
         </FormField>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField label="Number of Adults *" id="numberOfAdults">
+        <FormField label={t.forms.visit.adults} id="numberOfAdults">
           <TextInput
             id="numberOfAdults"
             name="numberOfAdults"
@@ -119,7 +94,7 @@ export function PlanYourVisitForm({ submitLabel, successMessage }: PublicFormTex
           />
         </FormField>
 
-        <FormField label="Number of Children" id="numberOfChildren">
+        <FormField label={t.forms.visit.children} id="numberOfChildren">
           <TextInput
             id="numberOfChildren"
             name="numberOfChildren"
@@ -131,17 +106,17 @@ export function PlanYourVisitForm({ submitLabel, successMessage }: PublicFormTex
         </FormField>
       </div>
 
-      <FormField label="Any questions or special needs?" id="message" description="Optional">
+      <FormField label={t.forms.visit.questions} id="message" description={t.forms.optional}>
         <TextArea
           id="message"
           name="message"
           rows={3}
-          placeholder="Let us know how we can make your visit better..."
+          placeholder={t.forms.visit.questionsPlaceholder}
         />
       </FormField>
 
-      <SubmitButton pendingText="Submitting..." className="w-full">
-        {submitLabel || "Plan My Visit"}
+      <SubmitButton pendingText={t.forms.submitting} className="w-full">
+        {submitLabel || t.forms.visit.submit}
       </SubmitButton>
     </form>
   );

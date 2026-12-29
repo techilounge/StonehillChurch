@@ -4,6 +4,7 @@ import React from "react";
 import { Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLiveStatus } from "@/components/public/LiveStatusProvider";
+import { useMessages } from "@/components/i18n/useMessages";
 
 interface LiveLabelProps {
   showLiveBanner?: boolean;
@@ -11,12 +12,13 @@ interface LiveLabelProps {
 
 export function LiveLabel({ showLiveBanner = false }: LiveLabelProps) {
   const { isLive } = useLiveStatus();
+  const t = useMessages();
   const isLiveActive = isLive || showLiveBanner;
 
   return (
     <span
       role={isLiveActive ? "status" : undefined}
-      aria-label={isLiveActive ? "Live stream currently active" : undefined}
+      aria-label={isLiveActive ? t.live.activeStatus : undefined}
       className={cn(
         "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] transition-all",
         isLiveActive
@@ -25,7 +27,7 @@ export function LiveLabel({ showLiveBanner = false }: LiveLabelProps) {
       )}
     >
       <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-      {isLiveActive ? "Live Stream" : "Online Worship"}
+      {isLiveActive ? t.live.liveStream : t.live.onlineWorship}
       {isLiveActive && (
         <span className="relative flex h-1.5 w-1.5 ml-0.5" aria-hidden="true">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>

@@ -6,6 +6,7 @@ import { ChurchEvent } from "@/types/content";
 import { Calendar, MapPin, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/shared/Card";
 import { eventDateBadge, formatEventDate, formatEventTime } from "@/lib/eventTime";
+import { getLocale } from "@/lib/i18n/server";
 import { resolveImageDisplay } from "@/lib/mediaHandling";
 
 interface EventCardProps {
@@ -31,12 +32,13 @@ function getSafeEventImageUrl(imageUrl: string | null | undefined) {
   }
 }
 
-export function EventCard({ event }: EventCardProps) {
+export async function EventCard({ event }: EventCardProps) {
+  const locale = await getLocale();
   const imageUrl = getSafeEventImageUrl(event.imageUrl);
   // Church time (Central), whatever time zone the server runs in.
-  const badge = eventDateBadge(event);
-  const formattedDate = formatEventDate(event);
-  const formattedTime = formatEventTime(event);
+  const badge = eventDateBadge(event, locale);
+  const formattedDate = formatEventDate(event, locale);
+  const formattedTime = formatEventTime(event, locale);
   // Original-ratio images (flyers) are fitted whole; cropped ratios fill the
   // box around the focal point, matching the editor's preview.
   const display = imageUrl ? resolveImageDisplay(event, imageUrl) : null;

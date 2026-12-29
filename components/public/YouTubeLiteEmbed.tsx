@@ -4,6 +4,8 @@ import { useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 type YouTubeLiteEmbedProps = {
   videoId: string;
@@ -20,6 +22,7 @@ export function YouTubeLiteEmbed({
   className,
   buttonLabel,
 }: YouTubeLiteEmbedProps) {
+  const t = useMessages();
   const [isPlaying, setIsPlaying] = useState(false);
   const fallbackThumbnail = getYouTubeThumbnailUrl(videoId);
   const primaryThumbnail = thumbnailUrl || fallbackThumbnail;
@@ -65,7 +68,7 @@ export function YouTubeLiteEmbed({
           <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent" />
           <button
             type="button"
-            aria-label={buttonLabel ?? `Play ${title}`}
+            aria-label={buttonLabel ?? fill(t.common.play, { title })}
             onClick={() => setIsPlaying(true)}
             className="group absolute inset-0 flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
           >

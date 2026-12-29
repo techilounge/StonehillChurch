@@ -9,6 +9,7 @@ import { str } from "@/components/site-pages/fields";
 import { getSitePage, sectionById } from "@/lib/data/sitePages";
 import { ContentImage } from "@/components/public/ContentImage";
 import { formatEventDate, formatEventTime } from "@/lib/eventTime";
+import { getI18n, getMessages } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getEventBySlug } from "@/lib/data/events";
 import { getSiteSettings } from "@/lib/data/siteSettings";
@@ -37,6 +38,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const t = await getMessages();
   const [event, siteSettings] = await Promise.all([
     getEventBySlug(slug),
     getSiteSettings(),
@@ -45,8 +47,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
   if (!event) {
     return createMetadata({
-      title: "Event Not Found",
-      description: "This event could not be found.",
+      title: t.notFound.event,
+      description: t.notFound.eventText,
       path: `/events/${slug}`,
       settings: seoSettings,
       noIndex: true,
@@ -73,8 +75,9 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
   // Church time (Central), whatever time zone the server runs in.
-  const formattedDate = formatEventDate(event);
-  const formattedTime = formatEventTime(event);
+  const { locale, t } = await getI18n();
+  const formattedDate = formatEventDate(event, locale);
+  const formattedTime = formatEventTime(event, locale);
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50">
@@ -83,8 +86,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
           eventJsonLd(event, seoSettings.siteUrl),
           breadcrumbJsonLd(
             [
-              { name: "Home", path: "/" },
-              { name: "Events", path: "/events" },
+              { name: t.common.home, path: "/" },
+              { name: t.breadcrumbs.events, path: "/events" },
               { name: event.title, path: `/events/${event.slug}` },
             ],
             seoSettings.siteUrl,

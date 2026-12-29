@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
@@ -9,15 +8,16 @@ import { SelectInput } from "@/components/forms/SelectInput";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
 import type { PublicFormText } from "./formText";
-import { getAppCheckHeaders } from "@/lib/firebaseClient";
+import { usePublicForm } from "./usePublicForm";
 
 export function MembershipTransferForm({ submitLabel, successMessage }: PublicFormText = {}) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const { t, status, message, submit } = usePublicForm({
+    successMessage: (t) => successMessage || t.forms.transfer.success,
+    fieldNames: (t) => ({ message: t.forms.transfer.additional.replace(/\s*\*$/, "") }),
+  });
 
   async function action(formData: FormData) {
-    setStatus("idle");
-    const payload = {
+    await submit({
       formType: "membership_transfer",
       name: formData.get("name"),
       email: formData.get("email"),
@@ -27,32 +27,7 @@ export function MembershipTransferForm({ submitLabel, successMessage }: PublicFo
       receivingChurch: formData.get("receivingChurch") || undefined,
       message: formData.get("message"),
       website: formData.get("website") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await getAppCheckHeaders()) },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        let errorMsg = data.error?.message || "An error occurred.";
-        if (data.error?.fieldErrors) {
-          const firstField = Object.keys(data.error.fieldErrors)[0];
-          errorMsg = `${errorMsg} (${firstField}: ${data.error.fieldErrors[firstField][0]})`;
-        }
-        setMessage(errorMsg);
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-      setMessage(successMessage || "Your membership transfer request has been submitted. The church clerk will contact you.");
-    } catch (e) {
-      setStatus("error");
-      setMessage("A network error occurred. Please try again later.");
-    }
+    });
   }
 
   if (status === "success") {
@@ -75,102 +50,94 @@ export function MembershipTransferForm({ submitLabel, successMessage }: PublicFo
       />
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Your Information
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.transfer.yourInfo}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Full Name *" id="name">
-            <TextInput id="name" name="name" required placeholder="Jane Doe" />
+          <FormField label={t.forms.fullName} id="name">
+            <TextInput id="name" name="name" required placeholder={t.forms.namePlaceholder} />
           </FormField>
 
-          <FormField label="Email Address *" id="email">
+          <FormField label={t.forms.email} id="email">
             <TextInput
               id="email"
               name="email"
               type="email"
               required
-              placeholder="jane@example.com"
+              placeholder={t.forms.emailPlaceholder}
             />
           </FormField>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Phone Number" id="phone" description="Optional">
+          <FormField label={t.forms.phone} id="phone" description={t.forms.optional}>
             <TextInput
               id="phone"
               name="phone"
               type="tel"
-              placeholder="(555) 123-4567"
+              placeholder={t.forms.phonePlaceholder}
             />
           </FormField>
         </div>
       </div>
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Transfer Details
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.transfer.details}</h3>
 
-        <FormField label="Type of Transfer *" id="transferDirection">
+        <FormField label={t.forms.transfer.type} id="transferDirection">
           <SelectInput
             id="transferDirection"
             name="transferDirection"
             required
             defaultValue="to_stonehill"
           >
-            <option value="to_stonehill">
-              Transferring TO Stonehill SDA Church
-            </option>
-            <option value="from_stonehill">
-              Transferring FROM Stonehill SDA Church
-            </option>
-            <option value="other">Other / Not Sure</option>
+            <option value="to_stonehill">{t.forms.transfer.toStonehill}</option>
+            <option value="from_stonehill">{t.forms.transfer.fromStonehill}</option>
+            <option value="other">{t.forms.transfer.other}</option>
           </SelectInput>
         </FormField>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
-            label="Current Church"
+            label={t.forms.transfer.currentChurch}
             id="currentChurch"
-            description="The church you are currently a member of"
+            description={t.forms.transfer.currentChurchHint}
           >
             <TextInput
               id="currentChurch"
               name="currentChurch"
-              placeholder="Name of church, City, State"
+              placeholder={t.forms.transfer.churchPlaceholder}
             />
           </FormField>
 
           <FormField
-            label="Receiving Church"
+            label={t.forms.transfer.receivingChurch}
             id="receivingChurch"
-            description="The church you are transferring to (if leaving Stonehill)"
+            description={t.forms.transfer.receivingChurchHint}
           >
             <TextInput
               id="receivingChurch"
               name="receivingChurch"
-              placeholder="Name of church, City, State"
+              placeholder={t.forms.transfer.churchPlaceholder}
             />
           </FormField>
         </div>
 
         <FormField
-          label="Additional Information *"
+          label={t.forms.transfer.additional}
           id="message"
-          description="Any other details the church clerk should know"
+          description={t.forms.transfer.additionalHint}
         >
           <TextArea
             id="message"
             name="message"
             required
             rows={4}
-            placeholder="Please process my transfer..."
+            placeholder={t.forms.transfer.additionalPlaceholder}
           />
         </FormField>
       </div>
 
-      <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        {submitLabel || "Submit Request"}
+      <SubmitButton pendingText={t.forms.submitting} className="w-full md:w-auto">
+        {submitLabel || t.forms.transfer.submit}
       </SubmitButton>
     </form>
   );

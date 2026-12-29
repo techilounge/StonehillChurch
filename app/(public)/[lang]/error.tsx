@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "@/components/i18n/LocaleLink";
+import { useMessages } from "@/components/i18n/useMessages";
 
 export default function PublicError({
   error,
@@ -10,6 +11,7 @@ export default function PublicError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useMessages();
   useEffect(() => {
     // Surface the error in server/client logs so a bad page is diagnosable
     // instead of failing as a bare 500.
@@ -19,30 +21,29 @@ export default function PublicError({
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center">
       <p className="text-sm font-semibold uppercase tracking-wider text-stonehill-accent">
-        Something went wrong
+        {t.errorPage.eyebrow}
       </p>
       <h1 className="mt-3 font-display text-3xl font-bold text-stonehill-primary">
-        This page couldn&apos;t be loaded
+        {t.errorPage.title}
       </h1>
       <p className="mt-3 max-w-md text-slate-600">
-        We hit an unexpected problem while loading this page. Please try again in a
-        moment.
+        {t.errorPage.text}
       </p>
       {error.digest && (
-        <p className="mt-2 text-xs text-slate-400">Reference: {error.digest}</p>
+        <p className="mt-2 text-xs text-slate-400">{t.errorPage.reference} {error.digest}</p>
       )}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           onClick={reset}
           className="rounded-full bg-stonehill-primary px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-stonehill-primary/90"
         >
-          Try again
+          {t.errorPage.retry}
         </button>
         <Link
           href="/"
           className="rounded-full border border-slate-300 px-6 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
         >
-          Back to home
+          {t.common.backToHome}
         </Link>
       </div>
     </div>

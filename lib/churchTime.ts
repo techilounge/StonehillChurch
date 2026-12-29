@@ -5,6 +5,8 @@
  * CHURCH_TIME_ZONE. Uses Intl only (no date library).
  */
 import { CHURCH_TIME_ZONE } from "@/lib/utils";
+import type { Locale } from "@/lib/i18n/config";
+import { intlLocale, withClock } from "@/lib/i18n/format";
 
 export { CHURCH_TIME_ZONE };
 
@@ -113,7 +115,7 @@ export function endOfChurchDay(date: Date): Date {
   return new Date(nextMidnight.getTime() - 1);
 }
 
-/** Formats an instant in church time ("en-US"). */
-export function formatChurch(date: Date, options: Intl.DateTimeFormatOptions): string {
-  return date.toLocaleString("en-US", { ...options, timeZone: CHURCH_TIME_ZONE });
+/** Formats an instant in church time, in the given site language (English by default). */
+export function formatChurch(date: Date, options: Intl.DateTimeFormatOptions, locale?: Locale): string {
+  return date.toLocaleString(intlLocale(locale), { ...withClock(options), timeZone: CHURCH_TIME_ZONE });
 }

@@ -6,6 +6,9 @@ import { PlayCircle } from "lucide-react";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { cn } from "@/lib/utils";
 import { SermonCard } from "./SermonCard";
+import { useMessages } from "@/components/i18n/useMessages";
+import { useCurrentLocale } from "@/components/i18n/LocaleLink";
+import { fill } from "@/lib/i18n/format";
 import type { Serialized } from "@/lib/data/homepage";
 import type { Sermon } from "@/types/content";
 import { useLiveStatus } from "@/components/public/LiveStatusProvider";
@@ -20,6 +23,8 @@ interface LatestSermonSectionProps {
 export function LatestSermonSection({ sermon, section }: LatestSermonSectionProps) {
   // Must run before any early return so the hook order is stable.
   const { isLive } = useLiveStatus();
+  const t = useMessages();
+  const locale = useCurrentLocale();
   const browse = linkOf(section, "browseButton");
   const liveLabel = str(section, "liveButtonLabel");
 
@@ -53,7 +58,7 @@ export function LatestSermonSection({ sermon, section }: LatestSermonSectionProp
             <div className="flex flex-col sm:flex-row gap-4 mb-10 lg:mb-0">
               <Link 
                 href="/live" 
-                aria-label={isLive ? `${liveLabel} — Live stream currently active` : undefined}
+                aria-label={isLive ? fill(t.live.activeLabel, { label: liveLabel }) : undefined}
                 className={cn(
                   buttonVariants({ variant: isLive ? "destructive" : "default", size: "lg" }),
                   isLive 
@@ -67,7 +72,7 @@ export function LatestSermonSection({ sermon, section }: LatestSermonSectionProp
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span>
                     </span>
-                    Live
+                    {t.live.badge}
                   </span>
                 ) : (
                   <PlayCircle className="w-5 h-5 mr-2" />
@@ -86,7 +91,7 @@ export function LatestSermonSection({ sermon, section }: LatestSermonSectionProp
           </div>
           
           <div className="relative">
-            <SermonCard sermon={sermon} />
+            <SermonCard sermon={sermon} locale={locale} />
           </div>
         </div>
       </div>

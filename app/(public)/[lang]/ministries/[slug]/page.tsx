@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "@/components/i18n/LocaleLink";
 import { PageHero } from "@/components/public/PageHero";
+import { getI18n, getMessages } from "@/lib/i18n/server";
 import { SiteSections } from "@/components/site-pages/SiteSections";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
 import { str } from "@/components/site-pages/fields";
@@ -36,6 +37,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: MinistryPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const t = await getMessages();
   const [ministry, siteSettings] = await Promise.all([
     getMinistryBySlug(slug),
     getSiteSettings(),
@@ -44,8 +46,8 @@ export async function generateMetadata({ params }: MinistryPageProps): Promise<M
 
   if (!ministry) {
     return createMetadata({
-      title: "Ministry Not Found",
-      description: "This ministry could not be found.",
+      title: t.notFound.ministry,
+      description: t.notFound.ministryText,
       path: `/ministries/${slug}`,
       settings: seoSettings,
       noIndex: true,
@@ -57,6 +59,7 @@ export async function generateMetadata({ params }: MinistryPageProps): Promise<M
 
 export default async function MinistryDetailPage({ params }: MinistryPageProps) {
   const { slug } = await params;
+  const { t } = await getI18n();
   const [ministry, siteSettings, spacingTokens, mediaSettings] = await Promise.all([
     getMinistryBySlug(slug),
     getSiteSettings(),
@@ -79,8 +82,8 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
       <JsonLd
         data={breadcrumbJsonLd(
           [
-            { name: "Home", path: "/" },
-            { name: "Ministries", path: "/ministries" },
+            { name: t.common.home, path: "/" },
+            { name: t.breadcrumbs.ministries, path: "/ministries" },
             { name: ministry.name, path: `/ministries/${ministry.slug}` },
           ],
           seoSettings.siteUrl,

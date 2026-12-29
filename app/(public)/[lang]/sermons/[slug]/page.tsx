@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "@/components/i18n/LocaleLink";
 import { PageHero } from "@/components/public/PageHero";
+import { getI18n, getMessages } from "@/lib/i18n/server";
 import { SiteSections } from "@/components/site-pages/SiteSections";
 import { PreviewBanner } from "@/components/site-pages/PreviewBanner";
 import { str } from "@/components/site-pages/fields";
@@ -12,6 +13,7 @@ import { YouTubeLiteEmbed } from "@/components/public/YouTubeLiteEmbed";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteSettings } from "@/lib/data/siteSettings";
 import { getSermonBySlug } from "@/lib/data/sermons";
+import { intlLocale } from "@/lib/i18n/format";
 import {
   breadcrumbJsonLd,
   createMetadata,
@@ -37,6 +39,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: SermonPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const t = await getMessages();
   const [sermon, siteSettings] = await Promise.all([
     getSermonBySlug(slug),
     getSiteSettings(),
@@ -45,8 +48,8 @@ export async function generateMetadata({ params }: SermonPageProps): Promise<Met
 
   if (!sermon) {
     return createMetadata({
-      title: "Sermon Not Found",
-      description: "This sermon could not be found.",
+      title: t.notFound.sermon,
+      description: t.notFound.sermonText,
       path: `/sermons/${slug}`,
       settings: seoSettings,
       noIndex: true,
@@ -58,6 +61,7 @@ export async function generateMetadata({ params }: SermonPageProps): Promise<Met
 
 export default async function SermonDetailPage({ params }: SermonPageProps) {
   const { slug } = await params;
+  const { locale, t } = await getI18n();
   const [sermon, siteSettings] = await Promise.all([
     getSermonBySlug(slug),
     getSiteSettings(),
@@ -73,7 +77,7 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
 
   const seoSettings = siteSettingsToSeoSettings(siteSettings);
   const formattedDate = sermon.sermonDate
-    ? new Date(sermon.sermonDate).toLocaleDateString("en-US", {
+    ? new Date(sermon.sermonDate).toLocaleDateString(intlLocale(locale), {
         month: "long",
         day: "numeric",
         year: "numeric",
@@ -87,8 +91,8 @@ export default async function SermonDetailPage({ params }: SermonPageProps) {
           videoObjectJsonLd(sermon, seoSettings.siteUrl),
           breadcrumbJsonLd(
             [
-              { name: "Home", path: "/" },
-              { name: "Sermons", path: "/sermons" },
+              { name: t.common.home, path: "/" },
+              { name: t.breadcrumbs.sermons, path: "/sermons" },
               { name: sermon.title, path: `/sermons/${sermon.slug}` },
             ],
             seoSettings.siteUrl,

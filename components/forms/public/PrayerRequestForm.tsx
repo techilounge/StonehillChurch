@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
@@ -9,16 +8,17 @@ import { RadioField } from "@/components/forms/RadioField";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
 import type { PublicFormText } from "./formText";
-import { getAppCheckHeaders } from "@/lib/firebaseClient";
+import { usePublicForm } from "./usePublicForm";
 
 export function PrayerRequestForm({ submitLabel, successMessage }: PublicFormText = {}) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const { t, status, message, submit } = usePublicForm({
+    successMessage: (t) => successMessage || t.forms.prayer.success,
+    fieldNames: (t) => ({ message: t.forms.prayer.request.replace(/\s*\*$/, "") }),
+  });
 
   async function action(formData: FormData) {
-    setStatus("idle");
     const privacy = formData.get("privacy");
-    const payload = {
+    await submit({
       formType: "prayer_request",
       name: formData.get("name"),
       email: formData.get("email"),
@@ -28,32 +28,7 @@ export function PrayerRequestForm({ submitLabel, successMessage }: PublicFormTex
       shareWithPrayerTeam: privacy === "share",
       confidential: privacy === "confidential",
       website: formData.get("website") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await getAppCheckHeaders()) },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        let errorMsg = data.error?.message || "An error occurred.";
-        if (data.error?.fieldErrors) {
-          const firstField = Object.keys(data.error.fieldErrors)[0];
-          errorMsg = `${errorMsg} (${firstField}: ${data.error.fieldErrors[firstField][0]})`;
-        }
-        setMessage(errorMsg);
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-      setMessage(successMessage || "Your prayer request has been submitted. We will keep you in our prayers.");
-    } catch (e) {
-      setStatus("error");
-      setMessage("A network error occurred. Please try again later.");
-    }
+    });
   }
 
   if (status === "success") {
@@ -76,72 +51,72 @@ export function PrayerRequestForm({ submitLabel, successMessage }: PublicFormTex
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField label="Full Name *" id="name">
-          <TextInput id="name" name="name" required placeholder="Jane Doe" />
+        <FormField label={t.forms.fullName} id="name">
+          <TextInput id="name" name="name" required placeholder={t.forms.namePlaceholder} />
         </FormField>
 
-        <FormField label="Email Address *" id="email">
+        <FormField label={t.forms.email} id="email">
           <TextInput
             id="email"
             name="email"
             type="email"
             required
-            placeholder="jane@example.com"
+            placeholder={t.forms.emailPlaceholder}
           />
         </FormField>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField label="Phone Number" id="phone" description="Optional">
+        <FormField label={t.forms.phone} id="phone" description={t.forms.optional}>
           <TextInput
             id="phone"
             name="phone"
             type="tel"
-            placeholder="(555) 123-4567"
+            placeholder={t.forms.phonePlaceholder}
           />
         </FormField>
 
-        <FormField label="Subject" id="subject" description="Optional">
+        <FormField label={t.forms.subject} id="subject" description={t.forms.optional}>
           <TextInput
             id="subject"
             name="subject"
-            placeholder="General prayer, health, etc."
+            placeholder={t.forms.prayer.subjectPlaceholder}
           />
         </FormField>
       </div>
 
-      <FormField label="Prayer Request *" id="message">
+      <FormField label={t.forms.prayer.request} id="message">
         <TextArea
           id="message"
           name="message"
           required
           rows={5}
-          placeholder="How can we pray for you?"
+          placeholder={t.forms.prayer.requestPlaceholder}
         />
       </FormField>
 
-      <FormField label="Privacy Settings" id="privacy">
+      <FormField label={t.forms.prayer.privacy} id="privacy">
         <div className="space-y-4 mt-2">
           <RadioField
             id="privacy-share"
             name="privacy"
             value="share"
-            label="Share with Prayer Team"
-            description="Allow our dedicated prayer team to see and pray for this request."
+            label={t.forms.prayer.share}
+            description={t.forms.prayer.shareText}
             defaultChecked
           />
           <RadioField
             id="privacy-confidential"
             name="privacy"
             value="confidential"
-            label="Keep Confidential"
-            description="Only the pastoral staff will see this request."
+            label={t.forms.prayer.confidential}
+            description={t.forms.prayer.confidentialText}
           />
         </div>
       </FormField>
 
-      <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        {submitLabel || "Submit Prayer Request"}
+      <SubmitButton pendingText={t.forms.submitting} className="w-full md:w-auto">
+        {submitLabel || t.forms.prayer.submit}
       </SubmitButton>
     </form>
   );

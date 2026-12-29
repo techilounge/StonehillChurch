@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
@@ -9,15 +8,15 @@ import { SelectInput } from "@/components/forms/SelectInput";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { FormStatusAlert } from "./FormStatusAlert";
 import type { PublicFormText } from "./formText";
-import { getAppCheckHeaders } from "@/lib/firebaseClient";
+import { usePublicForm } from "./usePublicForm";
 
 export function MaintenanceRequestForm({ submitLabel, successMessage }: PublicFormText = {}) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const { t, status, message, submit } = usePublicForm({
+    successMessage: (t) => successMessage || t.forms.maintenance.success,
+  });
 
   async function action(formData: FormData) {
-    setStatus("idle");
-    const payload = {
+    await submit({
       formType: "maintenance_request",
       name: formData.get("name"),
       email: formData.get("email"),
@@ -27,32 +26,7 @@ export function MaintenanceRequestForm({ submitLabel, successMessage }: PublicFo
       urgency: formData.get("urgency") || "normal",
       message: "Maintenance request submitted.", // Default required by base schema
       website: formData.get("website") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await getAppCheckHeaders()) },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        let errorMsg = data.error?.message || "An error occurred.";
-        if (data.error?.fieldErrors) {
-          const firstField = Object.keys(data.error.fieldErrors)[0];
-          errorMsg = `${errorMsg} (${firstField}: ${data.error.fieldErrors[firstField][0]})`;
-        }
-        setMessage(errorMsg);
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-      setMessage(successMessage || "Your maintenance request has been submitted to the facilities team.");
-    } catch (e) {
-      setStatus("error");
-      setMessage("A network error occurred. Please try again later.");
-    }
+    });
   }
 
   if (status === "success") {
@@ -75,90 +49,84 @@ export function MaintenanceRequestForm({ submitLabel, successMessage }: PublicFo
       />
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Reporter Info
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.maintenance.reporter}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Full Name *" id="name">
-            <TextInput id="name" name="name" required placeholder="Jane Doe" />
+          <FormField label={t.forms.fullName} id="name">
+            <TextInput id="name" name="name" required placeholder={t.forms.namePlaceholder} />
           </FormField>
 
-          <FormField label="Email Address *" id="email">
+          <FormField label={t.forms.email} id="email">
             <TextInput
               id="email"
               name="email"
               type="email"
               required
-              placeholder="jane@example.com"
+              placeholder={t.forms.emailPlaceholder}
             />
           </FormField>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField label="Phone Number" id="phone" description="Optional">
+          <FormField label={t.forms.phone} id="phone" description={t.forms.optional}>
             <TextInput
               id="phone"
               name="phone"
               type="tel"
-              placeholder="(555) 123-4567"
+              placeholder={t.forms.phonePlaceholder}
             />
           </FormField>
         </div>
       </div>
 
       <div className="space-y-6">
-        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">
-          Issue Details
-        </h3>
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 border-b border-slate-200 pb-2">{t.forms.maintenance.issue}</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
-            label="Location *"
+            label={t.forms.maintenance.location}
             id="location"
-            description="Where is the issue?"
+            description={t.forms.maintenance.locationHint}
           >
             <TextInput
               id="location"
               name="location"
               required
-              placeholder="e.g. Fellowship Hall Women's Restroom"
+              placeholder={t.forms.maintenance.locationPlaceholder}
             />
           </FormField>
 
-          <FormField label="Urgency *" id="urgency">
+          <FormField label={t.forms.maintenance.urgency} id="urgency">
             <SelectInput
               id="urgency"
               name="urgency"
               required
               defaultValue="normal"
             >
-              <option value="low">Low - When possible</option>
-              <option value="normal">Normal - Standard maintenance</option>
-              <option value="high">High - Needs attention soon</option>
-              <option value="urgent">
-                Urgent - Safety hazard / Active leak
-              </option>
+              <option value="low">{t.forms.maintenance.urgencyLow}</option>
+              <option value="normal">{t.forms.maintenance.urgencyNormal}</option>
+              <option value="high">{t.forms.maintenance.urgencyHigh}</option>
+              <option value="urgent">{t.forms.maintenance.urgencyUrgent}</option>
             </SelectInput>
           </FormField>
         </div>
 
         <FormField
-          label="Issue Description *"
+          label={t.forms.maintenance.description}
           id="issue"
-          description="Describe the problem in detail"
+          description={t.forms.maintenance.descriptionHint}
         >
           <TextArea
             id="issue"
             name="issue"
             required
             rows={4}
-            placeholder="The sink is leaking..."
+            placeholder={t.forms.maintenance.descriptionPlaceholder}
           />
         </FormField>
       </div>
 
-      <SubmitButton pendingText="Submitting..." className="w-full md:w-auto">
-        {submitLabel || "Submit Request"}
+      <SubmitButton pendingText={t.forms.submitting} className="w-full md:w-auto">
+        {submitLabel || t.forms.maintenance.submit}
       </SubmitButton>
     </form>
   );

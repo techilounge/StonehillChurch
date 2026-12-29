@@ -7,6 +7,8 @@ import { Leader } from "@/types/content";
 import { User, Mail, X } from "lucide-react";
 import { Card, CardContent } from "@/components/shared/Card";
 import { Dialog, Transition } from "@headlessui/react";
+import { useMessages } from "@/components/i18n/useMessages";
+import { fill } from "@/lib/i18n/format";
 
 interface LeaderCardProps {
   leader: Serialized<Leader>;
@@ -14,6 +16,7 @@ interface LeaderCardProps {
 
 export function LeaderCard({ leader }: LeaderCardProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const t = useMessages();
 
   return (
     <>
@@ -23,7 +26,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
           type="button"
           onClick={() => setIsOpen(true)}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer rounded-2xl focus:outline-hidden z-0"
-          aria-label={`View details for ${leader.name}`}
+          aria-label={fill(t.leaders.viewDetails, { name: leader.name })}
         />
         
         <CardContent className="flex flex-col items-center text-center p-6 h-full">
@@ -62,7 +65,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
               className="relative z-10 mt-auto inline-flex items-center justify-center w-full gap-2 px-4 py-2 bg-slate-50 hover:bg-stonehill-accent/20 text-slate-900 rounded-lg transition-colors text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2"
             >
               <Mail className="w-4 h-4" />
-              Contact
+              {t.leaders.contact}
             </a>
           )}
         </CardContent>
@@ -100,7 +103,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
                     type="button"
                     onClick={() => setIsOpen(false)}
                     className="absolute right-4 top-4 rounded-md text-slate-400 hover:text-slate-600 focus:outline-hidden focus:ring-2 focus:ring-stonehill-accent focus:ring-offset-2 transition-colors p-1"
-                    aria-label="Close modal"
+                    aria-label={t.leaders.close}
                   >
                     <X className="h-6 w-6" />
                   </button>
@@ -130,7 +133,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
                           className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-50 hover:bg-stonehill-accent/20 text-slate-900 rounded-lg transition-colors text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-stonehill-accent focus-visible:ring-offset-2 w-full max-w-[200px]"
                         >
                           <Mail className="w-4 h-4" />
-                          Email Leader
+                          {t.leaders.email}
                         </a>
                       )}
                     </div>
@@ -151,7 +154,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
                         {leader.bio ? (
                           <p className="whitespace-pre-wrap text-slate-950/80 font-sans">{leader.bio}</p>
                         ) : (
-                          <p className="italic text-slate-400">No biography available.</p>
+                          <p className="italic text-slate-400">{t.leaders.noBio}</p>
                         )}
                       </div>
                     </div>
