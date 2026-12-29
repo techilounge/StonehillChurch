@@ -85,6 +85,10 @@ export const sw: Messages = {
     close: "Funga dirisha",
     opened: "Dirisha la {title} limefunguliwa.",
   },
+  translation: {
+    note: "Ukurasa huu umetafsiriwa kiotomatiki na unaweza kuwa na makosa.",
+    viewEnglish: "Tazama kwa Kiingereza",
+  },
   preview: {
     message: "Onyesho la awali: unaona mabadiliko ambayo hayajachapishwa. Wageni bado wanaona ukurasa uliochapishwa.",
     exit: "Ondoka kwenye onyesho la awali",

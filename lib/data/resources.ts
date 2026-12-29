@@ -4,8 +4,9 @@ import { collections } from "@/lib/constants/collections";
 import type { Resource } from "@/types/content";
 import { PUBLISHED } from "@/types/shared";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeList } from "@/lib/translation/localize";
 
-export async function getResources(): Promise<Serialized<Resource>[]> {
+async function getResourcesEnglish(): Promise<Serialized<Resource>[]> {
   try {
     const db = getAdminFirestore();
     const resourcesRef = db.collection(collections.resources);
@@ -28,7 +29,7 @@ export async function getResources(): Promise<Serialized<Resource>[]> {
   }
 }
 
-export async function getBulletins(): Promise<Serialized<Resource>[]> {
+async function getBulletinsEnglish(): Promise<Serialized<Resource>[]> {
   try {
     const db = getAdminFirestore();
     const resourcesRef = db.collection(collections.resources);
@@ -50,4 +51,13 @@ export async function getBulletins(): Promise<Serialized<Resource>[]> {
     logDataFallback("getBulletins", error);
     return [];
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getResources(...args: Parameters<typeof getResourcesEnglish>) {
+  return localizeList("resource", await getResourcesEnglish(...args), byId((item) => item.title));
+}
+
+export async function getBulletins(...args: Parameters<typeof getBulletinsEnglish>) {
+  return localizeList("resource", await getBulletinsEnglish(...args), byId((item) => item.title));
 }

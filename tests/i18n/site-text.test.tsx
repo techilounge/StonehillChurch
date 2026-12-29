@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ lang: pageLang }),
   useRouter: () => ({ push: () => {} }),
   useSearchParams: () => new URLSearchParams(),
+  unstable_rethrow: () => {},
 }));
 
 let rootLang: string | undefined;

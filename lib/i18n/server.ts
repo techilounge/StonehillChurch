@@ -1,5 +1,6 @@
 import "server-only";
 import { lang } from "next/root-params";
+import { unstable_rethrow } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "./config";
 import { messagesFor, type Messages } from "./messages";
 
@@ -11,7 +12,9 @@ export async function getLocale(): Promise<Locale> {
   try {
     const value = await lang();
     return isLocale(value) ? value : DEFAULT_LOCALE;
-  } catch {
+  } catch (error) {
+    // Let Next's own signals (dynamic rendering, not-found, redirects) through.
+    unstable_rethrow(error);
     return DEFAULT_LOCALE;
   }
 }

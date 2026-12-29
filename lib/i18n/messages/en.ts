@@ -93,6 +93,11 @@ export const en = {
     close: "Close popup",
     opened: "{title} dialog opened.",
   },
+  /** Shown on pages in other languages, whose content is machine translated. */
+  translation: {
+    note: "This page was translated automatically and may contain mistakes.",
+    viewEnglish: "View in English",
+  },
   preview: {
     message: "Preview: you are seeing unpublished changes. Visitors still see the published page.",
     exit: "Exit preview",

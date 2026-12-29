@@ -10,6 +10,7 @@ import type { SiteHero, SitePageBody, SiteSection } from "@/lib/sitePages/types"
 import { readPreviewDraft } from "./pageDrafts";
 import type { PageBuilderDocument } from "@/types/pageBuilder";
 import { logDataFallback, withReadTimeout } from "./utils";
+import { localizeItem } from "@/lib/translation/localize";
 
 export type LoadedSitePage = {
   def: SitePageDef;
@@ -176,8 +177,27 @@ async function loadSitePage(key: string): Promise<LoadedSitePage> {
   }
 }
 
+/**
+ * A built-in page's content in the page's language. Previews show the
+ * English draft: only published wording is sent for translation.
+ */
+async function loadLocalizedSitePage(key: string): Promise<LoadedSitePage> {
+  const page = await loadSitePage(key);
+  if (page.isPreview) return page;
+  const localized = await localizeItem("sitePage", page, {
+    id: (p) => p.def.key,
+    label: (p) => p.def.title,
+    source: (p) => ({ ...p.body, content: p.content, builderData: p.builderData }),
+    replace: (p, source) => {
+      const { content, builderData, ...body } = source as SitePageBody & { content: string; builderData: PageBuilderDocument | null };
+      return { ...p, body, content, builderData };
+    },
+  });
+  return localized ?? page;
+}
+
 /** A built-in page's content, deduplicated per request (layout, page and metadata share it). */
-export const getSitePage = cache(loadSitePage);
+export const getSitePage = cache(loadLocalizedSitePage);
 
 /** The section with this id, or the default one if the record lost it. */
 export function sectionById(page: LoadedSitePage, id: string): SiteSection {

@@ -12,6 +12,7 @@ import {
   getCachedLiveYoutubeBroadcast,
 } from "./youtubeVideos";
 import type { YouTubeVideo } from "@/lib/youtube";
+import { byId, localizeItem, localizeList } from "@/lib/translation/localize";
 
 function youtubeVideoToSermon(video: YouTubeVideo, isLive?: boolean): Serialized<Sermon> {
   const dateStr = video.publishedAt || new Date().toISOString();
@@ -40,7 +41,7 @@ function youtubeVideoToSermon(video: YouTubeVideo, isLive?: boolean): Serialized
   };
 }
 
-export async function getSermons(): Promise<Serialized<Sermon>[]> {
+async function getSermonsEnglish(): Promise<Serialized<Sermon>[]> {
   try {
     const youtubeSettings = await getYoutubeSettings();
     if (youtubeSettings.autoFetchLatestSermons) {
@@ -84,7 +85,7 @@ export async function getSermons(): Promise<Serialized<Sermon>[]> {
   }
 }
 
-export async function getSermonBySlug(slug: string): Promise<Serialized<Sermon> | null> {
+async function getSermonBySlugEnglish(slug: string): Promise<Serialized<Sermon> | null> {
   try {
     const youtubeSettings = await getYoutubeSettings();
     if (youtubeSettings.autoFetchLatestSermons) {
@@ -118,7 +119,7 @@ export async function getSermonBySlug(slug: string): Promise<Serialized<Sermon> 
   }
 }
 
-export async function getLatestSermon(): Promise<Serialized<Sermon> | null> {
+async function getLatestSermonEnglish(): Promise<Serialized<Sermon> | null> {
   try {
     const youtubeSettings = await getYoutubeSettings();
     if (youtubeSettings.autoFetchLatestSermons) {
@@ -151,4 +152,17 @@ export async function getLatestSermon(): Promise<Serialized<Sermon> | null> {
     logDataFallback("getLatestSermon", error);
     return null;
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getSermons(...args: Parameters<typeof getSermonsEnglish>) {
+  return localizeList("sermon", await getSermonsEnglish(...args), byId((item) => item.title));
+}
+
+export async function getSermonBySlug(...args: Parameters<typeof getSermonBySlugEnglish>) {
+  return localizeItem("sermon", await getSermonBySlugEnglish(...args), byId((item) => item.title));
+}
+
+export async function getLatestSermon(...args: Parameters<typeof getLatestSermonEnglish>) {
+  return localizeItem("sermon", await getLatestSermonEnglish(...args), byId((item) => item.title));
 }

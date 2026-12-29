@@ -39,6 +39,9 @@ export type HomepageSlide = AuditFields & {
   primaryCtaHref: string;
   secondaryCtaLabel: string | null;
   secondaryCtaHref: string | null;
+  /** Set when loading: the button is the "Watch live" button (worked out from the English label, before translation). */
+  primaryCtaLive?: boolean;
+  secondaryCtaLive?: boolean;
   overlayOpacity: number;
   sortOrder: number;
   active: boolean;

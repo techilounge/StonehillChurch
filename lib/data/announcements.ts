@@ -14,6 +14,7 @@ import {
 import { endActionOf } from "@/lib/endActionRules";
 
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeItem, localizeList } from "@/lib/translation/localize";
 
 export type PublicAnnouncement = Serialized<NormalizedAnnouncement>;
 
@@ -41,7 +42,7 @@ async function loadActiveAnnouncements(now = new Date()): Promise<NormalizedAnno
 }
 
 /** Active announcements for the site-wide rotating announcement bar. */
-export async function getAnnouncementBarItems(): Promise<PublicAnnouncement[]> {
+async function getAnnouncementBarItemsEnglish(): Promise<PublicAnnouncement[]> {
   try {
     return (await loadActiveAnnouncements())
       .filter((a) => a.publishToWebsite && a.showInAnnouncementBar)
@@ -54,7 +55,7 @@ export async function getAnnouncementBarItems(): Promise<PublicAnnouncement[]> {
 }
 
 /** Active announcements an editor chose to feature on the homepage. */
-export async function getHomepageAnnouncements(limit = 3): Promise<PublicAnnouncement[]> {
+async function getHomepageAnnouncementsEnglish(limit = 3): Promise<PublicAnnouncement[]> {
   try {
     const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 12);
     return (await loadActiveAnnouncements())
@@ -69,7 +70,7 @@ export async function getHomepageAnnouncements(limit = 3): Promise<PublicAnnounc
 }
 
 /** Every active announcement published to the website, for /announcements. */
-export async function getPublicAnnouncements(): Promise<PublicAnnouncement[]> {
+async function getPublicAnnouncementsEnglish(): Promise<PublicAnnouncement[]> {
   try {
     return (await loadActiveAnnouncements())
       .filter((a) => a.publishToWebsite)
@@ -134,12 +135,26 @@ export async function getAnnouncementBySlug(slug: string): Promise<AnnouncementD
     // even before the scheduled job has changed its status.
     if (hasEnded && endActionOf(announcement)) return null;
 
+    const shown = await localizeItem("announcement", serializeData(announcement), byId((item) => item.title));
     return {
-      announcement: serializeData(announcement),
+      announcement: shown ?? serializeData(announcement),
       hasEnded,
     };
   } catch (error) {
     logDataFallback("getAnnouncementBySlug", error);
     return null;
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getAnnouncementBarItems(...args: Parameters<typeof getAnnouncementBarItemsEnglish>) {
+  return localizeList("announcement", await getAnnouncementBarItemsEnglish(...args), byId((item) => item.title));
+}
+
+export async function getHomepageAnnouncements(...args: Parameters<typeof getHomepageAnnouncementsEnglish>) {
+  return localizeList("announcement", await getHomepageAnnouncementsEnglish(...args), byId((item) => item.title));
+}
+
+export async function getPublicAnnouncements(...args: Parameters<typeof getPublicAnnouncementsEnglish>) {
+  return localizeList("announcement", await getPublicAnnouncementsEnglish(...args), byId((item) => item.title));
 }

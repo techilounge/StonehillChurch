@@ -9,6 +9,8 @@ import { menuDocumentSchema } from "@/lib/validators";
 import type { AdminSession } from "@/lib/auth";
 import type { MenuLocation, MenuItem } from "@/types/menus";
 import { logDataFallback, withReadTimeout } from "./utils";
+import { localizeList } from "@/lib/translation/localize";
+import { DEFAULT_FOOTER_MENU, DEFAULT_HEADER_MENU } from "@/lib/constants/defaultMenus";
 
 const MENU_DOC_IDS: Record<MenuLocation, string> = {
   header: "header",
@@ -55,6 +57,23 @@ export const getCachedMenus = unstable_cache(
     tags: ["menus"],
   },
 );
+
+/**
+ * Header and footer menus in the page's language (translated outside the shared cache).
+ * An empty menu falls back to the built-in default here, so the default links get translated too.
+ */
+export async function getLocalizedMenus(): Promise<{ header: MenuItem[]; footer: MenuItem[] }> {
+  const menus = await getCachedMenus();
+  const [header, footer] = await localizeList(
+    "menu",
+    [
+      { id: "header", items: menus.header.length > 0 ? menus.header : DEFAULT_HEADER_MENU },
+      { id: "footer", items: menus.footer.length > 0 ? menus.footer : DEFAULT_FOOTER_MENU },
+    ],
+    { id: (m) => m.id, label: (m) => (m.id === "header" ? "Main menu" : "Footer menu") },
+  );
+  return { header: header.items, footer: footer.items };
+}
 
 export async function saveMenu(
   location: MenuLocation,

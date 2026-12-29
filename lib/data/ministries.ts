@@ -5,8 +5,9 @@ import { collections } from "@/lib/constants/collections";
 import type { Ministry } from "@/types/content";
 import { PUBLISHED } from "@/types/shared";
 import { logDataFallback, serializeData, withReadTimeout, type Serialized } from "./utils";
+import { byId, localizeItem, localizeList } from "@/lib/translation/localize";
 
-export async function getMinistries(): Promise<Serialized<Ministry>[]> {
+async function getMinistriesEnglish(): Promise<Serialized<Ministry>[]> {
   try {
     const db = getAdminFirestore();
     const snapshot = await withReadTimeout(
@@ -26,7 +27,7 @@ export async function getMinistries(): Promise<Serialized<Ministry>[]> {
   }
 }
 
-export async function getFeaturedMinistries(limit?: number): Promise<Serialized<Ministry>[]> {
+async function getFeaturedMinistriesEnglish(limit?: number): Promise<Serialized<Ministry>[]> {
   try {
     const db = getAdminFirestore();
     let query = db
@@ -49,7 +50,7 @@ export async function getFeaturedMinistries(limit?: number): Promise<Serialized<
   }
 }
 
-export async function getMinistryBySlug(slug: string): Promise<Serialized<Ministry> | null> {
+async function getMinistryBySlugEnglish(slug: string): Promise<Serialized<Ministry> | null> {
   try {
     const db = getAdminFirestore();
     const snapshot = await withReadTimeout(
@@ -69,4 +70,17 @@ export async function getMinistryBySlug(slug: string): Promise<Serialized<Minist
     logDataFallback("getMinistryBySlug", error);
     return null;
   }
+}
+
+// Public pages get these in the page's language (lib/translation).
+export async function getMinistries(...args: Parameters<typeof getMinistriesEnglish>) {
+  return localizeList("ministry", await getMinistriesEnglish(...args), byId((item) => item.name));
+}
+
+export async function getFeaturedMinistries(...args: Parameters<typeof getFeaturedMinistriesEnglish>) {
+  return localizeList("ministry", await getFeaturedMinistriesEnglish(...args), byId((item) => item.name));
+}
+
+export async function getMinistryBySlug(...args: Parameters<typeof getMinistryBySlugEnglish>) {
+  return localizeItem("ministry", await getMinistryBySlugEnglish(...args), byId((item) => item.name));
 }

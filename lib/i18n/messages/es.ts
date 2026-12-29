@@ -85,6 +85,10 @@ export const es: Messages = {
     close: "Cerrar la ventana",
     opened: "Se abrió la ventana {title}.",
   },
+  translation: {
+    note: "Esta página se tradujo automáticamente y puede contener errores.",
+    viewEnglish: "Ver en inglés",
+  },
   preview: {
     message: "Vista previa: está viendo cambios sin publicar. Los visitantes siguen viendo la página publicada.",
     exit: "Salir de la vista previa",

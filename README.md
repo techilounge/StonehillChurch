@@ -76,6 +76,10 @@ Scheduled jobs:
 
 - `CRON_SECRET` — protects the daily end-actions job (see "Event and Announcement End Actions"). At least 16 random characters.
 
+Translation:
+
+- `TRANSLATION_DISABLED` — optional; `1` stops calls to Google Cloud Translation (see "Translated content").
+
 Seed values:
 
 - `ADMIN_SEED_EMAIL`
@@ -189,6 +193,16 @@ Every public page has a record in **Pages**. Built-in pages (records with a `sys
 - **Preview links:** `/api/page-preview?page=<id>&token=<token>` checks the token against a SHA-256 hash stored with the draft (7-day expiry; making a new link or turning it off revokes the old one), turns on Next.js Draft Mode and sets a cookie bound to that page. `/api/page-preview/exit` turns it off. Draft Mode skips the cache for that visitor only.
 - **Lists stay dynamic:** events, announcements, ministries, leaders, sermons, resources, slides and popups come from their own collections; the record controls only the wording around them.
 - **Managed elsewhere:** church name, logo, address, phone, email, service times, social links and the giving link are under Settings (`lib/siteInfo.ts` holds the fallbacks); header and footer menus are under Menus.
+
+### Translated content (Spanish and Swahili)
+
+Fixed site wording lives in `lib/i18n/messages`. Everything editors write (events, announcements, sermons, ministries, leaders, resources, slides, popups, Pages, menus and the site tagline) is translated with Google Cloud Translation (v3, project from the Firebase Admin credential; the service account needs the "Cloud Translation API User" role).
+
+- **When:** the first time a Spanish or Swahili page needs a piece of text, or when **Translations → Translate everything now** is pressed. Only text whose English changed is sent again; the result is stored in the `translations` collection (one document per item, server-only: no Firestore rule opens it).
+- **Editing:** **Translations** in the admin lists every item; an editor (content:update) can correct any field. Corrected wording is kept when the English changes and is marked "Check: English changed" until someone keeps or replaces it. "Translate again automatically" discards a correction.
+- **Failures:** if Google cannot be reached the page shows English for that text and tries again on a later render. Set `TRANSLATION_DISABLED=1` to stop all calls to Google (stored translations are still shown).
+- **Cost:** the first 500,000 characters a month are free, then $20 per million. Normal editing stays well inside the free tier.
+- Translated pages show a note that the page was translated automatically, with a link to the English page.
 
 ## Firebase Emulator Setup
 

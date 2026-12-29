@@ -5,6 +5,7 @@ import { RootDocument, rootMetadata, rootViewport } from "../../rootDocument";
 import { LOCALE_LABELS, isPublishedLocale, publishedLocales } from "@/lib/i18n/config";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { PublicHeader } from "@/components/layout/PublicHeader";
+import { TranslationNotice } from "@/components/i18n/TranslationNotice";
 import { TopAnnouncementBar } from "@/components/public/TopAnnouncementBar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd, placeJsonLd, siteSettingsToSeoSettings } from "@/lib/seo";
@@ -38,18 +39,22 @@ export default async function PublicLayout({
   if (!isPublishedLocale(lang)) notFound();
 
   const { getCachedSiteSettings } = await import("@/lib/data/siteSettings");
-  const { getCachedMenus } = await import("@/lib/data/menus");
+  const { getLocalizedMenus } = await import("@/lib/data/menus");
+  const { localizeItem } = await import("@/lib/translation/localize");
   const { getLatestSermon } = await import("@/lib/data/sermons");
   const { getYoutubeSettings } = await import("@/lib/data/youtubeSettings");
   const { getSitePage, sectionById } = await import("@/lib/data/sitePages");
   
-  const [siteSettings, menus, latestSermon, youtubeSettings, chromePage] = await Promise.all([
+  const [englishSettings, menus, latestSermon, youtubeSettings, chromePage] = await Promise.all([
     getCachedSiteSettings(),
-    getCachedMenus(),
+    getLocalizedMenus(),
     getLatestSermon(),
     getYoutubeSettings(),
     getSitePage("site-chrome"),
   ]);
+  // The footer tagline in the page's language.
+  const siteSettings =
+    (await localizeItem("settings", englishSettings, { id: () => "site", label: () => "Site tagline" })) ?? englishSettings;
   // Header, footer and live-banner wording (Pages → "Header and footer").
   const chrome = sectionById(chromePage, "chrome");
   
@@ -62,6 +67,7 @@ export default async function PublicLayout({
       <LiveStatusProvider initialIsLive={initialIsLive}>
         <TopAnnouncementBar chrome={chrome} />
         <PublicHeader settings={siteSettings} headerMenu={menus.header} chrome={chrome} />
+        <TranslationNotice />
         {/*
          * Skip-to-content anchor. NOT a <main> element — each (public) page
          * already wraps its content in its own <main> for proper landmark
