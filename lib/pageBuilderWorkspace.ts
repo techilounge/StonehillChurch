@@ -68,3 +68,30 @@ export function recoveryKey(module: "pages" | "ministries", id: string | undefin
   if (sitePageId) return `stonehill:pb-recovery:site:${sitePageId}`;
   return `stonehill:pb-recovery:${module}:${id ?? "new"}`;
 }
+
+/** Autosave waits this long after the last edit… */
+export const AUTOSAVE_IDLE_MS = 60_000;
+/** …but no longer than this after the first unsaved edit, during continuous editing. */
+export const AUTOSAVE_MAX_WAIT_MS = 5 * 60_000;
+
+/**
+ * How the editor may save on its own, or null when it must not. Autosave only
+ * ever writes somewhere visitors can't see:
+ * - "draft": the page's separate draft (built-in page content, or a live
+ *   custom page), which leaves the live page untouched;
+ * - "unpublished": the document itself, when it is not published, keeping
+ *   its saved status (so an unsaved "Published" choice is never applied).
+ * Published ministries (no draft copy) and documents not created yet are
+ * never autosaved.
+ */
+export function autosavePlan(opts: {
+  isNew: boolean;
+  isSiteContent: boolean;
+  usesDraft: boolean;
+  savedStatus: string | undefined;
+}): "draft" | "unpublished" | null {
+  if (opts.isNew) return null;
+  if (opts.isSiteContent || opts.usesDraft) return "draft";
+  if (opts.savedStatus && opts.savedStatus !== "published") return "unpublished";
+  return null;
+}

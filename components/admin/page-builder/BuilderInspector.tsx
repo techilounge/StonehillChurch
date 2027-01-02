@@ -1,6 +1,7 @@
 import * as React from "react";
 import { MousePointerClick } from "lucide-react";
 import { InspectorGroup, TextColorControl } from "./InspectorGroup";
+import { BlockStyleGroups } from "./BlockStyleGroups";
 import { blockLabel, sectionDisplayName } from "./sectionLabels";
 import { SelectInput } from "@/components/forms/SelectInput";
 import { TextInput } from "@/components/forms/TextInput";
@@ -297,6 +298,10 @@ export function BuilderInspector() {
                 }}
               />
             </InspectorGroup>
+            <BlockStyleGroups
+              block={selectedBlock}
+              onChange={(style) => handleUpdateBlock(selectedSection!.id, selectedBlock!.id, { style }, selectedColumnId)}
+            />
             <AdvancedGroup id={selectedElementId} />
           </>
         ) : selectedColumn ? (

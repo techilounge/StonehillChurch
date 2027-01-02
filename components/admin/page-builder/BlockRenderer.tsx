@@ -11,6 +11,9 @@ import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { useNow } from "@/lib/hooks/useNow";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { displayIcon } from "@/lib/pageBuilderIcons";
+import { PublicBlockRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { blockWarnings, usesPublicRendering } from "./blockWarnings";
+import { blockLabel } from "./sectionLabels";
 
 function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -286,6 +289,9 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
   // they beat the default classes); other blocks on a wrapper.
   const previewStyle = blockInlineStyles(block.style);
   const stylesOnText = type === "heading" || type === "paragraph" || type === "html";
+  // Most blocks are drawn by the public site's renderer, so the canvas shows
+  // what visitors will see; warnings are listed underneath.
+  const publicView = usesPublicRendering(block);
   const containerStyle: React.CSSProperties | undefined = media
     ? {
         width: typeof media.width === "string" && media.width ? media.width : undefined,
@@ -334,7 +340,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             <ChevronDown className="h-3 w-3" />
           </button>
           <span className="text-[10px] bg-slate-800 text-white px-2 py-1 rounded-sm shadow-xs opacity-80 uppercase tracking-wider font-mono flex items-center">
-            {block.type}
+            {blockLabel(block.type)}
           </span>
           <button 
             onClick={(e) => { e.stopPropagation(); onRemove(e); }}
@@ -349,6 +355,21 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
       
       {/* Block Content (pointer-events-none so click bubbles to the container to select it) */}
       <div className={`pointer-events-none p-4 ${fixedHeight ? "h-full flex flex-col" : ""}`}>
+      {publicView ? (
+        <>
+          <PublicBlockRenderer block={block} />
+          {blockWarnings(block).map((w) => (
+            <div
+              key={w.text}
+              className={`mt-2 mr-2 text-xs px-2.5 py-1 rounded-sm border font-medium inline-flex items-center gap-1 ${
+                w.level === "error" ? "bg-red-50 text-red-800 border-red-200" : "bg-yellow-50 text-yellow-800 border-yellow-200"
+              }`}
+            >
+              ⚠️ {w.text}
+            </div>
+          ))}
+        </>
+      ) : (
       <div
         style={stylesOnText ? undefined : previewStyle}
         className={fixedHeight ? "flex flex-col flex-1 min-h-0" : undefined}
@@ -965,6 +986,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
           );
         })()}
       </div>
+      )}
       </div>
     </div>
   );
