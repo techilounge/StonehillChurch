@@ -184,6 +184,17 @@ Events and announcements have a "When it ends" setting: *Keep as is* (default), 
 
 To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/end-actions`.
 
+### Page Builder workspace
+
+The Pages and Ministries editors (`components/admin/page-builder/PageBuilderShell.tsx`) and the built-in page content editor share one workspace.
+
+- **Layout:** a toolbar that stays visible, tabs (Page Builder, Content Details, SEO & Metadata, Page Settings; field-to-tab mapping in `lib/pageBuilderWorkspace.ts`), and in the Page Builder tab three panels: `StructureNavigator.tsx`, `BuilderCanvas.tsx` and `BuilderInspector.tsx` (groups from `InspectorGroup.tsx`). Below 1024px the side panels are drawers. All tabs edit the same state, so switching never loses input.
+- **State and undo:** `PageBuilderContext.tsx` keeps an edit history (up to 100 steps). Field and settings edits within 800 ms merge into one step; structural changes (add, delete, move, duplicate, hide) are always their own step. "Unsaved changes" compares the current state with the last saved one, so undoing back to it reads as saved. Undo covers everything in the editor (builder, details, SEO, settings) but not what is already saved on the server.
+- **Sections:** optional `name` (editor-only label) and `hidden` (left out by `PageBuilderRenderer`, and its podcast feeds are not fetched) on `PageBuilderSection`; accepted by the schema and kept by `normalizePageBuilderDocument`. Older documents need no migration.
+- **Saving:** one save at a time; a failed save keeps all changes. Existing documents stay in the editor after saving; a new document goes back to the list (it has no edit address until it is created). Live custom pages keep using page drafts for Save Draft.
+- **Autosave:** not to the server. Saving a ministry, or a page that is not live, changes what the server stores directly (and for a published ministry, what visitors see), so an automatic save could publish half-finished work. Instead the editor keeps a copy of unsaved work in the browser's localStorage (`stonehill:pb-recovery:…`, removed after a successful save) and offers it back when the page is opened again.
+- **Preview:** renders the current state with the public renderer inside an iframe at the chosen width, so the site's responsive styles apply; links inside the preview don't navigate.
+
 ### Podcast block
 
 Add Block → **Podcast** lists the newest episodes of a podcast from its RSS feed (`types/pageBuilder.ts` `PodcastContent`).

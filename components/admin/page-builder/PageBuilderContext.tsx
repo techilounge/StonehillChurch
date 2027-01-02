@@ -22,10 +22,30 @@ import {
 } from "@/lib/page-builder-rows";
 import { migratePageBuilderDocument } from "@/lib/pageBuilderDocument";
 import { DEFAULT_BLOCK_ICON } from "@/lib/pageBuilderIcons";
+import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
+import { countSectionBlocks, sectionDisplayName } from "./sectionLabels";
+
+type BuilderFormData = Partial<PageContent & Ministry>;
 
 export interface PageBuilderContextType {
-  formData: Partial<PageContent & Ministry>;
-  setFormData: React.Dispatch<React.SetStateAction<Partial<PageContent & Ministry>>>;
+  formData: BuilderFormData;
+  /**
+   * Every edit goes through here and is recorded for undo. Quick successive
+   * edits (typing, dragging a slider) merge into one undo step.
+   */
+  setFormData: React.Dispatch<React.SetStateAction<BuilderFormData>>;
+
+  // Undo / redo over the whole editing state (builder, details, SEO, settings).
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  /** True when the editing state differs from the last saved (or loaded) version. */
+  isDirty: boolean;
+  /** Record a successful save: `snapshot` is the state that was sent. */
+  markSaved: (snapshot: BuilderFormData) => void;
+  /** Replace the editing state (used to restore a local recovery copy). */
+  restoreFormData: (data: BuilderFormData) => void;
   selectedElementId: string | null;
   setSelectedElementId: (id: string | null) => void;
 
@@ -38,12 +58,20 @@ export interface PageBuilderContextType {
   // values. Provided by PageBuilderShell from server-side site settings.
   spacingTokens: SpacingTokens;
 
-  // Section actions
-  handleAddSection: () => void;
+  // Section actions (atIndex inserts at that position; default is the end)
+  handleAddSection: (atIndex?: number) => void;
   handleRemoveSection: (id: string) => void;
+  /** Asks for confirmation before deleting a section (the canvas and navigator use this). */
+  requestRemoveSection: (id: string) => void;
+  /** Reads a short message to screen-reader users (polite live region). */
+  announce: (message: string) => void;
   handleReorderSections: (oldIndex: number, newIndex: number) => void;
   handleDuplicateSection: (id: string) => void;
-  handleUpdateSection: (id: string, updates: Partial<PageBuilderSection>) => void;
+  /**
+   * `separateStep` makes the change its own undo step (default for showing or
+   * hiding); otherwise quick successive edits, like typing, merge.
+   */
+  handleUpdateSection: (id: string, updates: Partial<PageBuilderSection>, separateStep?: boolean) => void;
   handleChangeSectionLayout: (id: string, newLayout: RowLayout) => void;
 
   // Row actions
@@ -84,7 +112,7 @@ export interface PageBuilderContextType {
     updates: Partial<RowBlockColumn>,
   ) => void;
 
-  handleInsertTemplate: (template: PatternTemplate) => void;
+  handleInsertTemplate: (template: PatternTemplate, atIndex?: number) => void;
   canModifyLayout: boolean;
 }
 
@@ -295,16 +323,105 @@ function updateColumnBlocks(
   return { ...section, blocks: transform(section.blocks ?? []) };
 }
 
-function regenerateRowIds(row: PageBuilderRow): PageBuilderRow {
+/**
+ * A copy of a block with a fresh id — and, for nested Row blocks, fresh ids
+ * for every column and block inside it — so a duplicate never shares an id
+ * with the original (the canvas, the inspector and the responsive CSS all
+ * look elements up by id).
+ */
+export function regenerateBlockIds(block: PageBlock, makeId: (prefix: string) => string = genId): PageBlock {
+  if (block.type === "row" && block.content?.columns) {
+    return {
+      ...block,
+      id: makeId("blk"),
+      content: {
+        ...block.content,
+        columns: block.content.columns.map((col) => ({
+          ...col,
+          id: makeId("col"),
+          blocks: (col.blocks ?? []).map((b) => regenerateBlockIds(b, makeId)),
+        })),
+      },
+    };
+  }
+  return { ...block, id: makeId("blk") };
+}
+
+export function regenerateRowIds(row: PageBuilderRow, makeId: (prefix: string) => string = genId): PageBuilderRow {
   return {
     ...row,
-    id: genId("row"),
+    id: makeId("row"),
     columns: row.columns.map((col) => ({
       ...col,
-      id: genId("col"),
-      blocks: (col.blocks ?? []).map((b) => ({ ...b, id: genId("blk") })),
+      id: makeId("col"),
+      blocks: (col.blocks ?? []).map((b) => regenerateBlockIds(b, makeId)),
     })),
   };
+}
+
+/** Every element id in a document (sections, rows, columns, blocks). */
+export function collectElementIds(sections: PageBuilderSection[]): Set<string> {
+  const ids = new Set<string>();
+  const visitBlocks = (blocks: PageBlock[] | undefined) => {
+    for (const b of blocks ?? []) {
+      ids.add(b.id);
+      if (b.type === "row" && b.content?.columns) {
+        for (const col of b.content.columns) {
+          ids.add(col.id);
+          visitBlocks(col.blocks);
+        }
+      }
+    }
+  };
+  for (const s of sections) {
+    ids.add(s.id);
+    for (const row of s.rows ?? []) {
+      ids.add(row.id);
+      for (const col of row.columns) {
+        ids.add(col.id);
+        visitBlocks(col.blocks);
+      }
+    }
+    for (const col of s.columns ?? []) {
+      ids.add(col.id);
+      visitBlocks(col.blocks);
+    }
+    visitBlocks(s.blocks);
+  }
+  return ids;
+}
+
+/** How long after one edit the next still joins the same undo step. */
+export const UNDO_MERGE_WINDOW_MS = 800;
+/** Oldest undo steps are dropped past this many. */
+export const UNDO_LIMIT = 100;
+
+export type EditHistory<T> = { past: T[]; present: T; future: T[] };
+
+/**
+ * Applies an edit to the history. `merge` folds it into the latest undo step
+ * instead of adding a new one. An edit that returns the same object is a no-op.
+ */
+export function pushHistory<T>(history: EditHistory<T>, next: T, merge: boolean): EditHistory<T> {
+  if (next === history.present) return history;
+  if (merge && history.past.length > 0) {
+    return { past: history.past, present: next, future: [] };
+  }
+  const past = [...history.past, history.present];
+  if (past.length > UNDO_LIMIT) past.splice(0, past.length - UNDO_LIMIT);
+  return { past, present: next, future: [] };
+}
+
+export function undoHistory<T>(history: EditHistory<T>): EditHistory<T> {
+  if (history.past.length === 0) return history;
+  const previous = history.past[history.past.length - 1];
+  return { past: history.past.slice(0, -1), present: previous, future: [history.present, ...history.future] };
+}
+
+export function redoHistory<T>(history: EditHistory<T>): EditHistory<T> {
+  if (history.future.length === 0) return history;
+  const [next, ...rest] = history.future;
+  return { past: [...history.past, history.present], present: next, future: rest };
 }
 
 function updateColumnRecursively(
@@ -346,18 +463,73 @@ export function PageBuilderProvider({
   canModifyLayout?: boolean;
 }) {
   const resolvedSpacingTokens = spacingTokens ?? DEFAULT_SPACING_TOKENS;
-  const [formData, setFormData] = React.useState<Partial<PageContent & Ministry>>(() => {
+  const [history, setHistory] = React.useState<EditHistory<BuilderFormData>>(() => {
     const legacyContent = initialData?.content || initialData?.longDescription;
     return {
-      ...initialData,
-      builderData: migratePageBuilderDocument(initialData?.builderData, legacyContent, genId),
+      past: [],
+      present: {
+        ...initialData,
+        builderData: migratePageBuilderDocument(initialData?.builderData, legacyContent, genId),
+      },
+      future: [],
     };
   });
-  const [selectedElementId, setSelectedElementId] = React.useState<string | null>(null);
+  const formData = history.present;
+  // The version last saved (or loaded). Compared with the current state to
+  // tell whether there are unsaved changes.
+  const [savedState, setSavedState] = React.useState<BuilderFormData>(() => history.present);
+  const lastEditAtRef = React.useRef(0);
+
+  /** Records one edit. `merge: true` lets quick successive edits share an undo step. */
+  const commit = React.useCallback(
+    (action: React.SetStateAction<BuilderFormData>, merge: boolean) => {
+      const now = Date.now();
+      const joinPrevious = merge && now - lastEditAtRef.current < UNDO_MERGE_WINDOW_MS;
+      // Structural edits never merge and also stop the next edit merging into them.
+      lastEditAtRef.current = merge ? now : 0;
+      setHistory((h) => {
+        const next = typeof action === "function" ? action(h.present) : action;
+        return pushHistory(h, next, joinPrevious);
+      });
+    },
+    [],
+  );
+  // Field and inspector edits: typing merges into one undo step.
+  const setFormData: React.Dispatch<React.SetStateAction<BuilderFormData>> = React.useCallback(
+    (action) => commit(action, true),
+    [commit],
+  );
+  // Structural edits (add, remove, move, duplicate): always their own undo step.
+  const setStructure = (action: React.SetStateAction<BuilderFormData>) => commit(action, false);
+
+  const undo = React.useCallback(() => {
+    lastEditAtRef.current = 0;
+    setHistory(undoHistory);
+  }, []);
+  const redo = React.useCallback(() => {
+    lastEditAtRef.current = 0;
+    setHistory(redoHistory);
+  }, []);
+  const markSaved = React.useCallback((snapshot: BuilderFormData) => setSavedState(snapshot), []);
+  const restoreFormData = React.useCallback((data: BuilderFormData) => commit(data, false), [commit]);
+
+  const savedJson = React.useMemo(() => JSON.stringify(savedState), [savedState]);
+  const isDirty = React.useMemo(
+    () => formData !== savedState && JSON.stringify(formData) !== savedJson,
+    [formData, savedState, savedJson],
+  );
+
+  const [rawSelectedId, setSelectedElementId] = React.useState<string | null>(null);
   const [devicePreview, setDevicePreview] = React.useState<DevicePreview>("desktop");
 
+  // After undo/redo (or a delete) the selected element may no longer exist;
+  // treat it as "nothing selected" so the settings panel never edits a stale element.
+  const sectionsForSelection = formData.builderData?.sections;
+  const elementIds = React.useMemo(() => collectElementIds(sectionsForSelection ?? []), [sectionsForSelection]);
+  const selectedElementId = rawSelectedId && elementIds.has(rawSelectedId) ? rawSelectedId : null;
+
   // Section actions ─────────────────────────────────────────────────────────
-  const handleAddSection = () => {
+  const handleAddSection = (atIndex?: number) => {
     if (!canModifyLayout) return;
     const newSection: PageBuilderSection = {
       id: genId("sec"),
@@ -365,19 +537,19 @@ export function PageBuilderProvider({
       style: { padding: "py-12", backgroundColor: "#ffffff" },
       rows: [makeEmptyRow("1-col")],
     };
-    setFormData((prev) => {
+    setStructure((prev) => {
       const current = prev.builderData ?? { version: "1.0" as const, sections: [] };
-      return {
-        ...prev,
-        builderData: { ...current, sections: [...current.sections, newSection] },
-      };
+      const sections = [...current.sections];
+      const index = typeof atIndex === "number" ? Math.max(0, Math.min(atIndex, sections.length)) : sections.length;
+      sections.splice(index, 0, newSection);
+      return { ...prev, builderData: { ...current, sections } };
     });
     setSelectedElementId(newSection.id);
   };
 
   const handleRemoveSection = (id: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) => {
+    setStructure((prev) => {
       const current = prev.builderData ?? { version: "1.0" as const, sections: [] };
       return {
         ...prev,
@@ -387,10 +559,33 @@ export function PageBuilderProvider({
     if (selectedElementId === id) setSelectedElementId(null);
   };
 
+  // Deleting asks first; the delete itself can still be undone.
+  const [pendingDeleteId, setPendingDeleteId] = React.useState<string | null>(null);
+  const [announcement, setAnnouncement] = React.useState("");
+  const announce = React.useCallback((message: string) => {
+    // Clear first so the same message twice is still read out.
+    setAnnouncement("");
+    window.setTimeout(() => setAnnouncement(message), 50);
+  }, []);
+  const requestRemoveSection = (id: string) => {
+    if (!canModifyLayout) return;
+    setPendingDeleteId(id);
+  };
+  const pendingDeleteIndex = pendingDeleteId
+    ? (formData.builderData?.sections ?? []).findIndex((s) => s.id === pendingDeleteId)
+    : -1;
+  const pendingDeleteSection = pendingDeleteIndex >= 0 ? formData.builderData!.sections[pendingDeleteIndex] : null;
+
   const handleReorderSections = (oldIndex: number, newIndex: number) => {
     if (!canModifyLayout) return;
-    setFormData((prev) => {
+    setStructure((prev) => {
       const current = prev.builderData ?? { version: "1.0" as const, sections: [] };
+      if (
+        oldIndex < 0 || newIndex < 0 || oldIndex === newIndex ||
+        oldIndex >= current.sections.length || newIndex >= current.sections.length
+      ) {
+        return prev;
+      }
       const sections = [...current.sections];
       const [moved] = sections.splice(oldIndex, 1);
       sections.splice(newIndex, 0, moved);
@@ -400,7 +595,8 @@ export function PageBuilderProvider({
 
   const handleDuplicateSection = (id: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) => {
+    const newId = genId("sec");
+    setStructure((prev) => {
       const current = prev.builderData ?? { version: "1.0" as const, sections: [] };
       const sections = [...current.sections];
       const index = sections.findIndex((s) => s.id === id);
@@ -408,16 +604,18 @@ export function PageBuilderProvider({
       const normalized = ensureSectionUsesRows(sections[index]);
       const dup: PageBuilderSection = {
         ...JSON.parse(JSON.stringify(normalized)),
-        id: genId("sec"),
-        rows: (normalized.rows ?? []).map(regenerateRowIds),
+        id: newId,
+        ...(normalized.name ? { name: `${normalized.name} (copy)` } : {}),
+        rows: (JSON.parse(JSON.stringify(normalized.rows ?? [])) as PageBuilderRow[]).map((r) => regenerateRowIds(r)),
       };
       sections.splice(index + 1, 0, dup);
       return { ...prev, builderData: { ...current, sections } };
     });
+    setSelectedElementId(newId);
   };
 
-  const handleUpdateSection = (id: string, updates: Partial<PageBuilderSection>) => {
-    setFormData((prev) => withSection(prev, id, (s) => ({ ...s, ...updates })));
+  const handleUpdateSection = (id: string, updates: Partial<PageBuilderSection>, separateStep = "hidden" in updates) => {
+    (separateStep ? setStructure : setFormData)((prev) => withSection(prev, id, (s) => ({ ...s, ...updates })));
   };
 
   // Backwards-compatible shim: maps the old "section layout" control onto the
@@ -425,7 +623,7 @@ export function PageBuilderProvider({
   // rows, but the handler stays for any legacy callers.
   const handleChangeSectionLayout = (id: string, newLayout: RowLayout) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withRows(prev, id, (rows) =>
         rows.length > 0
           ? [convertRowLayout(rows[0], newLayout), ...rows.slice(1)]
@@ -438,13 +636,13 @@ export function PageBuilderProvider({
   const handleAddRow = (sectionId: string) => {
     if (!canModifyLayout) return;
     const newRow = makeEmptyRow("1-col");
-    setFormData((prev) => withRows(prev, sectionId, (rows) => [...rows, newRow]));
+    setStructure((prev) => withRows(prev, sectionId, (rows) => [...rows, newRow]));
     setSelectedElementId(newRow.id);
   };
 
   const handleRemoveRow = (sectionId: string, rowId: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withRows(prev, sectionId, (rows) => {
         const filtered = rows.filter((r) => r.id !== rowId);
         // Never leave a section without at least one row.
@@ -456,7 +654,7 @@ export function PageBuilderProvider({
 
   const handleDuplicateRow = (sectionId: string, rowId: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withRows(prev, sectionId, (rows) => {
         const index = rows.findIndex((r) => r.id === rowId);
         if (index === -1) return rows;
@@ -470,7 +668,7 @@ export function PageBuilderProvider({
 
   const handleReorderRows = (sectionId: string, oldIndex: number, newIndex: number) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withRows(prev, sectionId, (rows) => {
         if (
           oldIndex < 0 ||
@@ -497,7 +695,7 @@ export function PageBuilderProvider({
 
   const handleChangeRowLayout = (sectionId: string, rowId: string, newLayout: RowLayout) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withRows(prev, sectionId, (rows) =>
         rows.map((r) => (r.id === rowId ? convertRowLayout(r, newLayout) : r)),
       ),
@@ -543,7 +741,7 @@ export function PageBuilderProvider({
   const handleAddBlock = (sectionId: string, blockType: PageBlock["type"], columnId?: string) => {
     if (!canModifyLayout) return;
     const newBlock = createBlock(blockType);
-    setFormData((prev) =>
+    setStructure((prev) =>
       withSection(prev, sectionId, (s) => updateColumnBlocks(s, columnId, (blocks) => [...blocks, newBlock])),
     );
     setSelectedElementId(newBlock.id);
@@ -551,7 +749,7 @@ export function PageBuilderProvider({
 
   const handleRemoveBlock = (sectionId: string, blockId: string, columnId?: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withSection(prev, sectionId, (s) =>
         updateColumnBlocks(s, columnId, (blocks) => blocks.filter((b) => b.id !== blockId), blockId),
       ),
@@ -585,7 +783,7 @@ export function PageBuilderProvider({
     columnId?: string,
   ) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withSection(prev, sectionId, (s) =>
         updateColumnBlocks(s, columnId, (blocks) => {
           if (
@@ -615,7 +813,7 @@ export function PageBuilderProvider({
     targetIndex?: number,
   ) => {
     if (!canModifyLayout) return;
-    setFormData((prev) => {
+    setStructure((prev) => {
       let movedBlock: PageBlock | null = null;
       const nextSourceSection = withSection(prev, fromSectionId, (s) =>
         updateColumnBlocks(s, fromColumnId, (blocks) => {
@@ -653,7 +851,7 @@ export function PageBuilderProvider({
 
   const handleAddNestedColumn = (sectionId: string, rowBlockId: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withSection(prev, sectionId, (s) =>
         updateColumnBlocks(
           s,
@@ -687,7 +885,7 @@ export function PageBuilderProvider({
 
   const handleRemoveNestedColumn = (sectionId: string, rowBlockId: string, columnId: string) => {
     if (!canModifyLayout) return;
-    setFormData((prev) =>
+    setStructure((prev) =>
       withSection(prev, sectionId, (s) =>
         updateColumnBlocks(
           s,
@@ -751,8 +949,8 @@ export function PageBuilderProvider({
   };
 
   // Templates ───────────────────────────────────────────────────────────────
-  const handleInsertTemplate = (template: PatternTemplate) => {
-    setFormData((prev) => {
+  const handleInsertTemplate = (template: PatternTemplate, atIndex?: number) => {
+    setStructure((prev) => {
       const current = prev.builderData ?? { version: "1.0" as const, sections: [] };
       const newSections = template.sections.map((section) => {
         const cloned: PageBuilderSection = JSON.parse(JSON.stringify(section));
@@ -769,14 +967,14 @@ export function PageBuilderProvider({
           cloned.blocks = cloned.blocks.map((b) => ({ ...b, id: genId("blk") }));
         }
         if (cloned.rows) {
-          cloned.rows = cloned.rows.map(regenerateRowIds);
+          cloned.rows = cloned.rows.map((r) => regenerateRowIds(r));
         }
         return ensureSectionUsesRows(cloned);
       });
-      return {
-        ...prev,
-        builderData: { ...current, sections: [...current.sections, ...newSections] },
-      };
+      const sections = [...current.sections];
+      const index = typeof atIndex === "number" ? Math.max(0, Math.min(atIndex, sections.length)) : sections.length;
+      sections.splice(index, 0, ...newSections);
+      return { ...prev, builderData: { ...current, sections } };
     });
   };
 
@@ -785,6 +983,13 @@ export function PageBuilderProvider({
       value={{
         formData,
         setFormData,
+        undo,
+        redo,
+        canUndo: history.past.length > 0,
+        canRedo: history.future.length > 0,
+        isDirty,
+        markSaved,
+        restoreFormData,
         selectedElementId,
         setSelectedElementId,
         devicePreview,
@@ -792,6 +997,8 @@ export function PageBuilderProvider({
         spacingTokens: resolvedSpacingTokens,
         handleAddSection,
         handleRemoveSection,
+        requestRemoveSection,
+        announce,
         handleReorderSections,
         handleDuplicateSection,
         handleUpdateSection,
@@ -816,6 +1023,26 @@ export function PageBuilderProvider({
       }}
     >
       {children}
+      <ConfirmDialog
+        open={!!pendingDeleteSection}
+        onClose={() => setPendingDeleteId(null)}
+        onConfirm={() => {
+          if (!pendingDeleteSection) return;
+          const label = sectionDisplayName(pendingDeleteSection, pendingDeleteIndex);
+          handleRemoveSection(pendingDeleteSection.id);
+          announce(`${label} deleted. Press Undo to bring it back.`);
+        }}
+        title="Delete this section?"
+        description={
+          pendingDeleteSection
+            ? `"${sectionDisplayName(pendingDeleteSection, pendingDeleteIndex)}" and its ${countSectionBlocks(pendingDeleteSection)} block(s) will be removed from the page. You can use Undo right after, and nothing changes on the live site until you save.`
+            : ""
+        }
+        confirmLabel="Delete section"
+      />
+      <div role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
     </PageBuilderContext.Provider>
   );
 }

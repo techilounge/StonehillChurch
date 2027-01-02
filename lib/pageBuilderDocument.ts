@@ -117,6 +117,8 @@ function normalizeSection(item: Raw, index: number): PageBuilderSection {
       blocks: Array.isArray(item.blocks) ? normalizeBlocks(item.blocks, id) : undefined,
       layout: ROW_LAYOUTS.includes(item.layout as RowLayout) ? (item.layout as RowLayout) : undefined,
       style: styleOf<SectionStyle>(item),
+      name: typeof item.name === "string" && item.name.trim() ? item.name.trim().slice(0, 80) : undefined,
+      hidden: item.hidden === true ? true : undefined,
     },
   );
 }

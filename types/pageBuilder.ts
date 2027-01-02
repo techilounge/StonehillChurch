@@ -432,6 +432,10 @@ export type PageBuilderSection = {
   blocks?: PageBlock[];
   style?: SectionStyle;
   layout?: RowLayout;
+  /** Editor-only label shown in the structure list; never rendered on the site. */
+  name?: string;
+  /** Hidden sections stay in the document but are not shown to visitors. */
+  hidden?: boolean;
 };
 
 export type PatternTemplate = {

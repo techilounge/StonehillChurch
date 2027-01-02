@@ -104,7 +104,7 @@ export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSett
             dangerouslySetInnerHTML={{ __html: responsiveCss }}
           />
         )}
-        {document.sections.map((section) => (
+        {document.sections.filter((section) => !section.hidden).map((section) => (
           <SectionRenderer key={section.id} section={section} />
         ))}
       </div>
@@ -147,6 +147,7 @@ function buildResponsiveCss(document: PageBuilderDocument): string {
   };
 
   for (const section of document.sections) {
+    if (section.hidden) continue;
     visit(section.id, section.style);
     if (section.rows) {
       for (const row of section.rows) {

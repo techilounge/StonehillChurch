@@ -984,6 +984,9 @@ export const pageBuilderSectionSchema = z.object({
   columns: z.array(pageColumnSchema).optional(),
   blocks: z.array(pageBlockSchema).optional(),
   style: sectionStyleSchema.optional(),
+  // Editor-only label and visibility (both optional; older documents have neither).
+  name: z.string().trim().max(80).optional(),
+  hidden: z.boolean().optional(),
 });
 
 export const patternTemplateSchema = z.object({
