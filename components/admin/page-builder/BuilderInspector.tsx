@@ -6,6 +6,7 @@ import { TextArea } from "@/components/forms/TextArea";
 import { Button } from "@/components/shared/Button";
 import { BackgroundPanel } from "./BackgroundPanel";
 import { InspectorLabel } from "./InspectorLabel";
+import { PodcastInspector } from "./PodcastInspector";
 import { MarginControl, PaddingControlV2 } from "./SpacingControl";
 import { usePageBuilder } from "./PageBuilderContext";
 import type {
@@ -1303,6 +1304,10 @@ function BlockInspector({
             </label>
           </div>
         </>
+      )}
+
+      {block.type === "podcast" && (
+        <PodcastInspector content={block.content} onChange={(content) => onChange({ content })} />
       )}
 
       {block.type === "gallery" && (() => {

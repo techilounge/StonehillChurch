@@ -298,6 +298,14 @@ export const en = {
     minutes: "Min",
     seconds: "Sec",
     countdownDone: "The wait is over!",
+    podcastEpisodes: "Podcast episodes",
+    podcastUnavailable: "The podcast episodes can't be shown right now.",
+    podcastEmpty: "No episodes yet.",
+    podcastListen: "Listen to {title}",
+    podcastEpisodePage: "Episode page",
+    podcastSubscribe: "Podcast feed (RSS)",
+    podcastMinutes: "{minutes} min",
+    podcastHoursMinutes: "{hours} h {minutes} min",
   },
 };
 

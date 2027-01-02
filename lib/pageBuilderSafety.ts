@@ -1,4 +1,5 @@
 import sanitize from "sanitize-html";
+import { checkFeedUrl } from "@/lib/podcast/feedUrl";
 import type {
   BackgroundGradient,
   BackgroundPosition,
@@ -495,6 +496,12 @@ export function getUnsafeUrlsInDocument(sections: PageBuilderSection[]): string[
       const embedUrl = block.content?.embedUrl;
       if (embedUrl && !isValidGoogleMapsEmbedUrl(embedUrl)) {
         unsafeUrls.push(`${location}: "${embedUrl}" is not a Google Maps embed URL`);
+      }
+    } else if (block.type === "podcast") {
+      const feedUrl = block.content?.feedUrl?.trim();
+      const checked = feedUrl ? checkFeedUrl(feedUrl) : null;
+      if (checked && !checked.ok) {
+        unsafeUrls.push(`${location}: "${feedUrl}" cannot be used as a podcast feed. ${checked.reason}`);
       }
     } else if (block.type === "gallery" || block.type === "carousel") {
       const images = Array.isArray(block.content?.images) ? block.content.images : [];

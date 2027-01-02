@@ -653,6 +653,7 @@ export const blockTypeSchema = z.enum([
   "iconText",
   "iconBox",
   "googleMap",
+  "podcast",
   "gallery",
   "carousel",
   "countdown",
@@ -814,6 +815,12 @@ const blockContentSchemas = {
     borderColor: pbCssColor,
   }),
   googleMap: z.looseObject({ embedUrl: pbUrl, height: pbNumber(0, 5000), fullWidth: pbBool }),
+  podcast: z.looseObject({
+    feedUrl: pbUrl,
+    maxEpisodes: z.number().int().min(1).max(20).optional(),
+    showDescriptions: pbBool,
+    showShowInfo: pbBool,
+  }),
   gallery: z.looseObject({
     images: pbImages,
     columns: z.number().int().min(1).max(6).optional(),
@@ -892,6 +899,7 @@ export const pageBlockSchema: z.ZodType<PageBlock> = z.lazy(() =>
     blockOf("iconText"),
     blockOf("iconBox"),
     blockOf("googleMap"),
+    blockOf("podcast"),
     blockOf("gallery"),
     blockOf("carousel"),
     blockOf("countdown"),

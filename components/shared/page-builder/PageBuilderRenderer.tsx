@@ -11,8 +11,13 @@ import type {
   PageBuilderSection,
   PageColumn,
   PageBlock,
+  PodcastContent,
   SectionStyle,
 } from "@/types/pageBuilder";
+import type { PodcastEpisode, PodcastFeed } from "@/lib/podcast/feed";
+import { DEFAULT_PODCAST_EPISODES, MAX_PODCAST_EPISODES } from "@/lib/podcast/feedUrl";
+import { formatChurch } from "@/lib/churchTime";
+import { useCurrentLocale } from "@/components/i18n/LocaleLink";
 import { DEFAULT_SPACING_TOKENS, type SpacingTokens, DEFAULT_MEDIA_SETTINGS, type MediaSettings } from "@/types/settings";
 import { Button } from "@/components/shared/Button";
 import { Card } from "@/components/shared/Card";
@@ -48,6 +53,11 @@ interface PageBuilderRendererProps {
    */
   spacingTokens?: SpacingTokens;
   mediaSettings?: MediaSettings;
+  /**
+   * Podcast feeds used by Podcast blocks, keyed by feed address, loaded on the
+   * server (see ServerPageBuilder). Missing in the editor preview.
+   */
+  podcastFeeds?: Record<string, PodcastFeed | null>;
 }
 
 /**
@@ -63,8 +73,10 @@ const COLUMN_ALIGN_CLASS: Record<string, string> = {
 };
 
 export const MediaSettingsContext = React.createContext<MediaSettings>(DEFAULT_MEDIA_SETTINGS);
+/** undefined = feeds were not loaded (editor preview); a missing key = the feed could not be read. */
+const PodcastFeedsContext = React.createContext<Record<string, PodcastFeed | null> | undefined>(undefined);
 
-export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSettings }: PageBuilderRendererProps) {
+export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSettings, podcastFeeds }: PageBuilderRendererProps) {
   if (!stored || !Array.isArray(stored.sections)) {
     return null;
   }
@@ -80,6 +92,7 @@ export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSett
 
   return (
     <MediaSettingsContext.Provider value={mediaSettings || DEFAULT_MEDIA_SETTINGS}>
+      <PodcastFeedsContext.Provider value={podcastFeeds}>
       <div className="page-builder-content" style={tokenVars}>
         {responsiveCss && (
           // One <style> block per page collects every section/row/column's
@@ -95,6 +108,7 @@ export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSett
           <SectionRenderer key={section.id} section={section} />
         ))}
       </div>
+      </PodcastFeedsContext.Provider>
     </MediaSettingsContext.Provider>
   );
 }
@@ -915,10 +929,106 @@ function BlockRenderer({ block }: { block: PageBlock }) {
         </div>
       );
     }
+    case "podcast":
+      return <PodcastBlock content={content} inlineStyles={inlineStyles} />;
     default:
       console.warn(`Unknown block type encountered: ${type}`);
       return null;
   }
+}
+
+/* ─── Podcast ──────────────────────────────────────────────────────── */
+
+function episodeLength(seconds: number | null, t: ReturnType<typeof useMessages>): string | null {
+  if (!seconds || seconds < 60) return null;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return fill(t.builder.podcastMinutes, { minutes });
+  return fill(t.builder.podcastHoursMinutes, { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+}
+
+function PodcastEpisodeItem({ episode, showDescription }: { episode: PodcastEpisode; showDescription: boolean }) {
+  const t = useMessages();
+  const locale = useCurrentLocale();
+  const date = episode.published
+    ? formatChurch(new Date(episode.published), { year: "numeric", month: "long", day: "numeric" }, locale)
+    : null;
+  const length = episodeLength(episode.durationSeconds, t);
+  const meta = [date, length].filter(Boolean).join(" · ");
+  return (
+    <li className="rounded-xl border border-slate-200 bg-white p-5 shadow-soft">
+      <h3 className="text-lg font-bold text-slate-900" lang="en">{episode.title}</h3>
+      {meta && <p className="mt-1 text-sm text-slate-500">{meta}</p>}
+      {showDescription && episode.summary && (
+        <p className="mt-3 text-sm leading-relaxed text-slate-700" lang="en">{episode.summary}</p>
+      )}
+      {episode.audioUrl && (
+        <audio
+          controls
+          preload="none"
+          src={episode.audioUrl}
+          aria-label={fill(t.builder.podcastListen, { title: episode.title })}
+          className="mt-4 w-full"
+        />
+      )}
+      {episode.link && (
+        <a
+          href={episode.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm font-semibold text-stonehill-primary underline-offset-2 hover:underline"
+        >
+          {t.builder.podcastEpisodePage}
+          <span className="sr-only"> {t.common.opensInNewTab}</span>
+        </a>
+      )}
+    </li>
+  );
+}
+
+function PodcastBlock({ content, inlineStyles }: { content: PodcastContent; inlineStyles: React.CSSProperties }) {
+  const t = useMessages();
+  const feeds = React.useContext(PodcastFeedsContext);
+  const feedUrl = content?.feedUrl?.trim();
+  if (!feedUrl) return null;
+  // Editor preview: feeds are only read on the server for the live page.
+  if (feeds === undefined) {
+    return (
+      <div style={inlineStyles} className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
+        {t.builder.podcastEpisodes}
+      </div>
+    );
+  }
+  const feed = feeds[feedUrl];
+  const count = Math.min(MAX_PODCAST_EPISODES, Math.max(1, content?.maxEpisodes ?? DEFAULT_PODCAST_EPISODES));
+  const showInfo = content?.showShowInfo !== false;
+  const showDescriptions = content?.showDescriptions !== false;
+  return (
+    <section style={inlineStyles} aria-label={feed?.title || t.builder.podcastEpisodes} className="w-full">
+      {feed && showInfo && (feed.title || feed.description) && (
+        <div className="mb-6" lang="en">
+          {feed.title && <h2 className="font-display text-2xl font-bold text-stonehill-primary">{feed.title}</h2>}
+          {feed.description && <p className="mt-2 text-slate-700">{feed.description}</p>}
+        </div>
+      )}
+      {!feed ? (
+        <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">{t.builder.podcastUnavailable}</p>
+      ) : feed.episodes.length === 0 ? (
+        <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">{t.builder.podcastEmpty}</p>
+      ) : (
+        <ul className="space-y-4">
+          {feed.episodes.slice(0, count).map((episode) => (
+            <PodcastEpisodeItem key={episode.id} episode={episode} showDescription={showDescriptions} />
+          ))}
+        </ul>
+      )}
+      <p className="mt-4 text-sm">
+        <a href={feedUrl} className="font-semibold text-stonehill-primary underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
+          {t.builder.podcastSubscribe}
+          <span className="sr-only"> {t.common.opensInNewTab}</span>
+        </a>
+      </p>
+    </section>
+  );
 }
 
 /* ─── Gallery ──────────────────────────────────────────────────────── */

@@ -9,7 +9,7 @@ import { getCachedSpacingTokens, getCachedMediaSettings, getCachedSiteSettings }
 import { DEFAULT_SITE_NAME, localeSeo, siteSettingsToSeoSettings } from "@/lib/seo";
 import { cssUrl, isValidSafeUrl, sanitizeHtml } from "@/lib/pageBuilderSafety";
 import { PageHero } from "@/components/public/PageHero";
-import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { ServerPageBuilder } from "@/components/shared/page-builder/ServerPageBuilder";
 import type { PageBackground } from "@/types/content";
 
 // Compute a CSS fill style for a page-level background. Mirrors the section
@@ -142,7 +142,7 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
         {previewBanner}
         {hero}
         {backLink}
-        <PageBuilderRenderer document={page.builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
+        <ServerPageBuilder document={page.builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
       </div>
     </main>
   );
@@ -155,7 +155,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (result.kind !== "page") {
     return {
-      title: `${(await getMessages()).notFound.pageTitle} | Stonehill Church`,
+      // The site-wide title template adds "| Stonehill SDA Church".
+      title: (await getMessages()).notFound.pageTitle,
     };
   }
 
@@ -165,7 +166,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const seo = localeSeo(`/${page.slug}`, await getLocale(), seoSettings.siteUrl, !isPreview);
   const title = page.seoTitle || page.title;
   return {
-    title: `${title} | Stonehill Church`,
+    title,
     description: page.seoDescription || "",
     alternates: seo.alternates,
     openGraph: {

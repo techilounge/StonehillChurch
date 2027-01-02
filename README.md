@@ -184,6 +184,15 @@ Events and announcements have a "When it ends" setting: *Keep as is* (default), 
 
 To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/end-actions`.
 
+### Podcast block
+
+Add Block → **Podcast** lists the newest episodes of a podcast from its RSS feed (`types/pageBuilder.ts` `PodcastContent`).
+
+- **Feed address:** `lib/podcast/feedUrl.ts` accepts only http(s) addresses on named public hosts (no IP addresses, local names, ports or logins). The check runs in the editor, when saving (`getUnsafeUrlsInDocument`) and on every redirect, because the server fetches the address.
+- **Reading:** `lib/podcast/server.ts` downloads the feed (8 s timeout, 8 MB limit, redirects followed by hand) and `lib/podcast/feed.ts` parses it with fast-xml-parser. The parsed result (up to 20 episodes) is cached for an hour under the `podcast-feeds` tag; failures are not cached and the block says the episodes can't be shown right now.
+- **Rendering:** public pages render page-builder content through `ServerPageBuilder`, which loads the feeds on the server and hands them to the client renderer. The admin canvas shows a placeholder; "Check feed" (`app/admin/cms/podcastActions.ts`, content:update) reads the feed fresh.
+- **CSP:** `media-src 'self' https:` lets episodes play from any podcast host. Feed artwork is not shown (images stay limited to the hosts in `img-src`).
+
 ### Pages: built-in site pages, drafts and preview links
 
 Every public page has a record in **Pages**. Built-in pages (records with a `systemKey`) are defined in `lib/sitePages/registry.ts`: route, record slug, and default content copied from the original page. Their layout stays in code; the record holds the wording, images, links, search fields and section order (`siteSections`, field lists in `lib/sitePages/sectionTypes.ts`).

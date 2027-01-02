@@ -87,6 +87,7 @@ describe("admin pages", () => {
     "app/admin/layout.tsx", // root <html> shell only; checked below to never gate
     "app/admin/cms/actions.ts", // server actions; each checks the session
     "app/admin/cms/pageActions.ts", // server actions for Pages; each checks the session
+    "app/admin/cms/podcastActions.ts", // page-builder "Check feed"; checks the session
   ]);
 
   it("signed-in pages are all inside the (console) group", () => {
