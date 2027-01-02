@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { getCurrentAdminSession } from "@/lib/api/adminSession";
-import { downloadPodcastFeed } from "@/lib/podcast/server";
+import { downloadPodcastFeed, getPodcastFeed } from "@/lib/podcast/server";
+import { checkFeedUrl } from "@/lib/podcast/feedUrl";
+import type { PodcastFeed } from "@/lib/podcast/feed";
 
 export type PodcastFeedCheck =
   | { ok: true; title: string; episodeCount: number; latestTitle: string | null; latestDate: string | null; playable: number }
@@ -37,4 +39,17 @@ export async function checkPodcastFeedAction(feedUrl: string): Promise<PodcastFe
         : reason;
     return { ok: false, message };
   }
+}
+
+/**
+ * The editor canvas's copy of a feed: the same cached result visitors get, so
+ * the canvas matches the live page and opening the editor doesn't refetch.
+ * null when the address is not allowed or the feed can't be read right now.
+ */
+export async function previewPodcastFeedAction(feedUrl: string): Promise<PodcastFeed | null> {
+  const auth = await getCurrentAdminSession("content:update");
+  if (!auth.ok) return null;
+  const parsed = z.string().trim().min(1).max(2000).safeParse(feedUrl);
+  if (!parsed.success || !checkFeedUrl(parsed.data).ok) return null;
+  return getPodcastFeed(parsed.data);
 }

@@ -1,13 +1,14 @@
 import type { PageBlock } from "@/types/pageBuilder";
 import { isValidGoogleMapsEmbedUrl, isValidSafeUrl } from "@/lib/pageBuilderSafety";
+import { extractYouTubeVideoId } from "@/lib/youtube";
+import { checkFeedUrl } from "@/lib/podcast/feedUrl";
 
 export type BlockWarning = { level: "warn" | "error"; text: string };
 
 /**
  * Block types the canvas draws with the public site's renderer, so the editor
- * shows what visitors will see. The rest keep an editor drawing: images and
- * videos (drag-to-resize handles), spacers (invisible on the site), Columns
- * blocks (nested drop zones) and podcasts (feeds are only loaded for visitors).
+ * shows what visitors will see. Columns blocks keep an editor frame (each
+ * column is a drop zone), but the blocks inside them are drawn the same way.
  */
 const PUBLIC_RENDERED = new Set<PageBlock["type"]>([
   "heading",
@@ -23,6 +24,10 @@ const PUBLIC_RENDERED = new Set<PageBlock["type"]>([
   "carousel",
   "countdown",
   "googleMap",
+  "image",
+  "video",
+  "spacer",
+  "podcast",
 ]);
 
 /**
@@ -40,6 +45,12 @@ export function usesPublicRendering(block: PageBlock): boolean {
       return filled(c.text);
     case "html":
       return filled(c.html);
+    case "image":
+      return filled(c.url);
+    case "video":
+      return filled(c.url) && isValidSafeUrl(c.url as string) && !!extractYouTubeVideoId(c.url as string);
+    case "podcast":
+      return filled(c.feedUrl) && checkFeedUrl(c.feedUrl as string).ok;
     case "gallery":
     case "carousel":
       return Array.isArray(c.images) && c.images.length > 0;
@@ -82,6 +93,10 @@ export function blockWarnings(block: PageBlock): BlockWarning[] {
       break;
     case "iconBox":
       unsafe(s("url"), `Unsafe URL: "${s("url")}"`);
+      break;
+    case "image":
+      unsafe(s("url"), `Unsafe image URL: "${s("url")}"`);
+      if (s("url") && !s("alt").trim()) out.push({ level: "warn", text: "Missing alt text" });
       break;
     case "cta":
       unsafe(s("buttonUrl"), "Unsafe CTA button URL");

@@ -6,6 +6,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { PageBlock } from "@/types/pageBuilder";
 
+// The canvas loads podcast episodes through a server action.
+vi.mock("@/app/admin/cms/podcastActions", () => ({
+  previewPodcastFeedAction: async () => null,
+  checkPodcastFeedAction: async () => ({ ok: false, message: "" }),
+}));
 vi.mock("@/components/admin/page-builder/PageBuilderContext", () => ({
   usePageBuilder: () => ({
     handleReorderBlocks: () => {},

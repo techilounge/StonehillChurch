@@ -260,37 +260,6 @@ function PageBuilderEditor({
     return () => window.clearTimeout(timer);
   }, [formData, isDirty, storageKey, recovery]);
 
-  // ── Unsaved-changes guard: closing/reloading the tab, and clicking links
-  // to other admin screens.
-  React.useEffect(() => {
-    if (!isDirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (leavingRef.current) return;
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    const onClick = (e: MouseEvent) => {
-      if (leavingRef.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const anchor = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
-      const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-      if (!window.confirm("You have unsaved changes. Leave this page and lose them?")) {
-        e.preventDefault();
-        e.stopPropagation();
-      } else {
-        leavingRef.current = true;
-      }
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [isDirty]);
-
   // Browser Back/Forward: while there are unsaved changes, an extra history
   // entry for this same address sits on top, so Back lands on this page
   // first and the editor can ask before really leaving.
@@ -299,6 +268,56 @@ function PageBuilderEditor({
   React.useLayoutEffect(() => {
     isDirtyRef.current = isDirty;
   });
+
+  // Leaving the editor in the app. While the guard entry is on top, the next
+  // screen replaces it, so history keeps one entry for the editor and one
+  // Back from the next screen returns here.
+  const leaveTo = React.useCallback(
+    (href: string) => {
+      leavingRef.current = true;
+      if (guardEntryRef.current) {
+        guardEntryRef.current = false;
+        router.replace(href);
+      } else {
+        router.push(href);
+      }
+    },
+    [router],
+  );
+
+  // ── Unsaved-changes guard: closing/reloading the tab.
+  React.useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (leavingRef.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
+
+  // Clicking a link to another admin screen: asks first when there are
+  // unsaved changes, and leaves through leaveTo while the guard entry exists
+  // (also after saving, when the entry is still there).
+  React.useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (leavingRef.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      const dirty = isDirtyRef.current;
+      if (!dirty && !guardEntryRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (dirty && !window.confirm("You have unsaved changes. Leave this page and lose them?")) return;
+      leaveTo(url.pathname + url.search + url.hash);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [leaveTo]);
   React.useEffect(() => {
     if (!isDirty || guardEntryRef.current) return;
     window.history.pushState(window.history.state, "", window.location.href);
@@ -323,8 +342,7 @@ function PageBuilderEditor({
 
   const goBack = () => {
     if (isDirty && !window.confirm("You have unsaved changes. Leave the editor and lose them?")) return;
-    leavingRef.current = true;
-    router.push(backHref);
+    leaveTo(backHref);
   };
 
   // ── Autosave (only where it can't change what visitors see; see autosavePlan).
@@ -455,13 +473,12 @@ function PageBuilderEditor({
 
       if (isNew) {
         // A new document has no edit address yet; go to the list like before.
-        leavingRef.current = true;
         try {
           window.localStorage.removeItem(storageKey);
         } catch {
           // ignore
         }
-        router.push(`/admin/${module === "ministries" ? "ministries" : "pages"}`);
+        leaveTo(`/admin/${module === "ministries" ? "ministries" : "pages"}`);
         router.refresh();
         return true;
       }

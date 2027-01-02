@@ -553,3 +553,21 @@ export function getUnsafeUrlsInDocument(sections: PageBuilderSection[]): string[
 
   return unsafeUrls;
 }
+
+/** Tailwind class names the spacer settings used to store, as lengths. */
+const LEGACY_SPACER_HEIGHTS: Record<string, string> = { "h-4": "1rem", "h-8": "2rem", "h-16": "4rem", "h-32": "8rem" };
+
+/**
+ * A spacer's height as CSS. Reads `height` (a CSS length), then the class names
+ * older spacers stored ("h-8", also in `heightDesktop`); defaults to 2rem.
+ */
+export function spacerHeight(content: { height?: string; heightDesktop?: string } | undefined): string {
+  const h = content?.height?.trim();
+  const d = content?.heightDesktop?.trim();
+  return (
+    (h && h !== "auto" ? safeCssLength(h) : undefined) ||
+    (h ? LEGACY_SPACER_HEIGHTS[h] : undefined) ||
+    (d ? LEGACY_SPACER_HEIGHTS[d] || (d !== "auto" ? safeCssLength(d) : undefined) : undefined) ||
+    "2rem"
+  );
+}
