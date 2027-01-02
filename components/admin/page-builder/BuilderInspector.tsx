@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Settings } from "lucide-react";
+import { MousePointerClick } from "lucide-react";
+import { InspectorGroup, TextColorControl } from "./InspectorGroup";
+import { blockLabel, sectionDisplayName } from "./sectionLabels";
 import { SelectInput } from "@/components/forms/SelectInput";
 import { TextInput } from "@/components/forms/TextInput";
 import { TextArea } from "@/components/forms/TextArea";
@@ -84,6 +86,8 @@ export function BuilderInspector() {
   const {
     formData,
     selectedElementId,
+    setSelectedElementId,
+    devicePreview,
     handleUpdateSection,
     handleChangeSectionLayout,
     handleUpdateBlock,
@@ -224,78 +228,112 @@ export function BuilderInspector() {
     }
   };
 
-  if (!selectedElementId) {
+  const heading = selectedBlock
+    ? `${blockLabel(selectedBlock.type)} block`
+    : selectedColumn
+      ? "Column"
+      : selectedRow
+        ? "Row"
+        : selectedSection
+          ? sectionDisplayName(selectedSection, builderData.sections.indexOf(selectedSection))
+          : "Settings";
+
+  if (!selectedElementId || !selectedSection) {
     return (
-      <div className="w-full lg:w-80 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col flex-none overflow-y-auto">
-        <div className="p-4 border-b border-slate-200 bg-slate-50/50 sticky top-0">
-          <h3 className="font-semibold text-slate-900 text-sm">Inspector</h3>
+      <div className="flex h-full w-full flex-col overflow-y-auto bg-white">
+        <div className="sticky top-0 z-[1] border-b border-slate-200 bg-white px-4 py-3">
+          <h2 className="text-sm font-semibold text-slate-900">Settings</h2>
         </div>
-        <div className="p-4 flex flex-col items-center justify-center text-center py-12 text-slate-400">
-          <Settings className="h-8 w-8 mb-3 opacity-20" />
-          <p className="text-sm">Select a section or block to edit its properties.</p>
+        <div className="flex flex-col items-center px-6 py-12 text-center">
+          <MousePointerClick className="mb-3 h-8 w-8 text-slate-300" aria-hidden="true" />
+          <p className="text-sm font-medium text-slate-800">Nothing selected</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Click a section, row, column or block on the canvas, or pick one in Page structure, to see its settings here.
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full lg:w-80 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col flex-none overflow-y-auto">
-      <div className="p-4 border-b border-slate-200 bg-slate-50/50 sticky top-0">
-        <h3 className="font-semibold text-slate-900 text-sm">
-          {selectedBlock
-            ? "Block Settings"
-            : selectedColumn
-              ? "Column Settings"
-              : selectedRow
-                ? "Row Settings"
-                : "Section Settings"}
-        </h3>
-      </div>
-      <div className="p-4 space-y-6">
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-          <span className="text-xs font-mono text-slate-500 break-all">ID: {selectedElementId}</span>
+    <div className="flex h-full w-full flex-col overflow-y-auto bg-white">
+      <div className="sticky top-0 z-[1] border-b border-slate-200 bg-white px-4 py-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          {selectedBlock ? "Block" : selectedColumn ? "Column" : selectedRow ? "Row" : "Section"} settings
+        </p>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate text-sm font-semibold text-slate-900">{heading}</h2>
+          <button
+            type="button"
+            onClick={() => setSelectedElementId(null)}
+            className="shrink-0 rounded px-1.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          >
+            Deselect
+          </button>
         </div>
+        {devicePreview !== "desktop" && (
+          <p className="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
+            Editing <strong>{devicePreview}</strong> spacing. Values you change here apply to {devicePreview} only; the rest comes from desktop.
+          </p>
+        )}
+      </div>
 
+      <div>
         {selectedBlock ? (
-          <BlockInspector
-            sectionId={selectedSection!.id}
-            block={selectedBlock}
-            onChange={(updates) => handleUpdateBlock(selectedSection!.id, selectedBlock!.id, updates, selectedColumnId)}
-            onOpenMediaSelector={(field) => {
-              setMediaTarget({
-                sectionId: selectedSection!.id,
-                blockId: selectedBlock!.id,
-                field,
-                columnId: selectedColumnId,
-              });
-              setIsMediaOpen(true);
-            }}
-          />
+          <>
+            <InspectorGroup title="Content">
+              <BlockInspector
+                sectionId={selectedSection.id}
+                block={selectedBlock}
+                onChange={(updates) => handleUpdateBlock(selectedSection!.id, selectedBlock!.id, updates, selectedColumnId)}
+                onOpenMediaSelector={(field) => {
+                  setMediaTarget({
+                    sectionId: selectedSection!.id,
+                    blockId: selectedBlock!.id,
+                    field,
+                    columnId: selectedColumnId,
+                  });
+                  setIsMediaOpen(true);
+                }}
+              />
+            </InspectorGroup>
+            <AdvancedGroup id={selectedElementId} />
+          </>
         ) : selectedColumn ? (
-          <ColumnInspector
-            column={selectedColumn}
-            onChange={(updates) =>
-              handleUpdateColumn(
-                selectedSection!.id,
-                selectedColumn!.id,
-                updates,
-                selectedRow?.id,
-              )
-            }
-          />
+          <>
+            <ColumnInspector
+              column={selectedColumn}
+              onChange={(updates) =>
+                handleUpdateColumn(
+                  selectedSection.id,
+                  selectedColumn!.id,
+                  updates,
+                  selectedRow?.id,
+                )
+              }
+            />
+            <AdvancedGroup id={selectedElementId} />
+          </>
         ) : selectedRow ? (
-          <RowInspector
-            row={selectedRow}
-            onChange={(updates) => handleUpdateRow(selectedSection!.id, selectedRow!.id, updates)}
-            onLayoutChange={(layout) => handleChangeRowLayout(selectedSection!.id, selectedRow!.id, layout)}
-          />
-        ) : selectedSection ? (
-          <SectionInspector
-            section={selectedSection}
-            onChange={(updates) => handleUpdateSection(selectedSection!.id, updates)}
-            onLayoutChange={(layout) => handleChangeSectionLayout(selectedSection!.id, layout)}
-          />
-        ) : null}
+          <>
+            <RowInspector
+              row={selectedRow}
+              onChange={(updates) => handleUpdateRow(selectedSection!.id, selectedRow!.id, updates)}
+              onLayoutChange={(layout) => handleChangeRowLayout(selectedSection!.id, selectedRow!.id, layout)}
+            />
+            <AdvancedGroup id={selectedElementId} />
+          </>
+        ) : (
+          <>
+            <SectionInspector
+              section={selectedSection}
+              index={builderData.sections.indexOf(selectedSection)}
+              onChange={(updates) => handleUpdateSection(selectedSection!.id, updates)}
+              onLayoutChange={(layout) => handleChangeSectionLayout(selectedSection!.id, layout)}
+            />
+            <AdvancedGroup id={selectedElementId} />
+          </>
+        )}
       </div>
 
       <MediaSelectorDialog
@@ -310,78 +348,218 @@ export function BuilderInspector() {
   );
 }
 
-function SectionInspector({ section, onChange, onLayoutChange }: {
+/** Writes a padding/margin value into the field for the given device. */
+function spacingField(
+  kind: "padding" | "margin",
+  device: "desktop" | "tablet" | "mobile",
+  next: SectionStyle["paddingValues"],
+): Partial<SectionStyle> {
+  const base = kind === "padding" ? "paddingValues" : "marginValues";
+  const key = (device === "desktop" ? base : device === "tablet" ? `${base}Tablet` : `${base}Mobile`) as keyof SectionStyle;
+  return { [key]: next } as Partial<SectionStyle>;
+}
+
+function hasResponsiveOverrides(style: SectionStyle | undefined): boolean {
+  return !!(style?.paddingValuesTablet || style?.paddingValuesMobile || style?.marginValuesTablet || style?.marginValuesMobile);
+}
+
+/** Lists and clears the tablet/mobile spacing overrides of an element. */
+function ResponsiveGroup({ style, onChange }: { style: SectionStyle | undefined; onChange: (next: SectionStyle) => void }) {
+  const { devicePreview, setDevicePreview } = usePageBuilder();
+  const rows: { device: "tablet" | "mobile"; padding: boolean; margin: boolean }[] = [
+    { device: "tablet", padding: !!style?.paddingValuesTablet, margin: !!style?.marginValuesTablet },
+    { device: "mobile", padding: !!style?.paddingValuesMobile, margin: !!style?.marginValuesMobile },
+  ];
+  const any = hasResponsiveOverrides(style);
+  return (
+    <InspectorGroup
+      title="Responsive"
+      defaultOpen={false}
+      badge={any ? <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">Overrides</span> : null}
+      description="Tablet and mobile use the desktop spacing unless you give them their own. Switch device in the toolbar (or in a spacing control) to edit a device's values; switching device never changes any value."
+    >
+      <ul className="space-y-2">
+        {rows.map((r) => (
+          <li key={r.device} className="flex items-center justify-between gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs">
+            <span>
+              <span className="font-semibold capitalize text-slate-900">{r.device}</span>
+              <span className="ml-1.5 text-slate-600">
+                {r.padding || r.margin
+                  ? `Own ${[r.padding && "padding", r.margin && "margin"].filter(Boolean).join(" and ")}`
+                  : "Inherits desktop"}
+              </span>
+            </span>
+            <span className="flex items-center gap-2">
+              {devicePreview !== r.device && (
+                <button type="button" className="font-medium text-stonehill-primary underline-offset-2 hover:underline" onClick={() => setDevicePreview(r.device)}>
+                  Edit
+                </button>
+              )}
+              {(r.padding || r.margin) && (
+                <button
+                  type="button"
+                  className="font-medium text-red-700 hover:underline"
+                  onClick={() => {
+                    const suffix = r.device === "tablet" ? "Tablet" : "Mobile";
+                    const next = { ...style };
+                    delete next[`paddingValues${suffix}` as keyof SectionStyle];
+                    delete next[`marginValues${suffix}` as keyof SectionStyle];
+                    onChange(next);
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </InspectorGroup>
+  );
+}
+
+function AdvancedGroup({ id }: { id: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <InspectorGroup title="Advanced" defaultOpen={false}>
+      <div className="space-y-1.5">
+        <InspectorLabel tooltip="The element's internal identifier. Support may ask for it; you never need to change it.">Element ID</InspectorLabel>
+        <div className="flex items-center gap-2">
+          <code className="min-w-0 flex-1 break-all rounded bg-slate-50 px-2 py-1 text-xs text-slate-700">{id}</code>
+          <button
+            type="button"
+            className="shrink-0 text-xs font-medium text-stonehill-primary hover:underline"
+            onClick={() => {
+              void navigator.clipboard?.writeText(id).then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              });
+            }}
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      </div>
+    </InspectorGroup>
+  );
+}
+
+function SectionInspector({ section, index, onChange, onLayoutChange }: {
   section: PageBuilderSection,
+  index: number,
   onChange: (updates: Partial<PageBuilderSection>) => void,
   onLayoutChange: (layout: NonNullable<PageBuilderSection["layout"]>) => void,
 }) {
+  const { canModifyLayout } = usePageBuilder();
   // Sections that have been migrated to the rows shape configure layout
   // per row, so the legacy section-level layout/alignment controls are
   // hidden in that case.
   const usesRows = !!section.rows && section.rows.length > 0;
   return (
     <>
-      {!usesRows && (
+      <InspectorGroup title="Content">
         <div className="space-y-1.5">
-          <InspectorLabel tooltip="How this section's content is split horizontally. Mobile stacks every column.">Layout Structure</InspectorLabel>
-          <SelectInput
-            value={section.layout || "1-col"}
-            onChange={(e) => onLayoutChange(e.target.value as NonNullable<PageBuilderSection["layout"]>)}
-          >
-            <option value="1-col">Single Column</option>
-            <option value="2-col">Two Columns (1:1)</option>
-            <option value="3-col">Three Columns (1:1:1)</option>
-            <option value="4-col">Four Columns (1:1:1:1)</option>
-            <option value="left-sidebar">Left Sidebar (1:3)</option>
-            <option value="right-sidebar">Right Sidebar (3:1)</option>
-          </SelectInput>
+          <InspectorLabel tooltip="A label to find this section in Page structure. Visitors never see it.">Section name</InspectorLabel>
+          <TextInput
+            value={section.name ?? ""}
+            maxLength={80}
+            placeholder={`Section ${index + 1}`}
+            disabled={!canModifyLayout}
+            onChange={(e) => onChange({ name: e.target.value ? e.target.value.slice(0, 80) : undefined })}
+          />
         </div>
-      )}
+        <label className="flex items-start gap-2 text-sm text-slate-900">
+          <input
+            type="checkbox"
+            checked={!section.hidden}
+            disabled={!canModifyLayout}
+            onChange={(e) => onChange({ hidden: e.target.checked ? undefined : true })}
+            className="mt-0.5 h-4 w-4 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+          />
+          <span>
+            <span className="font-semibold">Show this section to visitors</span>
+            <span className="block text-xs text-slate-600">Untick to hide it from the site without deleting it.</span>
+          </span>
+        </label>
+        {usesRows && (
+          <p className="text-xs text-slate-600">
+            Add text, images and buttons with <strong>Add Block</strong> inside the section on the canvas; select a block to edit it.
+          </p>
+        )}
+      </InspectorGroup>
 
-      {!usesRows && section.layout && section.layout !== "1-col" && (
+      <InspectorGroup title="Layout">
+        {!usesRows && (
+          <div className="space-y-1.5">
+            <InspectorLabel tooltip="How this section's content is split horizontally. Mobile stacks every column.">Layout Structure</InspectorLabel>
+            <SelectInput
+              value={section.layout || "1-col"}
+              onChange={(e) => onLayoutChange(e.target.value as NonNullable<PageBuilderSection["layout"]>)}
+            >
+              <option value="1-col">Single Column</option>
+              <option value="2-col">Two Columns (1:1)</option>
+              <option value="3-col">Three Columns (1:1:1)</option>
+              <option value="4-col">Four Columns (1:1:1:1)</option>
+              <option value="left-sidebar">Left Sidebar (1:3)</option>
+              <option value="right-sidebar">Right Sidebar (3:1)</option>
+            </SelectInput>
+          </div>
+        )}
+
+        {!usesRows && section.layout && section.layout !== "1-col" && (
+          <div className="space-y-1.5">
+            <InspectorLabel tooltip="How columns of different heights line up vertically. Stretch makes them equal height.">Column Vertical Alignment</InspectorLabel>
+            <SelectInput
+              value={section.style?.alignItems || "start"}
+              onChange={(e) => onChange({ style: { ...section.style, alignItems: e.target.value as NonNullable<PageBuilderSection["style"]>["alignItems"] } })}
+            >
+              <option value="start">Top — auto height (recommended)</option>
+              <option value="stretch">Stretch — equal height</option>
+              <option value="center">Center</option>
+              <option value="end">Bottom</option>
+            </SelectInput>
+            <p className="text-xs text-slate-500">Top lets each column shrink to its own content. Stretch forces all columns to equal height.</p>
+          </div>
+        )}
+
         <div className="space-y-1.5">
-          <InspectorLabel tooltip="How columns of different heights line up vertically. Stretch makes them equal height.">Column Vertical Alignment</InspectorLabel>
-          <SelectInput
-            value={section.style?.alignItems || "start"}
-            onChange={(e) => onChange({ style: { ...section.style, alignItems: e.target.value as NonNullable<PageBuilderSection["style"]>["alignItems"] } })}
-          >
-            <option value="start">Top — auto height (recommended)</option>
-            <option value="stretch">Stretch — equal height</option>
-            <option value="center">Center</option>
-            <option value="end">Bottom</option>
-          </SelectInput>
-          <p className="text-xs text-slate-500">Top lets each column shrink to its own content. Stretch forces all columns to equal height.</p>
+          <InspectorLabel tooltip="Boxed keeps content inside the page's max width. Full width stretches the section across the whole screen (useful for hero strips and image bands).">Content width</InspectorLabel>
+          <div role="radiogroup" aria-label="Content width" className="grid grid-cols-2 gap-2">
+            {([
+              { value: "content", label: "Boxed", hint: "Centered, page width" },
+              { value: "full", label: "Full width", hint: "Edge to edge" },
+            ] as const).map((o) => {
+              const active = (section.style?.layoutWidth || "content") === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => onChange({ style: { ...section.style, layoutWidth: o.value } })}
+                  className={`rounded-lg border p-2 text-left ${active ? "border-stonehill-accent bg-stonehill-accent/5 ring-1 ring-stonehill-accent" : "border-slate-200 hover:border-slate-300"}`}
+                >
+                  <span className={`mb-1.5 block h-6 rounded-sm bg-slate-100 ${o.value === "content" ? "mx-3" : ""}`} aria-hidden="true">
+                    <span className={`block h-full rounded-sm ${active ? "bg-stonehill-accent/40" : "bg-slate-300"}`} />
+                  </span>
+                  <span className="block text-xs font-semibold text-slate-900">{o.label}</span>
+                  <span className="block text-[11px] text-slate-600">{o.hint}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+      </InspectorGroup>
 
-      <div className="space-y-1.5">
-        <InspectorLabel tooltip="Boxed keeps content inside the page's max width. Full Width breaks out to span the entire viewport (useful for hero strips and image bands).">Content Width</InspectorLabel>
-        <SelectInput
-          value={section.style?.layoutWidth || "content"}
-          onChange={(e) => onChange({ style: { ...section.style, layoutWidth: optionValue<NonNullable<SectionStyle["layoutWidth"]>>(e) } })}
-        >
-          <option value="content">Boxed (Content Width)</option>
-          <option value="full">Full Width</option>
-        </SelectInput>
-      </div>
-
+      <InspectorGroup title="Spacing">
       <PaddingControlV2
         desktop={section.style?.paddingValues}
         tablet={section.style?.paddingValuesTablet}
         mobile={section.style?.paddingValuesMobile}
         onChange={(device, next) =>
-          onChange({
-            style: {
-              ...section.style,
-              ...(device === "desktop"
-                ? { paddingValues: next }
-                : device === "tablet"
-                  ? { paddingValuesTablet: next }
-                  : { paddingValuesMobile: next }),
-            },
-          })
+          onChange({ style: { ...section.style, ...spacingField("padding", device, next) } })
         }
-        tooltip="Per-side padding for the section. Switch the device tabs to set tablet/mobile overrides — they inherit from desktop until you set them."
+        tooltip="Space inside the section, between its edge and its content. Tablet and mobile use the desktop value until you set their own."
       />
 
       <MarginControl
@@ -389,24 +567,27 @@ function SectionInspector({ section, onChange, onLayoutChange }: {
         tablet={section.style?.marginValuesTablet}
         mobile={section.style?.marginValuesMobile}
         onChange={(device, next) =>
-          onChange({
-            style: {
-              ...section.style,
-              ...(device === "desktop"
-                ? { marginValues: next }
-                : device === "tablet"
-                  ? { marginValuesTablet: next }
-                  : { marginValuesMobile: next }),
-            },
-          })
+          onChange({ style: { ...section.style, ...spacingField("margin", device, next) } })
         }
-        tooltip="Per-side margin for the section (negative values allowed). Tablet/mobile inherit from desktop until overridden."
+        tooltip="Space outside the section, pushing neighbours away (negative values pull them closer). Tablet and mobile use the desktop value until you set their own."
       />
+      </InspectorGroup>
 
-      <BackgroundPanel
-        value={section.style}
-        onChange={(nextStyle) => onChange({ style: nextStyle })}
-      />
+      <InspectorGroup title="Typography" defaultOpen={false}>
+        <TextColorControl
+          value={section.style?.textColor}
+          onChange={(textColor) => onChange({ style: { ...section.style, textColor } })}
+        />
+      </InspectorGroup>
+
+      <InspectorGroup title="Background" defaultOpen={false}>
+        <BackgroundPanel
+          value={section.style}
+          onChange={(nextStyle) => onChange({ style: nextStyle })}
+        />
+      </InspectorGroup>
+
+      <ResponsiveGroup style={section.style} onChange={(style) => onChange({ style })} />
     </>
   );
 }
@@ -419,54 +600,48 @@ function RowInspector({ row, onChange, onLayoutChange }: {
   const isMultiCol = row.columns.length > 1;
   return (
     <>
-      <div className="space-y-1.5">
-        <InspectorLabel tooltip="How this row's columns are split. Mobile always stacks them into a single column.">Row Layout</InspectorLabel>
-        <SelectInput
-          value={row.layout || "1-col"}
-          onChange={(e) => onLayoutChange(e.target.value as NonNullable<PageBuilderRow["layout"]>)}
-        >
-          <option value="1-col">Single Column</option>
-          <option value="2-col">Two Columns (1:1)</option>
-          <option value="3-col">Three Columns (1:1:1)</option>
-          <option value="4-col">Four Columns (1:1:1:1)</option>
-          <option value="left-sidebar">Left Sidebar (1:3)</option>
-          <option value="right-sidebar">Right Sidebar (3:1)</option>
-        </SelectInput>
-        <p className="text-xs text-slate-500">Drag the bar between columns in the canvas to fine-tune widths.</p>
-      </div>
-
-      {isMultiCol && (
+      <InspectorGroup title="Layout">
         <div className="space-y-1.5">
-          <InspectorLabel tooltip="How columns of different heights line up vertically. Stretch makes them equal height.">Column Vertical Alignment</InspectorLabel>
+          <InspectorLabel tooltip="How this row's columns are split. Mobile always stacks them into a single column.">Row Layout</InspectorLabel>
           <SelectInput
-            value={row.style?.alignItems || "start"}
-            onChange={(e) => onChange({ style: { ...row.style, alignItems: e.target.value as NonNullable<PageBuilderRow["style"]>["alignItems"] } })}
+            value={row.layout || "1-col"}
+            onChange={(e) => onLayoutChange(e.target.value as NonNullable<PageBuilderRow["layout"]>)}
           >
-            <option value="start">Top — auto height (recommended)</option>
-            <option value="stretch">Stretch — equal height</option>
-            <option value="center">Center</option>
-            <option value="end">Bottom</option>
+            <option value="1-col">Single Column</option>
+            <option value="2-col">Two Columns (1:1)</option>
+            <option value="3-col">Three Columns (1:1:1)</option>
+            <option value="4-col">Four Columns (1:1:1:1)</option>
+            <option value="left-sidebar">Left Sidebar (1:3)</option>
+            <option value="right-sidebar">Right Sidebar (3:1)</option>
           </SelectInput>
+          <p className="text-xs text-slate-500">Drag the bar between columns in the canvas to fine-tune widths.</p>
         </div>
-      )}
 
+        {isMultiCol && (
+          <div className="space-y-1.5">
+            <InspectorLabel tooltip="How columns of different heights line up vertically. Stretch makes them equal height.">Column Vertical Alignment</InspectorLabel>
+            <SelectInput
+              value={row.style?.alignItems || "start"}
+              onChange={(e) => onChange({ style: { ...row.style, alignItems: e.target.value as NonNullable<PageBuilderRow["style"]>["alignItems"] } })}
+            >
+              <option value="start">Top — auto height (recommended)</option>
+              <option value="stretch">Stretch — equal height</option>
+              <option value="center">Center</option>
+              <option value="end">Bottom</option>
+            </SelectInput>
+          </div>
+        )}
+      </InspectorGroup>
+
+      <InspectorGroup title="Spacing">
       <PaddingControlV2
         desktop={row.style?.paddingValues}
         tablet={row.style?.paddingValuesTablet}
         mobile={row.style?.paddingValuesMobile}
         onChange={(device, next) =>
-          onChange({
-            style: {
-              ...row.style,
-              ...(device === "desktop"
-                ? { paddingValues: next }
-                : device === "tablet"
-                  ? { paddingValuesTablet: next }
-                  : { paddingValuesMobile: next }),
-            },
-          })
+          onChange({ style: { ...row.style, ...spacingField("padding", device, next) } })
         }
-        tooltip="Per-side padding. Switch the device tabs to set tablet/mobile overrides — they inherit from desktop until you set them."
+        tooltip="Space inside the row, between its edge and its content. Tablet and mobile use the desktop value until you set their own."
       />
 
       <MarginControl
@@ -474,24 +649,27 @@ function RowInspector({ row, onChange, onLayoutChange }: {
         tablet={row.style?.marginValuesTablet}
         mobile={row.style?.marginValuesMobile}
         onChange={(device, next) =>
-          onChange({
-            style: {
-              ...row.style,
-              ...(device === "desktop"
-                ? { marginValues: next }
-                : device === "tablet"
-                  ? { marginValuesTablet: next }
-                  : { marginValuesMobile: next }),
-            },
-          })
+          onChange({ style: { ...row.style, ...spacingField("margin", device, next) } })
         }
-        tooltip="Per-side margin (negative values allowed). Tablet/mobile inherit from desktop until overridden."
+        tooltip="Space outside the row, pushing neighbours away (negative values pull them closer). Tablet and mobile use the desktop value until you set their own."
       />
+      </InspectorGroup>
 
-      <BackgroundPanel
-        value={row.style}
-        onChange={(nextStyle) => onChange({ style: nextStyle })}
-      />
+      <InspectorGroup title="Typography" defaultOpen={false}>
+        <TextColorControl
+          value={row.style?.textColor}
+          onChange={(textColor) => onChange({ style: { ...row.style, textColor } })}
+        />
+      </InspectorGroup>
+
+      <InspectorGroup title="Background" defaultOpen={false}>
+        <BackgroundPanel
+          value={row.style}
+          onChange={(nextStyle) => onChange({ style: nextStyle })}
+        />
+      </InspectorGroup>
+
+      <ResponsiveGroup style={row.style} onChange={(style) => onChange({ style })} />
     </>
   );
 }
@@ -505,6 +683,7 @@ function ColumnInspector({
 }) {
   return (
     <>
+      <InspectorGroup title="Spacing">
       <PaddingControlV2
         desktop={column.style?.paddingValues}
         tablet={column.style?.paddingValuesTablet}
@@ -543,6 +722,9 @@ function ColumnInspector({
         tooltip="Per-side margin for this column (negative values allowed)."
       />
 
+      </InspectorGroup>
+
+      <InspectorGroup title="Layout">
       <div className="space-y-1.5">
         <InspectorLabel tooltip="Alignment of the elements and text inside the column.">Content Horizontal Alignment</InspectorLabel>
         <SelectInput
@@ -556,10 +738,14 @@ function ColumnInspector({
         </SelectInput>
       </div>
 
+      </InspectorGroup>
+
+      <InspectorGroup title="Background" defaultOpen={false}>
       <BackgroundPanel
         value={column.style}
         onChange={(nextStyle) => onChange({ style: nextStyle })}
       />
+      </InspectorGroup>
     </>
   );
 }

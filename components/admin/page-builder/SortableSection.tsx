@@ -7,7 +7,8 @@ import type { BlockType, PageBlock, PageBuilderSection, PageColumn } from "@/typ
 import { usePageBuilder, type PageBuilderContextType } from "./PageBuilderContext";
 import { BlockRenderer } from "./BlockRenderer";
 import { ColumnResizeSeparator } from "./ColumnResizeSeparator";
-import { ChevronUp, ChevronDown, Copy, Trash2 } from "lucide-react";
+import { ChevronUp, ChevronDown, Copy, Trash2, Eye, EyeOff } from "lucide-react";
+import { ADVANCED_BLOCKS, BASIC_BLOCKS, BLOCK_INFO, sectionDisplayName } from "./sectionLabels";
 import {
   effectiveBackgroundType,
   previewBackgroundFill,
@@ -130,9 +131,10 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
   const {
     selectedElementId,
     setSelectedElementId,
-    handleRemoveSection,
+    requestRemoveSection,
     handleReorderSections,
     handleDuplicateSection,
+    handleUpdateSection,
     handleAddBlock,
     handleAddRow,
     handleRemoveRow,
@@ -183,10 +185,12 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
       ref={setNodeRef} 
       style={style}
       data-section-id={section.id}
-      className={`relative group bg-white border rounded-xl transition-all ${
-        isSelected 
-          ? "border-stonehill-accent ring-1 ring-stonehill-accent shadow-xs" 
-          : "border-slate-200 hover:border-slate-300 shadow-xs"
+      className={`relative group scroll-mt-6 bg-white border rounded-xl motion-safe:transition-all ${
+        isSelected
+          ? "border-stonehill-accent ring-2 ring-stonehill-accent/60 shadow-sm"
+          : section.hidden
+            ? "border-dashed border-slate-300 hover:border-slate-400"
+            : "border-slate-200 hover:border-slate-300 shadow-xs"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -206,7 +210,7 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
       )}
 
       {canModifyLayout && (
-        <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1">
+        <div className={`absolute top-0 right-0 p-2 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-10 flex items-center gap-1 ${isSelected ? "opacity-100" : "opacity-0"}`}>
           <button 
             className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors disabled:opacity-30"
             onClick={(e) => {
@@ -242,25 +246,43 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
           >
             <Copy className="h-3.5 w-3.5" />
           </button>
-          <button 
+          <button
+            className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200 transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleUpdateSection(section.id, { hidden: !section.hidden });
+            }}
+            title={section.hidden ? "Show section to visitors" : "Hide section from visitors"}
+            aria-label={section.hidden ? "Show section to visitors" : "Hide section from visitors"}
+            aria-pressed={!!section.hidden}
+          >
+            {section.hidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+          </button>
+          <button
             className="h-7 w-7 flex items-center justify-center rounded-sm bg-white text-red-500 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-100 transition-colors"
             onClick={(e) => {
               e.stopPropagation();
-              handleRemoveSection(section.id);
+              requestRemoveSection(section.id);
             }}
-            title="Remove section"
-            aria-label="Remove section"
+            title="Delete section"
+            aria-label="Delete section"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      <div className="p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Section {index + 1}
+      <div className={`p-6 ${section.hidden ? "opacity-60" : ""}`}>
+        <div className="flex items-center gap-2 mb-4 pr-44">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
+            {sectionDisplayName(section, index)}
           </span>
+          {section.hidden && (
+            <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              <EyeOff className="h-3 w-3" aria-hidden="true" />
+              Hidden
+            </span>
+          )}
           {section.layout && section.layout !== "1-col" && (
             <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
               {section.layout}
@@ -417,8 +439,8 @@ export function SortableSection({ section, index, totalSections }: SortableSecti
 function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
 
-  const basicBlocks: BlockType[] = ["heading", "paragraph", "image", "button", "divider", "spacer"];
-  const advancedBlocks: BlockType[] = ["row", "video", "card", "gallery", "carousel", "iconText", "iconBox", "googleMap", "podcast", "countdown", "cta", "html"];
+  const basicBlocks = BASIC_BLOCKS;
+  const advancedBlocks = ADVANCED_BLOCKS;
 
   if (!isOpen) {
     return (
@@ -461,10 +483,11 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
                     onAdd(type);
                     setIsOpen(false);
                   }}
-                  className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent bg-slate-50 hover:bg-white transition-all flex items-center gap-1.5 capitalize"
+                  className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent bg-slate-50 hover:bg-white transition-all flex items-center gap-1.5"
+                  title={BLOCK_INFO[type].description}
                 >
-                  <Plus className="h-3 w-3 text-slate-400" />
-                  {type}
+                  <Plus className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  {BLOCK_INFO[type].label}
                 </button>
               ))}
             </div>
@@ -480,10 +503,11 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
                     onAdd(type);
                     setIsOpen(false);
                   }}
-                  className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent bg-slate-50 hover:bg-white transition-all flex items-center gap-1.5 capitalize"
+                  className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 rounded-md hover:border-stonehill-accent hover:text-stonehill-accent bg-slate-50 hover:bg-white transition-all flex items-center gap-1.5"
+                  title={BLOCK_INFO[type].description}
                 >
-                  <Plus className="h-3 w-3 text-slate-400" />
-                  {type}
+                  <Plus className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  {BLOCK_INFO[type].label}
                 </button>
               ))}
             </div>

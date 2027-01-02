@@ -90,6 +90,7 @@ export function podcastFeedUrls(stored: PageBuilderDocument | null | undefined):
   // Older documents keep columns on the section; normalizing gives every one rows.
   const document = normalizePageBuilderDocument(stored);
   for (const section of document.sections) {
+    if (section.hidden) continue;
     for (const row of section.rows ?? []) {
       for (const column of row.columns ?? []) collectFromBlocks(column.blocks, urls);
     }

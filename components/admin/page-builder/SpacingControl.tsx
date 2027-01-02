@@ -15,6 +15,14 @@ import type {
 } from "@/types/pageBuilder";
 
 const TOKEN_NAMES: SpacingTokenRef[] = ["xs", "sm", "md", "lg", "xl"];
+const TOKEN_LABEL: Record<SpacingTokenRef, string> = {
+  xs: "Extra small",
+  sm: "Small",
+  md: "Medium",
+  lg: "Large",
+  xl: "Extra large",
+};
+const SIDE_ARROW: Record<"top" | "right" | "bottom" | "left", string> = { top: "↑", right: "→", bottom: "↓", left: "←" };
 
 type Side = "top" | "right" | "bottom" | "left";
 
@@ -128,16 +136,26 @@ export function SpacingControl({
     onChange(devicePreview, undefined);
   };
 
+  const setNone = () => {
+    if (devicePreview === "desktop") onChange("desktop", undefined);
+    else onChange(devicePreview, { ...ZERO, unit, linked: true });
+  };
+  const isNone = !activeToken && effective.top === 0 && effective.right === 0 && effective.bottom === 0 && effective.left === 0;
+  const hasOverride = { desktop: !!desktop, tablet: !!tablet, mobile: !!mobile };
+  const inheritedFrom = devicePreview === "mobile" && tablet ? "Tablet" : "Desktop";
+
   const sideInput = (side: Side, srLabel: string) => (
-    <label className="flex items-center gap-1.5 text-xs text-slate-600">
-      <span className="w-3 font-semibold text-slate-500" aria-hidden="true">
-        {srLabel[0]}
+    <label className="flex items-center gap-1 text-xs text-slate-600">
+      <span className="w-3 text-center font-semibold text-slate-500" aria-hidden="true" title={srLabel}>
+        {SIDE_ARROW[side]}
       </span>
       <span className="sr-only">{srLabel}</span>
       <TextInput
         type="number"
         min={min}
         max={max}
+        step={unit === "px" ? 1 : 0.25}
+        inputMode="decimal"
         value={String(effective[side])}
         onChange={(e) => setSide(side, e.target.value)}
         disabled={!!activeToken}
@@ -149,7 +167,17 @@ export function SpacingControl({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <InspectorLabel tooltip={tooltip}>{label ?? (kind === "padding" ? "Padding" : "Margin")}</InspectorLabel>
+        <div className="flex items-center gap-2">
+          <InspectorLabel tooltip={tooltip ?? (kind === "padding" ? "Padding is space inside the element, between its edge and its content." : "Margin is space outside the element, pushing neighbours away.")}>{label ?? (kind === "padding" ? "Padding" : "Margin")}</InspectorLabel>
+          {devicePreview !== "desktop" && (
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${isInheriting ? "bg-slate-100 text-slate-600" : "bg-amber-100 text-amber-800"}`}
+              title={isInheriting ? `Uses the ${inheritedFrom} value` : `Has its own ${devicePreview} value`}
+            >
+              {isInheriting ? `Inherited from ${inheritedFrom}` : "Overridden"}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -159,7 +187,7 @@ export function SpacingControl({
             aria-pressed={linked}
             className={`inline-flex h-6 w-6 items-center justify-center rounded border transition-colors ${
               linked
-                ? "border-stonehill-accent bg-stonehill-accent/10 text-stonehill-accent"
+                ? "border-stonehill-accent bg-stonehill-accent/15 text-stonehill-primary"
                 : "border-slate-200 text-slate-500 hover:border-slate-300"
             }`}
           >
@@ -167,9 +195,9 @@ export function SpacingControl({
           </button>
           <button
             type="button"
-            onClick={() => onChange("desktop", undefined)}
-            title="Reset (clears all device overrides)"
-            aria-label={`Reset ${kind}`}
+            onClick={() => onChange(devicePreview, undefined)}
+            title={devicePreview === "desktop" ? `Reset ${kind} to the default` : `Reset the ${devicePreview} ${kind} (inherit again)`}
+            aria-label={devicePreview === "desktop" ? `Reset ${kind} to the default` : `Reset the ${devicePreview} ${kind}`}
             className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-slate-200 text-slate-500 hover:border-slate-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -191,12 +219,16 @@ export function SpacingControl({
               title={deviceLabel}
               className={`flex-1 inline-flex items-center justify-center gap-1 rounded px-2 py-1 text-xs transition-colors ${
                 active
-                  ? "bg-stonehill-accent/10 text-stonehill-accent font-semibold"
+                  ? "bg-stonehill-accent/15 text-stonehill-primary font-semibold"
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{deviceLabel}</span>
+              {value !== "desktop" && hasOverride[value] && (
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+              )}
+              {value !== "desktop" && hasOverride[value] && <span className="sr-only">(has its own value)</span>}
             </button>
           );
         })}
@@ -204,19 +236,20 @@ export function SpacingControl({
 
       {/* Token chip row — clicking a token applies it to all four sides; click
           "Custom" to drop the token and edit numbers directly. */}
-      <div role="radiogroup" aria-label="Spacing token" className="flex flex-wrap items-center gap-1">
+      <div role="radiogroup" aria-label={`${kind === "padding" ? "Padding" : "Margin"} preset`} className="flex flex-wrap items-center gap-1">
         <button
           type="button"
           role="radio"
-          aria-checked={!activeToken}
-          onClick={() => setToken(undefined)}
+          aria-checked={isNone}
+          onClick={setNone}
+          title="No space"
           className={`px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${
-            !activeToken
-              ? "bg-stonehill-accent/10 text-stonehill-accent border-stonehill-accent"
-              : "bg-white text-slate-500 border-slate-200 hover:border-slate-300"
+            isNone
+              ? "bg-stonehill-accent/15 text-stonehill-primary border-stonehill-accent"
+              : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
           }`}
         >
-          Custom
+          None
         </button>
         {TOKEN_NAMES.map((name) => {
           const active = activeToken === name;
@@ -227,17 +260,29 @@ export function SpacingControl({
               role="radio"
               aria-checked={active}
               onClick={() => setToken(name)}
-              title={`Spacing token: ${name.toUpperCase()}`}
+              title={`${TOKEN_LABEL[name]} (site spacing preset)`}
+              aria-label={TOKEN_LABEL[name]}
               className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase border transition-colors ${
                 active
-                  ? "bg-stonehill-accent/10 text-stonehill-accent border-stonehill-accent"
-                  : "bg-white text-slate-500 border-slate-200 hover:border-slate-300"
+                  ? "bg-stonehill-accent/15 text-stonehill-primary border-stonehill-accent"
+                  : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
               }`}
             >
               {name}
             </button>
           );
         })}
+        {!activeToken && !isNone && (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={true}
+            onClick={() => setToken(undefined)}
+            className="px-2 py-0.5 rounded text-[11px] font-medium border bg-stonehill-accent/15 text-stonehill-primary border-stonehill-accent"
+          >
+            Custom
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-4 gap-1.5">
@@ -250,9 +295,9 @@ export function SpacingControl({
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-slate-500">
           {activeToken
-            ? `Using token "${activeToken.toUpperCase()}" — edit in Settings → Design Tokens`
-            : isInheriting
-              ? `Inheriting from ${devicePreview === "mobile" && tablet ? "tablet" : "desktop"}`
+            ? `Preset ${TOKEN_LABEL[activeToken]}: sizes are set in Settings → Design Tokens`
+            : isInheriting && devicePreview !== "desktop"
+              ? `Type a value to override for ${devicePreview}`
               : linked
                 ? "All sides change together"
                 : "T / R / B / L"}
@@ -262,7 +307,7 @@ export function SpacingControl({
             <button
               type="button"
               onClick={inheritFromDesktop}
-              className="text-[11px] font-medium text-slate-500 hover:text-stonehill-accent"
+              className="text-[11px] font-medium text-slate-600 hover:text-slate-900 underline-offset-2 hover:underline"
               title={`Drop this ${devicePreview} override and inherit`}
             >
               Inherit
