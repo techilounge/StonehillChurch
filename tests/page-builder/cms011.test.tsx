@@ -33,10 +33,8 @@ describe("canvas rendering", () => {
     expect(usesPublicRendering(b("googleMap", { embedUrl: "https://www.google.com/maps/embed?pb=abc" }))).toBe(true);
   });
 
-  it("keeps the editor drawing for images, videos, spacers, Columns and podcasts", () => {
-    for (const type of ["image", "video", "spacer", "row", "podcast"]) {
-      expect(usesPublicRendering(b(type, { url: "https://example.org/a.jpg", columns: [] }))).toBe(false);
-    }
+  it("keeps the editor frame for Columns blocks (see cms012 for media, spacers, podcasts)", () => {
+    expect(usesPublicRendering(b("row", { columns: [] }))).toBe(false);
   });
 
   it("the public block renderer is what the canvas shows (block styles included)", () => {

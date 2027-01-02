@@ -28,6 +28,7 @@ import {
   isValidSafeUrl,
   safeCssColor,
   safeCssLength,
+  spacerHeight,
   sanitizeCornerRadius,
   sanitizeHtml,
   sanitizeStyle,
@@ -74,7 +75,8 @@ const COLUMN_ALIGN_CLASS: Record<string, string> = {
 
 export const MediaSettingsContext = React.createContext<MediaSettings>(DEFAULT_MEDIA_SETTINGS);
 /** undefined = feeds were not loaded (editor preview); a missing key = the feed could not be read. */
-const PodcastFeedsContext = React.createContext<Record<string, PodcastFeed | null> | undefined>(undefined);
+/** Podcast feeds by address; undefined means "not loaded" (the block shows a placeholder). */
+export const PodcastFeedsContext = React.createContext<Record<string, PodcastFeed | null> | undefined>(undefined);
 
 export function PageBuilderRenderer({ document: stored, spacingTokens, mediaSettings, podcastFeeds }: PageBuilderRendererProps) {
   if (!stored || !Array.isArray(stored.sections)) {
@@ -447,8 +449,13 @@ function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: s
   );
 }
 
-/** One block exactly as visitors see it (also used by the editor canvas). */
-export function PublicBlockRenderer({ block }: { block: PageBlock }) {
+/**
+ * One block exactly as visitors see it (also used by the editor canvas).
+ * `editorFill`: the editor canvas sizes and aligns image and video blocks on its
+ * own resizable frame, so the block fills that frame instead of applying its
+ * stored width, height and alignment a second time.
+ */
+export function PublicBlockRenderer({ block, editorFill = false }: { block: PageBlock; editorFill?: boolean }) {
   const mediaSettings = React.useContext(MediaSettingsContext);
   const t = useMessages();
   const { type, content, style = {} } = block;
@@ -582,14 +589,18 @@ export function PublicBlockRenderer({ block }: { block: PageBlock }) {
 
       return (
         <div
-          style={{
-            ...inlineStyles,
-            width: imgWidth,
-            height: imgHeight,
-            marginLeft: imgAlign === 'center' || imgAlign === 'right' ? 'auto' : undefined,
-            marginRight: imgAlign === 'center' || imgAlign === 'left' ? 'auto' : undefined,
-          }}
-          className={`pb-resizable-media max-w-full flex flex-col ${imgAlign === 'center' ? 'items-center text-center' : imgAlign === 'right' ? 'items-end text-right' : 'items-start text-left'}`}
+          style={
+            editorFill
+              ? inlineStyles
+              : {
+                  ...inlineStyles,
+                  width: imgWidth,
+                  height: imgHeight,
+                  marginLeft: imgAlign === 'center' || imgAlign === 'right' ? 'auto' : undefined,
+                  marginRight: imgAlign === 'center' || imgAlign === 'left' ? 'auto' : undefined,
+                }
+          }
+          className={`${editorFill ? (imgHeight ? "w-full flex-1 min-h-0" : "w-full") : "pb-resizable-media"} max-w-full flex flex-col ${imgAlign === 'center' ? 'items-center text-center' : imgAlign === 'right' ? 'items-end text-right' : 'items-start text-left'}`}
         >
           {safeImgUrl ? (
             <>
@@ -735,14 +746,18 @@ export function PublicBlockRenderer({ block }: { block: PageBlock }) {
       const videoCornerCss = sanitizeCornerRadius(content?.cornerRadius);
       return (
         <div
-          style={{
-            ...inlineStyles,
-            width: videoWidth,
-            height: videoHeight,
-            marginLeft: videoAlign === 'center' || videoAlign === 'right' ? 'auto' : undefined,
-            marginRight: videoAlign === 'center' || videoAlign === 'left' ? 'auto' : undefined,
-          }}
-          className="pb-resizable-media max-w-full flex flex-col"
+          style={
+            editorFill
+              ? inlineStyles
+              : {
+                  ...inlineStyles,
+                  width: videoWidth,
+                  height: videoHeight,
+                  marginLeft: videoAlign === 'center' || videoAlign === 'right' ? 'auto' : undefined,
+                  marginRight: videoAlign === 'center' || videoAlign === 'left' ? 'auto' : undefined,
+                }
+          }
+          className={`${editorFill ? (videoHeight ? "w-full flex-1 min-h-0" : "w-full") : "pb-resizable-media"} max-w-full flex flex-col`}
         >
           {safeUrl ? (
             <div
@@ -775,7 +790,7 @@ export function PublicBlockRenderer({ block }: { block: PageBlock }) {
     }
     case "spacer": {
       return (
-        <div style={{ height: safeCssLength(content.height) || "2rem" }} aria-hidden="true" />
+        <div style={{ height: spacerHeight(content) }} aria-hidden="true" />
       );
     }
     case "card": {

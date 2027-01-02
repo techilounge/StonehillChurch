@@ -33,7 +33,7 @@ import type {
 } from "@/types/pageBuilder";
 import { MediaSelectorDialog } from "@/components/admin/media/MediaSelectorDialog";
 import { altForPickedImage, type PickedMedia } from "@/lib/mediaAlt";
-import { isValidSafeUrl, isValidGoogleMapsEmbedUrl } from "@/lib/pageBuilderSafety";
+import { isValidSafeUrl, isValidGoogleMapsEmbedUrl, spacerHeight } from "@/lib/pageBuilderSafety";
 import { extractYouTubeVideoId } from "@/lib/youtube";
 import { FocalPointPicker } from "@/components/admin/shared/FocalPointPicker";
 
@@ -301,6 +301,10 @@ export function BuilderInspector() {
             <BlockStyleGroups
               block={selectedBlock}
               onChange={(style) => handleUpdateBlock(selectedSection!.id, selectedBlock!.id, { style }, selectedColumnId)}
+            />
+            <BlockEffectsGroup
+              block={selectedBlock}
+              onChange={(updates) => handleUpdateBlock(selectedSection!.id, selectedBlock!.id, updates, selectedColumnId)}
             />
             <AdvancedGroup id={selectedElementId} />
           </>
@@ -958,10 +962,6 @@ function BlockInspector({
               </button>
             )}
           </div>
-          <CornerRadiusControl
-            content={block.content}
-            onContentChange={(u) => onChange({ content: { ...block.content, ...u } })}
-          />
 
           {block.content.url && (
             <div className="space-y-1.5 pt-2 border-t border-slate-100 mt-2">
@@ -989,14 +989,20 @@ function BlockInspector({
       {block.type === "spacer" && (
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-900 uppercase tracking-wider">Height</label>
-          <SelectInput 
-            value={block.content.height || "h-8"} 
-            onChange={(e) => onChange({ content: { ...block.content, height: e.target.value } })}
+          <SelectInput
+            value={spacerHeight(block.content)}
+            onChange={(e) => {
+              // Older spacers stored Tailwind class names; replace them with the chosen length.
+              const { heightDesktop: _d, heightMobile: _m, ...rest } = block.content;
+              void _d;
+              void _m;
+              onChange({ content: { ...rest, height: e.target.value } });
+            }}
           >
-            <option value="h-4">Small (1rem)</option>
-            <option value="h-8">Medium (2rem)</option>
-            <option value="h-16">Large (4rem)</option>
-            <option value="h-32">X-Large (8rem)</option>
+            <option value="1rem">Small (1rem)</option>
+            <option value="2rem">Medium (2rem)</option>
+            <option value="4rem">Large (4rem)</option>
+            <option value="8rem">X-Large (8rem)</option>
           </SelectInput>
         </div>
       )}
@@ -1049,10 +1055,6 @@ function BlockInspector({
               </button>
             )}
           </div>
-          <CornerRadiusControl
-            content={block.content}
-            onContentChange={(u) => onChange({ content: { ...block.content, ...u } })}
-          />
         </>
       )}
 
@@ -1191,7 +1193,7 @@ function BlockInspector({
       {block.type === "iconBox" && (
         <>
           <div className="space-y-1.5">
-            <InspectorLabel tooltip="Switch between a simple icon/emoji and a full image at the top of the box. Image mode exposes size, border, and shadow controls below.">Top Element</InspectorLabel>
+            <InspectorLabel tooltip="Switch between a simple icon/emoji and a full image at the top of the box. Image mode adds size controls here and border, corner and shadow controls under Borders &amp; Effects.">Top Element</InspectorLabel>
             <SelectInput
               value={block.content.variant || "icon"}
               onChange={(e) => onChange({ content: { ...block.content, variant: e.target.value } })}
@@ -1376,81 +1378,6 @@ function BlockInspector({
               </SelectInput>
               <p className="text-xs text-slate-500">Only applies when aspect ratio is unlocked.</p>
             </div>
-
-            <CornerRadiusControl
-              content={block.content}
-              onContentChange={(u) => onChange({ content: { ...block.content, ...u } })}
-            />
-
-            <div className="space-y-1.5">
-              <InspectorLabel tooltip="Drop shadow beneath the image. Subtle shadows add depth; large shadows draw the eye.">Shadow</InspectorLabel>
-              <SelectInput
-                value={block.content.shadowSize || "none"}
-                onChange={(e) => onChange({ content: { ...block.content, shadowSize: optionValue<NonNullable<IconBoxContent["shadowSize"]>>(e) } })}
-              >
-                <option value="none">None</option>
-                <option value="sm">Small</option>
-                <option value="md">Medium</option>
-                <option value="lg">Large</option>
-              </SelectInput>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                <input
-                  type="checkbox"
-                  checked={!!block.content.border}
-                  onChange={(e) => onChange({ content: { ...block.content, border: e.target.checked } })}
-                  className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
-                />
-                Show border
-              </label>
-              {block.content.border && (
-                <>
-                  <div className="space-y-1.5">
-                    <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Color</span>
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        { value: "#e7ab10", label: "Gold (Accent)" },
-                        { value: "#1e3f66", label: "Navy (Primary)" },
-                        { value: "#1c6b8d", label: "Blue (Secondary)" },
-                        { value: "#8eb5c7", label: "Light Blue" },
-                        { value: "#fbfaf6", label: "Cream" },
-                        { value: "#ffffff", label: "White" },
-                        { value: "#17201d", label: "Dark" },
-                      ].map((color) => (
-                        <button
-                          key={color.value}
-                          type="button"
-                          className={`w-7 h-7 rounded border transition-all ${
-                            (block.content.borderColor || "#e7ab10") === color.value
-                              ? "border-stonehill-accent ring-2 ring-stonehill-accent ring-offset-1 scale-110"
-                              : "border-slate-200 hover:scale-105"
-                          }`}
-                          style={{ backgroundColor: color.value }}
-                          onClick={() => onChange({ content: { ...block.content, borderColor: color.value } })}
-                          title={color.label}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Width (px)</span>
-                    <TextInput
-                      type="number"
-                      value={typeof block.content.borderWidth === "number" ? String(block.content.borderWidth) : ""}
-                      onChange={(e) => onChange({
-                        content: {
-                          ...block.content,
-                          borderWidth: e.target.value === "" ? undefined : Math.max(0, Math.min(20, Number(e.target.value))),
-                        },
-                      })}
-                      placeholder="2"
-                    />
-                  </div>
-                </>
-              )}
-            </div>
           </div>
         </>
       )}
@@ -1575,15 +1502,6 @@ function BlockInspector({
             <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
               <input
                 type="checkbox"
-                checked={block.content.rounded !== false}
-                onChange={(e) => onChange({ content: { ...block.content, rounded: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
-              />
-              Rounded corners
-            </label>
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
-              <input
-                type="checkbox"
                 checked={!!block.content.lightbox}
                 onChange={(e) => onChange({ content: { ...block.content, lightbox: e.target.checked } })}
                 className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
@@ -1689,24 +1607,6 @@ function BlockInspector({
                 className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
               />
               Show pagination dots
-            </label>
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
-              <input
-                type="checkbox"
-                checked={block.content.rounded !== false}
-                onChange={(e) => onChange({ content: { ...block.content, rounded: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
-              />
-              Rounded corners
-            </label>
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
-              <input
-                type="checkbox"
-                checked={!!block.content.shadow}
-                onChange={(e) => onChange({ content: { ...block.content, shadow: e.target.checked } })}
-                className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
-              />
-              Drop shadow
             </label>
           </>
         );
@@ -2049,6 +1949,139 @@ function BlockInspector({
 }
 
 /** Per-corner border-radius controls for image/video blocks. */
+const BORDER_COLORS = [
+  { value: "#e7ab10", label: "Gold (Accent)" },
+  { value: "#1e3f66", label: "Navy (Primary)" },
+  { value: "#1c6b8d", label: "Blue (Secondary)" },
+  { value: "#8eb5c7", label: "Light Blue" },
+  { value: "#fbfaf6", label: "Cream" },
+  { value: "#ffffff", label: "White" },
+  { value: "#17201d", label: "Dark" },
+];
+
+function EffectCheckbox({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }) {
+  return (
+    <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-3.5 w-3.5 rounded-sm border-slate-300 text-stonehill-accent focus:ring-stonehill-accent"
+      />
+      {children}
+    </label>
+  );
+}
+
+/**
+ * Corner radius, shadow and border settings, for the block types that have
+ * them. Nothing is shown for other blocks.
+ */
+function BlockEffectsGroup({ block, onChange }: { block: PageBlock; onChange: (updates: Partial<PageBlock>) => void }) {
+  let body: React.ReactNode = null;
+  if (block.type === "image") {
+    body = (
+      <>
+        <CornerRadiusControl content={block.content} onContentChange={(u) => onChange({ content: { ...block.content, ...u } })} />
+        <EffectCheckbox checked={!!block.content.shadow} onChange={(v) => onChange({ content: { ...block.content, shadow: v } })}>
+          Drop shadow
+        </EffectCheckbox>
+      </>
+    );
+  } else if (block.type === "video") {
+    body = <CornerRadiusControl content={block.content} onContentChange={(u) => onChange({ content: { ...block.content, ...u } })} />;
+  } else if (block.type === "iconBox" && block.content.variant === "image") {
+    const c = block.content;
+    body = (
+      <>
+        <CornerRadiusControl content={c} onContentChange={(u) => onChange({ content: { ...c, ...u } })} />
+        <div className="space-y-1.5">
+          <InspectorLabel tooltip="Drop shadow beneath the image. Subtle shadows add depth; large shadows draw the eye.">Shadow</InspectorLabel>
+          <SelectInput
+            value={c.shadowSize || "none"}
+            onChange={(e) => onChange({ content: { ...c, shadowSize: optionValue<NonNullable<IconBoxContent["shadowSize"]>>(e) } })}
+          >
+            <option value="none">None</option>
+            <option value="sm">Small</option>
+            <option value="md">Medium</option>
+            <option value="lg">Large</option>
+          </SelectInput>
+        </div>
+        <div className="space-y-1.5">
+          <EffectCheckbox checked={!!c.border} onChange={(v) => onChange({ content: { ...c, border: v } })}>
+            Show border
+          </EffectCheckbox>
+          {c.border && (
+            <>
+              <div className="space-y-1.5">
+                <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Color</span>
+                <div className="flex flex-wrap gap-2">
+                  {BORDER_COLORS.map((color) => (
+                    <button
+                      key={color.value}
+                      type="button"
+                      className={`w-7 h-7 rounded border transition-all ${
+                        (c.borderColor || "#e7ab10") === color.value
+                          ? "border-stonehill-accent ring-2 ring-stonehill-accent ring-offset-1 scale-110"
+                          : "border-slate-200 hover:scale-105"
+                      }`}
+                      style={{ backgroundColor: color.value }}
+                      onClick={() => onChange({ content: { ...c, borderColor: color.value } })}
+                      title={color.label}
+                      aria-label={`Border color: ${color.label}`}
+                      aria-pressed={(c.borderColor || "#e7ab10") === color.value}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <span className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider">Border Width (px)</span>
+                <TextInput
+                  type="number"
+                  aria-label="Border width in pixels"
+                  value={typeof c.borderWidth === "number" ? String(c.borderWidth) : ""}
+                  onChange={(e) =>
+                    onChange({
+                      content: {
+                        ...c,
+                        borderWidth: e.target.value === "" ? undefined : Math.max(0, Math.min(20, Number(e.target.value))),
+                      },
+                    })
+                  }
+                  placeholder="2"
+                />
+              </div>
+            </>
+          )}
+        </div>
+      </>
+    );
+  } else if (block.type === "gallery") {
+    body = (
+      <EffectCheckbox checked={block.content.rounded !== false} onChange={(v) => onChange({ content: { ...block.content, rounded: v } })}>
+        Rounded corners
+      </EffectCheckbox>
+    );
+  } else if (block.type === "carousel") {
+    body = (
+      <>
+        <EffectCheckbox checked={block.content.rounded !== false} onChange={(v) => onChange({ content: { ...block.content, rounded: v } })}>
+          Rounded corners
+        </EffectCheckbox>
+        <EffectCheckbox checked={!!block.content.shadow} onChange={(v) => onChange({ content: { ...block.content, shadow: v } })}>
+          Drop shadow
+        </EffectCheckbox>
+      </>
+    );
+  }
+  if (!body) return null;
+  return (
+    <InspectorGroup title="Borders & Effects" defaultOpen={false}>
+      <div className="space-y-4">{body}</div>
+    </InspectorGroup>
+  );
+}
+
 function CornerRadiusControl({
   content,
   onContentChange,

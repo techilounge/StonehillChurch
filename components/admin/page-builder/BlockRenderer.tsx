@@ -11,7 +11,10 @@ import { getAutoFocalPoint } from "@/lib/mediaHandling";
 import { useNow } from "@/lib/hooks/useNow";
 import { buttonVariants } from "@/lib/buttonVariants";
 import { displayIcon } from "@/lib/pageBuilderIcons";
-import { PublicBlockRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { PodcastFeedsContext, PublicBlockRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { previewPodcastFeedAction } from "@/app/admin/cms/podcastActions";
+import type { PodcastFeed } from "@/lib/podcast/feed";
+import { spacerHeight } from "@/lib/pageBuilderSafety";
 import { blockWarnings, usesPublicRendering } from "./blockWarnings";
 import { blockLabel } from "./sectionLabels";
 
@@ -199,6 +202,53 @@ function NestedDroppableColumn({
   );
 }
 
+/**
+ * A block drawn by the public renderer on the canvas. Spacers get an outline
+ * (they are invisible on the site) and podcasts get their episodes.
+ */
+function CanvasPublicBlock({ block, fill }: { block: PageBlock; fill: boolean }) {
+  if (block.type === "spacer") {
+    return (
+      <div className="relative">
+        <PublicBlockRenderer block={block} />
+        <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-sm border border-dashed border-slate-300 bg-slate-50/60 text-[10px] text-slate-500">
+          Spacer · {spacerHeight(block.content)}
+        </span>
+      </div>
+    );
+  }
+  if (block.type === "podcast") return <CanvasPodcast block={block} />;
+  return <PublicBlockRenderer block={block} editorFill={fill} />;
+}
+
+/**
+ * Loads the feed (the same cached copy visitors get) so the canvas lists the
+ * real episodes; until it arrives the block shows its placeholder.
+ */
+function CanvasPodcast({ block }: { block: Extract<PageBlock, { type: "podcast" }> }) {
+  const url = block.content.feedUrl?.trim() || "";
+  const [loaded, setLoaded] = React.useState<{ url: string; feed: PodcastFeed | null } | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    // Wait for typing to stop before reading a new address.
+    const timer = window.setTimeout(() => {
+      previewPodcastFeedAction(url)
+        .then((feed) => live && setLoaded({ url, feed }))
+        .catch(() => live && setLoaded({ url, feed: null }));
+    }, 500);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [url]);
+  const feeds = loaded && loaded.url === url ? { [url]: loaded.feed } : undefined;
+  return (
+    <PodcastFeedsContext.Provider value={feeds}>
+      <PublicBlockRenderer block={block} />
+    </PodcastFeedsContext.Provider>
+  );
+}
+
 interface BlockRendererProps {
   block: PageBlock;
   isSelected: boolean;
@@ -282,7 +332,8 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
   const locked = media?.lockAspectRatio !== false;
   const fixedHeight = !locked && typeof media?.height === "number";
   const hasMedia = !!media?.url;
-  const align = block.style?.textAlign || (type === "image" ? content.alignment : undefined) || "left";
+  // Same rule as the public renderer: media alignment comes from the block style.
+  const align = block.style?.textAlign || "left";
   const cornerCss = media ? sanitizeCornerRadius(media.cornerRadius) : undefined;
   // The block's colour, background, font and preset styles, exactly as the
   // public page applies them. Text blocks take them on the text element (so
@@ -357,7 +408,7 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
       <div className={`pointer-events-none p-4 ${fixedHeight ? "h-full flex flex-col" : ""}`}>
       {publicView ? (
         <>
-          <PublicBlockRenderer block={block} />
+          <CanvasPublicBlock block={block} fill={isResizable} />
           {blockWarnings(block).map((w) => (
             <div
               key={w.text}
@@ -560,12 +611,6 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
             </div>
           );
         })()}
-
-        {type === "spacer" && (
-          <div className="flex items-center justify-center border border-dashed border-slate-200 bg-slate-50 opacity-50 rounded-sm" style={{ height: content.height || "2rem" }}>
-            <span className="text-xs text-slate-400">{content.height || "2rem"} Spacer</span>
-          </div>
-        )}
 
         {type === "divider" && (
           <div className="py-4">
