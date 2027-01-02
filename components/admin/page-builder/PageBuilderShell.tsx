@@ -49,7 +49,10 @@ import { altForPickedImage } from "@/lib/mediaAlt";
 import { formatChurch } from "@/lib/churchTime";
 import { getUnsafeUrlsInDocument, sanitizeDocumentStyles } from "@/lib/pageBuilderSafety";
 import {
+  AUTOSAVE_IDLE_MS,
+  AUTOSAVE_MAX_WAIT_MS,
   EDITOR_TABS,
+  autosavePlan,
   fieldTab,
   recoveryKey,
   type EditorTab,
@@ -119,6 +122,7 @@ export function PageBuilderShell({ initialData, canPublish, spacingTokens, modul
 }
 
 type SaveState = "idle" | "saving" | "saved" | "error";
+type AutoInfo = { kind: "saving" } | { kind: "saved"; at: number; form: BuilderFormData } | { kind: "failed"; message: string } | null;
 
 const DEVICES: { value: DevicePreview; label: string; Icon: typeof Monitor; width: number | null }[] = [
   { value: "desktop", label: "Desktop", Icon: Monitor, width: null },
@@ -287,16 +291,92 @@ function PageBuilderEditor({
     };
   }, [isDirty]);
 
+  // Browser Back/Forward: while there are unsaved changes, an extra history
+  // entry for this same address sits on top, so Back lands on this page
+  // first and the editor can ask before really leaving.
+  const guardEntryRef = React.useRef(false);
+  const isDirtyRef = React.useRef(isDirty);
+  React.useLayoutEffect(() => {
+    isDirtyRef.current = isDirty;
+  });
+  React.useEffect(() => {
+    if (!isDirty || guardEntryRef.current) return;
+    window.history.pushState(window.history.state, "", window.location.href);
+    guardEntryRef.current = true;
+  }, [isDirty]);
+  React.useEffect(() => {
+    const onPopState = () => {
+      if (!guardEntryRef.current || leavingRef.current) return;
+      // The guard entry was just left; we are on the real entry for this page.
+      guardEntryRef.current = false;
+      if (!isDirtyRef.current || window.confirm("You have unsaved changes. Leave this page and lose them?")) {
+        leavingRef.current = isDirtyRef.current;
+        window.history.back();
+      } else {
+        window.history.pushState(window.history.state, "", window.location.href);
+        guardEntryRef.current = true;
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const goBack = () => {
     if (isDirty && !window.confirm("You have unsaved changes. Leave the editor and lose them?")) return;
     leavingRef.current = true;
     router.push(backHref);
   };
 
+  // ── Autosave (only where it can't change what visitors see; see autosavePlan).
+  const savedStatus: string | undefined = initialData?.status;
+  const autosaveMode = autosavePlan({ isNew, isSiteContent: !!siteContent, usesDraft, savedStatus });
+  const [autoInfo, setAutoInfo] = React.useState<AutoInfo>(null);
+  const firstDirtyAtRef = React.useRef(0);
+
+  const autosave = async () => {
+    if (!autosaveMode || submittingRef.current || !isDirty) return;
+    const snapshot = formData;
+    const sections = snapshot.builderData?.sections || [];
+    if (getUnsafeUrlsInDocument(sections).length > 0) {
+      setAutoInfo({ kind: "failed", message: "some links are not allowed" });
+      return;
+    }
+    submittingRef.current = true;
+    setAutoInfo({ kind: "saving" });
+    try {
+      const builderData = { ...snapshot.builderData!, sections: sanitizeDocumentStyles(sections) };
+      const response =
+        autosaveMode === "draft"
+          ? siteContent
+            ? await saveSitePageDraftAction(siteContent.pageId, { builderData })
+            : await saveCustomPageDraftAction(initialData!.id!, { ...snapshot, builderData, status: "draft" })
+          : await updateDocumentAction(module, initialData!.id!, { ...snapshot, builderData, status: savedStatus });
+      if (!response.ok) {
+        const fields = Object.keys(response.error.fieldErrors || {});
+        setAutoInfo({
+          kind: "failed",
+          message: fields.length ? `${response.error.message} (${fields.join(", ")})` : response.error.message,
+        });
+        return;
+      }
+      // An unsaved status choice is not applied by autosave, so it stays "unsaved".
+      markSaved(autosaveMode === "unpublished" ? { ...snapshot, status: savedStatus as ContentStatus } : snapshot);
+      firstDirtyAtRef.current = 0;
+      setSaveState("idle");
+      setAutoInfo({ kind: "saved", at: Date.now(), form: snapshot });
+      if (usesDraft && !draftInfo?.hasDraft) router.refresh();
+    } catch {
+      setAutoInfo({ kind: "failed", message: "could not reach the server" });
+    } finally {
+      submittingRef.current = false;
+    }
+  };
+
   const handleSubmit = async (forceStatus?: ContentStatus): Promise<boolean> => {
     // One save at a time: a second click while saving does nothing.
     if (submittingRef.current) return false;
     submittingRef.current = true;
+    setAutoInfo(null);
     setSaveState("saving");
     setServerError(null);
     setFieldErrors({});
@@ -423,11 +503,29 @@ function PageBuilderEditor({
   // ── Keyboard shortcuts: undo/redo (outside text fields, which keep their
   // own undo) and Ctrl/Cmd+S to save a draft.
   const saveDraftRef = React.useRef<() => void>(() => {});
+  const autosaveRef = React.useRef<() => void>(() => {});
   React.useLayoutEffect(() => {
     saveDraftRef.current = () => {
       void handleSubmit("draft");
     };
+    autosaveRef.current = () => {
+      void autosave();
+    };
   });
+  // Autosave a minute after the last edit, or at most five minutes after the
+  // first unsaved edit while editing continues.
+  React.useEffect(() => {
+    if (!autosaveMode) return;
+    if (!isDirty) {
+      firstDirtyAtRef.current = 0;
+      return;
+    }
+    const now = Date.now();
+    if (!firstDirtyAtRef.current) firstDirtyAtRef.current = now;
+    const wait = Math.min(AUTOSAVE_IDLE_MS, Math.max(0, firstDirtyAtRef.current + AUTOSAVE_MAX_WAIT_MS - now));
+    const timer = window.setTimeout(() => autosaveRef.current(), wait);
+    return () => window.clearTimeout(timer);
+  }, [formData, isDirty, autosaveMode]);
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
@@ -456,7 +554,6 @@ function PageBuilderEditor({
     : (module === "ministries" ? formData.name : formData.title) ||
       (isNew ? (module === "ministries" ? "New ministry" : "New page") : "Untitled");
 
-  const savedStatus: string | undefined = initialData?.status;
   const statusPill = siteContent
     ? null
     : isNew
@@ -510,7 +607,7 @@ function PageBuilderEditor({
                   </span>
                 )}
               </div>
-              <SaveStatus state={saveState} isDirty={isDirty} isNew={isNew} />
+              <SaveStatus state={saveState} isDirty={isDirty} isNew={isNew} auto={autoInfo} untouchedSinceAuto={autoInfo?.kind === "saved" && autoInfo.form === formData} autosaveOn={!!autosaveMode} />
             </div>
           </div>
 
@@ -916,9 +1013,37 @@ function PageBuilderEditor({
   );
 }
 
-function SaveStatus({ state, isDirty, isNew }: { state: SaveState; isDirty: boolean; isNew: boolean }) {
+function SaveStatus({
+  state,
+  isDirty,
+  isNew,
+  auto,
+  untouchedSinceAuto,
+  autosaveOn,
+}: {
+  state: SaveState;
+  isDirty: boolean;
+  isNew: boolean;
+  auto: AutoInfo;
+  untouchedSinceAuto: boolean;
+  autosaveOn: boolean;
+}) {
   let content: React.ReactNode;
-  if (state === "saving") {
+  if (auto?.kind === "saving") {
+    content = (
+      <span className="inline-flex items-center gap-1 text-slate-600">
+        <Loader2 className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true" />
+        Autosaving draft…
+      </span>
+    );
+  } else if (isDirty && auto?.kind === "failed") {
+    content = (
+      <span className="inline-flex items-center gap-1 font-medium text-amber-800">
+        <AlertCircle className="h-3 w-3" aria-hidden="true" />
+        Unsaved changes · autosave paused ({auto.message}); use Save Draft
+      </span>
+    );
+  } else if (state === "saving") {
     content = (
       <span className="inline-flex items-center gap-1 text-slate-600">
         <Loader2 className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true" />
@@ -937,6 +1062,12 @@ function SaveStatus({ state, isDirty, isNew }: { state: SaveState; isDirty: bool
       <span className="inline-flex items-center gap-1 font-medium text-amber-800">
         <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
         Unsaved changes
+        {auto?.kind === "saved" && untouchedSinceAuto && (
+          <span className="font-normal text-slate-600">
+            {" "}
+            (status not saved; everything else autosaved at {formatChurch(new Date(auto.at), { timeStyle: "short" })})
+          </span>
+        )}
       </span>
     );
   } else if (isNew) {
@@ -945,8 +1076,20 @@ function SaveStatus({ state, isDirty, isNew }: { state: SaveState; isDirty: bool
     content = (
       <span className="inline-flex items-center gap-1 text-emerald-800">
         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-        All changes saved
+        {auto?.kind === "saved"
+          ? `Draft autosaved at ${formatChurch(new Date(auto.at), { timeStyle: "short" })}`
+          : "All changes saved"}
       </span>
+    );
+  }
+  if (autosaveOn && !isNew && !(auto?.kind === "saved" && !isDirty)) {
+    content = (
+      <>
+        {content}
+        <span className="text-slate-500" title="Changes are saved as a draft automatically a minute after you stop editing. Visitors don't see them until you publish.">
+          {" "}· Autosave on
+        </span>
+      </>
     );
   }
   return (

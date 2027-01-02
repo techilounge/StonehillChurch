@@ -244,7 +244,7 @@ function SectionRenderer({ section }: { section: PageBuilderSection }) {
         ) : section.type === "section" || section.type === "group" ? (
           <div className={`flex flex-col ${verticalSpacing}`}>
             {section.blocks?.map((block) => (
-              <BlockRenderer key={block.id} block={block} />
+              <PublicBlockRenderer key={block.id} block={block} />
             ))}
           </div>
         ) : section.type === "columns" || section.type === "row" ? (
@@ -378,7 +378,7 @@ function ColumnRenderer({ column }: { column: PageColumn }) {
       style={colInlineStyle}
     >
       {column.blocks?.map((block) => (
-        <BlockRenderer key={block.id} block={block} />
+        <PublicBlockRenderer key={block.id} block={block} />
       ))}
     </div>
   );
@@ -447,7 +447,8 @@ function SafeYouTubePlayer({ url, title, fixedHeight }: { url: string; title?: s
   );
 }
 
-function BlockRenderer({ block }: { block: PageBlock }) {
+/** One block exactly as visitors see it (also used by the editor canvas). */
+export function PublicBlockRenderer({ block }: { block: PageBlock }) {
   const mediaSettings = React.useContext(MediaSettingsContext);
   const t = useMessages();
   const { type, content, style = {} } = block;
@@ -544,7 +545,7 @@ function BlockRenderer({ block }: { block: PageBlock }) {
                 >
                   <div className="space-y-3 grow">
                     {col.blocks?.map((nestedBlock: PageBlock, nestedIdx: number) => (
-                      <BlockRenderer key={nestedBlock.id || nestedIdx} block={nestedBlock} />
+                      <PublicBlockRenderer key={nestedBlock.id || nestedIdx} block={nestedBlock} />
                     ))}
                   </div>
                 </div>

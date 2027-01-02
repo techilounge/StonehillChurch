@@ -72,7 +72,11 @@ describe("editor preview block styles", () => {
 
   it("heading styles sit on the heading itself, beating its default colour class", () => {
     const html = editor({ id: "b1", type: "heading", content: { text: "Welcome", level: "h2" }, style: STYLE });
-    expect(html).toMatch(new RegExp(`<h2 class="[^"]*text-stonehill-dark[^"]*" style="${styleAttr(STYLE).replace(/[()]/g, "\\$&")}">Welcome</h2>`));
+    // The canvas draws the heading with the public renderer, so the styles are
+    // on the same <h2> as the default colour class (attribute order aside).
+    const h2 = html.match(/<h2[^>]*>Welcome<\/h2>/)?.[0] ?? "";
+    expect(h2).toContain(`style="${styleAttr(STYLE)}"`);
+    expect(h2).toMatch(/class="[^"]*text-stonehill-dark/);
   });
 
   it("unapproved values are dropped in the editor too", () => {
