@@ -152,6 +152,18 @@ export type GoogleMapContent = {
   fullWidth?: boolean;
 };
 
+/** Latest episodes from a podcast's RSS feed (read on the server, cached for an hour). */
+export type PodcastContent = {
+  /** RSS feed address, usually ending in .xml or /rss. */
+  feedUrl?: string;
+  /** How many of the newest episodes to list (1–20, default 5). */
+  maxEpisodes?: number;
+  /** Show each episode's short description (default on). */
+  showDescriptions?: boolean;
+  /** Show the podcast's own title and description above the list (default on). */
+  showShowInfo?: boolean;
+};
+
 export type GalleryImage = { url: string; alt?: string; caption?: string };
 
 export type GalleryContent = {
@@ -230,6 +242,7 @@ export type BlockContentMap = {
   iconText: IconTextContent;
   iconBox: IconBoxContent;
   googleMap: GoogleMapContent;
+  podcast: PodcastContent;
   gallery: GalleryContent;
   carousel: CarouselContent;
   countdown: CountdownContent;
@@ -253,6 +266,7 @@ export const BLOCK_TYPES = [
   "iconText",
   "iconBox",
   "googleMap",
+  "podcast",
   "gallery",
   "carousel",
   "countdown",

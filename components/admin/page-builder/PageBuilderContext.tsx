@@ -875,6 +875,8 @@ export function createBlock(type: BlockType, id: string = genId("blk")): PageBlo
       };
     case "googleMap":
       return { id, type, content: { embedUrl: "", height: 400, fullWidth: false } };
+    case "podcast":
+      return { id, type, content: { feedUrl: "", maxEpisodes: 5, showDescriptions: true, showShowInfo: true } };
     case "gallery":
       return { id, type, content: { images: [], columns: 3, gutter: "md", rounded: true, lightbox: true } };
     case "carousel":

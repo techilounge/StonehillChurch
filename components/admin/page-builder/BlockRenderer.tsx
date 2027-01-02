@@ -16,7 +16,7 @@ function AddBlockMenu({ onAdd }: { onAdd: (type: BlockType) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
 
   const basicBlocks: BlockType[] = ["heading", "paragraph", "image", "button", "divider", "spacer"];
-  const advancedBlocks: BlockType[] = ["row", "video", "card", "gallery", "carousel", "iconText", "iconBox", "googleMap", "countdown", "cta", "html"];
+  const advancedBlocks: BlockType[] = ["row", "video", "card", "gallery", "carousel", "iconText", "iconBox", "googleMap", "podcast", "countdown", "cta", "html"];
 
   if (!isOpen) {
     return (
@@ -793,6 +793,23 @@ export function BlockRenderer({ block, isSelected, index, totalBlocks, sectionId
         })()}
 
         {type === "countdown" && <CountdownPreview content={content} />}
+
+        {type === "podcast" && (
+          <div className="w-full rounded-lg border border-slate-200 bg-slate-50 p-5 text-slate-500">
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+              <svg className="h-5 w-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+              Podcast episodes
+            </div>
+            {content.feedUrl ? (
+              <p className="mt-1 truncate text-xs text-slate-400">{content.feedUrl}</p>
+            ) : (
+              <p className="mt-1 text-xs text-slate-400">Add the feed address in the Inspector →</p>
+            )}
+            <p className="mt-2 text-xs">The newest {content.maxEpisodes ?? 5} episodes, with a player, appear on the live page.</p>
+          </div>
+        )}
 
         {type === "googleMap" && (() => {
           const validEmbed = content.embedUrl && isValidGoogleMapsEmbedUrl(content.embedUrl);

@@ -287,5 +287,13 @@ export const sw: Messages = {
     minutes: "Dak",
     seconds: "Sek",
     countdownDone: "Muda umewadia!",
+    podcastEpisodes: "Vipindi vya podikasti",
+    podcastUnavailable: "Vipindi vya podikasti haviwezi kuonyeshwa kwa sasa.",
+    podcastEmpty: "Bado hakuna vipindi.",
+    podcastListen: "Sikiliza {title}",
+    podcastEpisodePage: "Ukurasa wa kipindi",
+    podcastSubscribe: "Mlisho wa podikasti (RSS)",
+    podcastMinutes: "dakika {minutes}",
+    podcastHoursMinutes: "saa {hours} dakika {minutes}",
   },
 };

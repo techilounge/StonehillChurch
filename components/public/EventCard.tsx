@@ -8,6 +8,17 @@ import { Card, CardContent } from "@/components/shared/Card";
 import { eventDateBadge, formatEventDate, formatEventTime } from "@/lib/eventTime";
 import { getLocale } from "@/lib/i18n/server";
 import { resolveImageDisplay } from "@/lib/mediaHandling";
+import { getCachedSiteSettings } from "@/lib/data/siteSettings";
+
+/** The church logo from Settings, shown on events that have no picture. */
+async function churchLogoUrl(): Promise<string | null> {
+  try {
+    const value = (await getCachedSiteSettings())?.["general.logo_url"];
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
 
 interface EventCardProps {
   event: Serialized<ChurchEvent>;
@@ -42,6 +53,7 @@ export async function EventCard({ event }: EventCardProps) {
   // Original-ratio images (flyers) are fitted whole; cropped ratios fill the
   // box around the focal point, matching the editor's preview.
   const display = imageUrl ? resolveImageDisplay(event, imageUrl) : null;
+  const logoUrl = imageUrl ? null : await churchLogoUrl();
 
   return (
     <Link
@@ -59,6 +71,17 @@ export async function EventCard({ event }: EventCardProps) {
               className={`${display?.ratio ? "object-cover" : "object-contain"} motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105`}
               style={display?.ratio ? { objectPosition: display.objectPosition } : undefined}
             />
+          ) : logoUrl ? (
+            // No picture: the church logo on a soft brand background (decorative).
+            <div className="absolute inset-0 bg-stonehill-primary/5">
+              <Image
+                src={logoUrl}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 200px, 40vw"
+                className="object-contain p-10 opacity-80"
+              />
+            </div>
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-slate-500/50">
               <Calendar className="w-12 h-12" />

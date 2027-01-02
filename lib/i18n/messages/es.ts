@@ -287,5 +287,13 @@ export const es: Messages = {
     minutes: "Min",
     seconds: "Seg",
     countdownDone: "¡La espera terminó!",
+    podcastEpisodes: "Episodios del pódcast",
+    podcastUnavailable: "En este momento no se pueden mostrar los episodios del pódcast.",
+    podcastEmpty: "Todavía no hay episodios.",
+    podcastListen: "Escuchar {title}",
+    podcastEpisodePage: "Página del episodio",
+    podcastSubscribe: "Feed del pódcast (RSS)",
+    podcastMinutes: "{minutes} min",
+    podcastHoursMinutes: "{hours} h {minutes} min",
   },
 };

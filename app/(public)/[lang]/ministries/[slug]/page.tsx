@@ -12,7 +12,7 @@ import { getSitePage, sectionById } from "@/lib/data/sitePages";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getMinistryBySlug } from "@/lib/data/ministries";
 import { getSiteSettings, getSpacingTokens, getCachedMediaSettings } from "@/lib/data/siteSettings";
-import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { ServerPageBuilder } from "@/components/shared/page-builder/ServerPageBuilder";
 import {
   breadcrumbJsonLd,
   createMetadata,
@@ -119,7 +119,7 @@ export default async function MinistryDetailPage({ params }: MinistryPageProps) 
             {/* Main Content */}
             <div className="p-8 md:p-10 grow overflow-hidden">
               {ministry.builderData?.sections?.length ? (
-                <PageBuilderRenderer document={ministry.builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
+                <ServerPageBuilder document={ministry.builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
               ) : (
                 <>
                   {ministry.imageUrl && (

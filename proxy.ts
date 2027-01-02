@@ -19,6 +19,10 @@ const SHARED_CSP_DIRECTIVES = [
   `font-src 'self' https://fonts.gstatic.com data:`,
   `img-src 'self' data: blob: https://*.googleusercontent.com https://i.ytimg.com https://images.unsplash.com https://firebasestorage.googleapis.com https://storage.googleapis.com https://www.gstatic.com`,
   `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.recaptcha.net https://maps.google.com https://www.google.com`,
+  // Podcast blocks play episode audio straight from the podcast's host, which
+  // can be any service (Spotify/Anchor, Buzzsprout, Libsyn, …). Audio cannot run
+  // script, so any https source is allowed for media only.
+  `media-src 'self' https:`,
   `connect-src 'self' https://*.googleapis.com https://www.recaptcha.net https://recaptchaenterprise.googleapis.com https://api.resend.com wss://*.firebaseio.com`,
   `object-src 'none'`,
   `base-uri 'self'`,

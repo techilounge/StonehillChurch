@@ -2,6 +2,7 @@ import React from "react";
 import Link from "@/components/i18n/LocaleLink";
 import { ArrowLeft } from "lucide-react";
 import { PageBuilderRenderer } from "@/components/shared/page-builder/PageBuilderRenderer";
+import { ServerPageBuilder } from "@/components/shared/page-builder/ServerPageBuilder";
 import { formatPageContent } from "@/lib/contentFormatting";
 import { sanitizeHtml } from "@/lib/pageBuilderSafety";
 import type { PageBuilderDocument } from "@/types/pageBuilder";
@@ -50,7 +51,7 @@ export function AboutContent({ section, builderData, content, spacingTokens, med
     return (
       <div className="-mt-16 md:-mt-24 relative z-20 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8">{back}</div>
-        <PageBuilderRenderer document={builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
+        <ServerPageBuilder document={builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />
       </div>
     );
   }
@@ -68,7 +69,7 @@ export function AboutContent({ section, builderData, content, spacingTokens, med
 /** The Our Beliefs body: its HTML content in a card (or a page-builder layout). */
 export function BeliefsContent({ builderData, content, spacingTokens, mediaSettings }: BuilderProps) {
   if (hasBuilder(builderData)) {
-    return <PageBuilderRenderer document={builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />;
+    return <ServerPageBuilder document={builderData} spacingTokens={spacingTokens} mediaSettings={mediaSettings} />;
   }
   return (
     <section className="py-16 md:py-24 bg-white overflow-hidden">
